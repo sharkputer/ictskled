@@ -1,0 +1,64 @@
+﻿<telerik:RadWindow x:Class="IctSKLEDController.Window.FloorSelectWin"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:IctSKLEDController.Window"
+        mc:Ignorable="d"
+        xmlns:conv="clr-namespace:IctSKLEDController.Converter"
+        xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+        xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
+        navigation:RadWindowInteropHelper.ShowInTaskbar="True"
+        Header="위치 선택" Height="300" Width="400"
+        x:Name="Win">
+
+    <telerik:RadWindow.Resources>
+        <!--Converter-->
+
+        <conv:TreeItemType2PackIcon x:Key="TreeItemType2Icon"/>
+
+    </telerik:RadWindow.Resources>
+
+    <Grid>
+        <Grid Margin="5,5,5,40">
+            <telerik:RadTreeView x:Name="TreeView" 
+                                                ItemsSource="{Binding TreeItems}"
+                                                SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                                                Margin="5">
+
+                <telerik:RadTreeView.ItemTemplate>
+                    <HierarchicalDataTemplate ItemsSource="{Binding SubItems}"
+                                                            >
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="{Binding Type, Converter={StaticResource TreeItemType2Icon}}" 
+                                                    VerticalAlignment="Center"
+                                                    Width="20"
+                                                    Height="20"/>
+                            <TextBlock Text="{Binding Name}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="10,0,0,0"/>
+                        </StackPanel>
+                    </HierarchicalDataTemplate>
+                </telerik:RadTreeView.ItemTemplate>
+            </telerik:RadTreeView>
+        </Grid>
+        
+        <StackPanel Orientation="Horizontal"
+                    VerticalAlignment="Bottom"
+                    HorizontalAlignment="Right"
+                    Margin="0,0,5,5">
+            <telerik:RadButton Content="선택"
+                               Width="50"
+                               Height="30"
+                               Command="{Binding SelCmd}"
+                               CommandParameter="{Binding ElementName=Win}"
+                               IsDefault="True"/>
+
+            <telerik:RadButton Content="취소"
+                               Width="50"
+                               Height="30"
+                               Margin="10,0,0,0"
+                               IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</telerik:RadWindow>

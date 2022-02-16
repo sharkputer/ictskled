@@ -1,0 +1,59 @@
+﻿<telerik:RadWindow x:Class="DiagramTest.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:DiagramTest"
+        xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+                    xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
+                    navigation:RadWindowInteropHelper.ShowInTaskbar="True"
+        mc:Ignorable="d"
+        Header="MainWindow" Height="450" Width="800">
+
+    <telerik:RadWindow.Resources>
+
+        <!--<DataTemplate x:Key="contentTemplate" >
+            <TextBlock Text="{Binding Content}" />
+        </DataTemplate>
+        <DataTemplate x:Key="editTemplate">
+            <TextBox Text="{Binding Content, Mode=TwoWay}" />
+        </DataTemplate>-->
+        <Style TargetType="telerik:RadDiagramShape" BasedOn="{StaticResource RadDiagramShapeStyle}">
+            <Setter Property="Position" Value="{Binding Position, Mode=TwoWay}" />
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Content}" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="EditTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBox Text="{Binding Content, Mode=TwoWay}" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </telerik:RadWindow.Resources>
+    
+    <Grid x:Name="LayoutRoot" Background="White">
+        <telerik:RadDiagram x:Name="diagram"  GraphSource="{Binding Infos}"
+				IsSnapToGridEnabled="False" IsSnapToItemsEnabled="False"
+				>
+            <!--<telerik:RadDiagram.ContainerShapeStyle>
+				<Style TargetType="telerik:RadDiagramContainerShape">
+					<Setter Property="Position" Value="{Binding Position, Mode=TwoWay}" />
+					<Setter Property="ContentTemplate" Value="{StaticResource contentTemplate}" />
+					<Setter Property="EditTemplate" Value="{StaticResource editTemplate}" />
+				</Style>
+			</telerik:RadDiagram.ContainerShapeStyle>-->
+        </telerik:RadDiagram>
+        <telerik:RadDiagramNavigationPane Diagram="{Binding ElementName=diagram}" VerticalAlignment="Bottom" HorizontalAlignment="Right" Grid.Row="1" IsExpanded="True"/>
+
+        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Width="130" Height="80">
+            <telerik:RadButton Command="telerik:DiagramCommands.Save" Content="Save" />
+            <telerik:RadButton Command="telerik:DiagramCommands.Open" Content="Load" />
+        </StackPanel>
+    </Grid>
+</telerik:RadWindow>

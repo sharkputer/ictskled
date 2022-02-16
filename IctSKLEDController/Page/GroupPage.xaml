@@ -1,0 +1,202 @@
+﻿<UserControl x:Class="IctSKLEDController.Page.GroupPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:IctSKLEDController.Page"
+             xmlns:conv="clr-namespace:IctSKLEDController.Converter"
+             xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+             xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
+             navigation:RadWindowInteropHelper.ShowInTaskbar="True"
+             mc:Ignorable="d" 
+             d:DesignHeight="640" d:DesignWidth="1000"
+             
+             
+             >
+
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background" Value="#474747"/>
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+
+    <UserControl.Resources>
+        <!--Converter-->
+        <conv:TreeItemType2Image x:Key="TreeItemType2Img"
+                                 NoneContent="IconSite"/>
+
+        <conv:TreeItemType2PackIcon x:Key="TreeItemType2Icon"/>
+
+    </UserControl.Resources>
+
+
+
+    <Grid>
+        <telerik:RadDocking HasDocumentHost="False">
+            <telerik:RadSplitContainer x:Name="radSplitContainer"
+                                           >
+                <telerik:RadPaneGroup telerik:ProportionalStackPanel.RelativeSize="70, 1">
+                    <telerik:RadPane PaneHeaderVisibility="Collapsed">
+                        <DockPanel Margin="5">
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="5"
+                                        DockPanel.Dock="Top">
+                                
+                                <telerik:RadButton Width="50"
+                                                   Height="30"
+                                                   Content="추가"
+                                                   Command="{Binding AddCmd}"/>
+
+                                <telerik:RadButton Width="50"
+                                                   Height="30"
+                                                   Content="삭제"
+                                                   Margin="10,0,0,0"
+                                                   Command="{Binding DelCmd}"/>
+
+                            </StackPanel>
+
+                            <telerik:RadTreeView x:Name="TreeView" 
+                                                ItemsSource="{Binding TreeItems}"
+                                                SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                                                Margin="5">
+
+                                <telerik:RadTreeView.ItemTemplate>
+                                    <HierarchicalDataTemplate ItemsSource="{Binding SubItems}"
+                                                            >
+                                        <StackPanel Orientation="Horizontal">
+                                            <Image Source="{Binding Type, Converter={StaticResource TreeItemType2Icon}}" 
+                                                    VerticalAlignment="Center"
+                                                    Width="20"
+                                                    Height="20"/>
+                                            <TextBlock Text="{Binding Name}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="10,0,0,0"/>
+                                        </StackPanel>
+                                    </HierarchicalDataTemplate>
+                                </telerik:RadTreeView.ItemTemplate>
+                            </telerik:RadTreeView>
+
+
+                        </DockPanel>
+
+                    </telerik:RadPane>
+                </telerik:RadPaneGroup>
+                <telerik:RadPaneGroup telerik:ProportionalStackPanel.RelativeSize="180, 1">
+                    <telerik:RadPane PaneHeaderVisibility="Collapsed">
+
+                        <DockPanel Margin="5">
+
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="5"
+                                        DockPanel.Dock="Top">
+
+                                <telerik:RadButton Width="50"
+                                                   Height="30"
+                                                   Content="수정"
+                                                   Command="{Binding SaveCmd}"/>
+
+                            </StackPanel>
+
+                            <ScrollViewer Margin="5">
+                                <StackPanel Orientation="Vertical">
+
+                                    <DockPanel Margin="5">
+                                        <TextBlock Text="그룹 위치"
+                                               VerticalAlignment="Center"
+                                               DockPanel.Dock="Left"/>
+                                        <telerik:RadButton Width="100"
+                                                   Height="30"
+                                                           Margin="10,0,0,0"
+                                                           DockPanel.Dock="Right"
+                                                   Content="위치 변경"
+                                                   Command="{Binding ChangeFloorCmd}"/>
+                                        <TextBox VerticalAlignment="Center"
+                                             Margin="10,0,0,0"
+                                             Text="{Binding Floor}"
+                                             DockPanel.Dock="Right"/>
+                                    </DockPanel>
+                                    
+                                    <DockPanel Margin="5">
+                                        <TextBlock Text="그룹 명"
+                                               VerticalAlignment="Center"
+                                               DockPanel.Dock="Left"/>
+                                        <TextBox VerticalAlignment="Center"
+                                             Margin="10,0,0,0"
+                                             Text="{Binding Name}"
+                                             DockPanel.Dock="Right"/>
+                                    </DockPanel>
+
+                                    <DockPanel Margin="5">
+                                        <TextBlock Text="구 주소"
+                                               VerticalAlignment="Center"
+                                               DockPanel.Dock="Left"/>
+                                        <TextBox VerticalAlignment="Center"
+                                             Margin="10,0,0,0"
+                                             Text="{Binding AddrOld}"
+                                             DockPanel.Dock="Right"/>
+                                    </DockPanel>
+
+                                    <DockPanel Margin="5">
+                                        <TextBlock Text="신 주소"
+                                               VerticalAlignment="Center"
+                                               DockPanel.Dock="Left"/>
+                                        <TextBox VerticalAlignment="Center"
+                                             Margin="10,0,0,0"
+                                             Text="{Binding AddrNew}"
+                                             DockPanel.Dock="Right"/>
+                                    </DockPanel>
+
+                                    <DockPanel Margin="5">
+                                        <TextBlock Text="등록 날짜"
+                                               VerticalAlignment="Center"
+                                               DockPanel.Dock="Left"/>
+                                        <TextBox VerticalAlignment="Center"
+                                             Margin="10,0,0,0"
+                                             Text="{Binding Path=RegDateTime, StringFormat='yyyy-MM-dd HH:mm:ss'}"
+                                             DockPanel.Dock="Right"
+                                             IsReadOnly="True"/>
+                                    </DockPanel>
+
+                                    <DockPanel Margin="5">
+                                        <TextBlock Text="수정 날짜"
+                                               VerticalAlignment="Center"
+                                               DockPanel.Dock="Left"/>
+                                        <TextBox VerticalAlignment="Center"
+                                             Margin="10,0,0,0"
+                                             Text="{Binding Path=ModDateTime, StringFormat='yyyy-MM-dd HH:mm:ss'}"
+                                             DockPanel.Dock="Right"
+                                             IsReadOnly="True"/>
+                                    </DockPanel>
+
+                                    <DockPanel Margin="5"
+                                           Height="100">
+                                        <TextBlock Text="설명"
+                                               VerticalAlignment="Top"
+                                               DockPanel.Dock="Left"/>
+                                        <TextBox VerticalAlignment="Center"
+                                             Margin="10,0,0,0"
+                                             Height="100"
+                                             AcceptsReturn="True"
+                                             AcceptsTab="True"
+                                             TextWrapping="Wrap"
+                                             VerticalScrollBarVisibility="Auto"
+                                             HorizontalScrollBarVisibility="Auto"
+                                             Text="{Binding Desc}"
+                                             DockPanel.Dock="Right"
+                                             />
+                                    </DockPanel>
+
+                                </StackPanel>
+
+
+                            </ScrollViewer>
+
+                        </DockPanel>
+                        
+                        
+                    </telerik:RadPane>
+                </telerik:RadPaneGroup>
+            </telerik:RadSplitContainer>
+        </telerik:RadDocking>
+    </Grid>
+</UserControl>

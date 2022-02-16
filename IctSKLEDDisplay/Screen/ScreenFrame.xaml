@@ -1,0 +1,45 @@
+﻿<Window x:Class="IctSKLEDDisplay.Screen.ScreenFrame"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:IctSKLEDDisplay.Screen"
+        mc:Ignorable="d"
+        xmlns:conv="clr-namespace:IctSKLEDDisplay.Converter"
+        xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+        d:DesignHeight="10" d:DesignWidth="10"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Black">
+
+    <Window.Resources>
+        <!--Converter-->
+        <conv:ScreenRectangle2Value x:Key="ScreenRectangle2Value"/>
+        <telerik:BooleanToVisibilityConverter x:Key="BooleanToVisibility"/>
+
+
+    </Window.Resources>
+    
+    <Grid x:Name="Screen"/>
+
+    <Window.Height>
+        <Binding Path="ScreenRect" Converter="{StaticResource ScreenRectangle2Value}" ConverterParameter="Height" Mode="TwoWay"/>
+    </Window.Height>
+
+    <Window.Width>
+        <Binding Path="ScreenRect" Converter="{StaticResource ScreenRectangle2Value}" ConverterParameter="Width" Mode="TwoWay"/>
+    </Window.Width>
+
+    <Window.Top>
+        <Binding Path="ScreenRect" Converter="{StaticResource ScreenRectangle2Value}" ConverterParameter="MY" Mode="TwoWay"/>
+    </Window.Top>
+
+    <Window.Left>
+        <Binding Path="ScreenRect" Converter="{StaticResource ScreenRectangle2Value}" ConverterParameter="MX" Mode="TwoWay"/>
+    </Window.Left>
+
+    <Window.Visibility>
+        <Binding Path="IsActivate" Converter="{StaticResource BooleanToVisibility}" Mode="TwoWay"/>
+    </Window.Visibility>
+
+</Window>

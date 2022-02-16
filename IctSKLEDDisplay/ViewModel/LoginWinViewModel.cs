@@ -1,0 +1,73 @@
+﻿using IctSkCommon;
+using IctSKLEDDisplay.Window;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Telerik.Windows.Controls;
+
+namespace IctSKLEDDisplay.ViewModel
+{
+    public class LoginWinViewModel : Notifier
+    {
+        #region [ Prop ]
+
+        RadWindow OwnerWin = null;
+
+        string _ID = "";
+        public string ID
+        {
+            get { return _ID; }
+            set { _ID = value; OnPropertyChanged("ID"); }
+        }
+
+        #endregion
+
+        #region [ Evt ]
+
+        RelayCommand<LoginWin> _LoginCmd;
+        public RelayCommand<LoginWin> LoginCmd
+        {
+            get { return _LoginCmd ?? (_LoginCmd = new RelayCommand<LoginWin>(OnLogin)); }
+        }
+
+        void OnLogin(LoginWin win)
+        {
+            string Pwd = win.PWBox.Password;
+
+            if (ID == "admin" &&
+                Pwd == "********")
+            {
+                win.DialogResult = true;
+                win.Close();
+            }
+            else
+            {
+                string header = "경고";
+                string content = "로그인 정보가 올바르지 않습니다.\n다시 입력하여 주시기 바랍니다.";
+                string okbuttoncontent = "확인";
+
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+            }
+        }
+
+        RelayCommand<LoginWin> _CloseCmd;
+        public RelayCommand<LoginWin> CloseCmd
+        {
+            get { return _CloseCmd ?? (_CloseCmd = new RelayCommand<LoginWin>(OnClose)); }
+        }
+
+        void OnClose(LoginWin win)
+        {
+            win.Close();
+        }
+
+        #endregion
+
+        public LoginWinViewModel(RadWindow owner)
+        {
+            OwnerWin = owner;
+        }
+    }
+}
