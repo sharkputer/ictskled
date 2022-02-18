@@ -28,7 +28,7 @@ namespace IctSKLEDSvr
 
 
                     LogFile.WriteLog("프로그램 시작");
-                    //GlobalVariable.Instance().Init();
+                    GlobalVariable.Instance().Init();
                     new MainWindow().Show();
                     base.OnStartup(e);
                 }

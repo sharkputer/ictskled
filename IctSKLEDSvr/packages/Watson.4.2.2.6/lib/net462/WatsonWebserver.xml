@@ -1,0 +1,591 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>WatsonWebserver</name>
+    </assembly>
+    <members>
+        <member name="T:WatsonWebserver.AccessControlManager">
+            <summary>
+            Access control manager.  Dictates which connections are permitted or denied.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.AccessControlManager.DenyList">
+            <summary>
+            Matcher to match denied addresses.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.AccessControlManager.PermitList">
+            <summary>
+            Matcher to match permitted addresses.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.AccessControlManager.Mode">
+            <summary>
+            Access control mode, either DefaultPermit or DefaultDeny.
+            DefaultPermit: allow everything, except for those explicitly denied.
+            DefaultDeny: deny everything, except for those explicitly permitted.
+            </summary>
+        </member>
+        <member name="M:WatsonWebserver.AccessControlManager.#ctor(WatsonWebserver.AccessControlMode)">
+            <summary>
+            Instantiate the object.
+            </summary> 
+            <param name="mode">Access control mode.</param>
+        </member>
+        <member name="M:WatsonWebserver.AccessControlManager.Permit(System.String)">
+            <summary>
+            Permit or deny a request based on IP address.  
+            When operating in 'default deny', only specified entries are permitted. 
+            When operating in 'default permit', everything is allowed unless explicitly denied.
+            </summary>
+            <param name="ip">The IP address to evaluate.</param>
+            <returns>True if permitted.</returns>
+        </member>
+        <member name="T:WatsonWebserver.AccessControlMode">
+            <summary>
+            Access control mode of operation.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.AccessControlMode.DefaultPermit">
+            <summary>
+            Permit requests from any endpoint by default.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.AccessControlMode.DefaultDeny">
+            <summary>
+            Deny requests from any endpoint by default.
+            </summary>
+        </member>
+        <member name="T:WatsonWebserver.Chunk">
+            <summary>
+            A chunk of data, used when reading from a request where the Transfer-Encoding header includes 'chunked'.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.Chunk.Length">
+            <summary>
+            Length of the data.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.Chunk.Data">
+            <summary>
+            Data.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.Chunk.Metadata">
+            <summary>
+            Any additional metadata that appears on the length line after the length hex value and semicolon.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.Chunk.IsFinalChunk">
+            <summary>
+            Indicates whether or not this is the final chunk, i.e. the chunk length received was zero.
+            </summary>
+        </member>
+        <member name="T:WatsonWebserver.ConnectionEventArgs">
+            <summary>
+            Connection event arguments.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ConnectionEventArgs.Ip">
+            <summary>
+            Requestor IP address.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ConnectionEventArgs.Port">
+            <summary>
+            Request TCP port.
+            </summary>
+        </member>
+        <member name="M:WatsonWebserver.ConnectionEventArgs.#ctor(System.String,System.Int32)">
+            <summary>
+            Connection event arguments.
+            </summary>
+            <param name="ip">Requestor IP address.</param>
+            <param name="port">Request TCP port.</param>
+        </member>
+        <member name="T:WatsonWebserver.ContentRoute">
+            <summary>
+            Assign a method handler for when requests are received matching the supplied method and path.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ContentRoute.GUID">
+            <summary>
+            Globally-unique identifier.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ContentRoute.Path">
+            <summary>
+            The pattern against which the raw URL should be matched.  
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ContentRoute.IsDirectory">
+            <summary>
+            Indicates whether or not the path specifies a directory.  If so, any matching URL will be handled by the specified handler.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ContentRoute.Metadata">
+            <summary>
+            User-supplied metadata.
+            </summary>
+        </member>
+        <member name="M:WatsonWebserver.ContentRoute.#ctor(System.String,System.Boolean,System.String,System.Object)">
+            <summary>
+            Create a new route object.
+            </summary> 
+            <param name="path">The pattern against which the raw URL should be matched.</param>
+            <param name="isDirectory">Indicates whether or not the path specifies a directory.  If so, any matching URL will be handled by the specified handler.</param> 
+            <param name="guid">Globally-unique identifier.</param>
+            <param name="metadata">User-supplied metadata.</param>
+        </member>
+        <member name="T:WatsonWebserver.ContentRouteManager">
+            <summary>
+            Content route manager.  Content routes are used for GET and HEAD requests to specific files or entire directories.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ContentRouteManager.BaseDirectory">
+            <summary>
+            Base directory for files and directories accessible via content routes.
+            </summary>
+        </member>
+        <member name="M:WatsonWebserver.ContentRouteManager.#ctor">
+            <summary>
+            Instantiate the object.
+            </summary> 
+        </member>
+        <member name="M:WatsonWebserver.ContentRouteManager.Add(System.String,System.Boolean,System.String,System.Object)">
+            <summary>
+            Add a route.
+            </summary>
+            <param name="path">URL path, i.e. /path/to/resource.</param>
+            <param name="isDirectory">True if the path represents a directory.</param>
+            <param name="guid">Globally-unique identifier.</param>
+            <param name="metadata">User-supplied metadata.</param>
+        </member>
+        <member name="M:WatsonWebserver.ContentRouteManager.Remove(System.String)">
+            <summary>
+            Remove a route.
+            </summary>
+            <param name="path">URL path.</param>
+        </member>
+        <member name="M:WatsonWebserver.ContentRouteManager.Get(System.String)">
+            <summary>
+            Retrieve a content route.
+            </summary>
+            <param name="path">URL path.</param>
+            <returns>ContentRoute if the route exists, otherwise null.</returns>
+        </member>
+        <member name="M:WatsonWebserver.ContentRouteManager.Exists(System.String)">
+            <summary>
+            Check if a content route exists.
+            </summary>
+            <param name="path">URL path.</param>
+            <returns>True if exists.</returns>
+        </member>
+        <member name="M:WatsonWebserver.ContentRouteManager.Match(System.String,WatsonWebserver.ContentRoute@)">
+            <summary>
+            Retrieve a content route.
+            </summary>
+            <param name="path">URL path.</param>
+            <param name="route">Matching route.</param>
+            <returns>True if a match exists.</returns>
+        </member>
+        <member name="T:WatsonWebserver.ContentRouteHandler">
+            <summary>
+            Content route handler.  Handles GET and HEAD requests to content routes for files and directories. 
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.ContentRouteHandler.ContentFileMode">
+            <summary>
+            The FileMode value to use when accessing files within a content route via a FileStream.  Default is FileMode.Open.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.ContentRouteHandler.ContentFileAccess">
+            <summary>
+            The FileAccess value to use when accessing files within a content route via a FileStream.  Default is FileAccess.Read.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.ContentRouteHandler.ContentFileShare">
+            <summary>
+            The FileShare value to use when accessing files within a content route via a FileStream.  Default is FileShare.Read.
+            </summary>
+        </member>
+        <member name="T:WatsonWebserver.DynamicRoute">
+            <summary>
+            Assign a method handler for when requests are received matching the supplied method and path regex.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.DynamicRoute.GUID">
+            <summary>
+            Globally-unique identifier.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.DynamicRoute.Method">
+            <summary>
+            The HTTP method, i.e. GET, PUT, POST, DELETE, etc.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.DynamicRoute.Path">
+            <summary>
+            The pattern against which the raw URL should be matched.  
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.DynamicRoute.Handler">
+            <summary>
+            The handler for the dynamic route.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.DynamicRoute.Metadata">
+            <summary>
+            User-supplied metadata.
+            </summary>
+        </member>
+        <member name="M:WatsonWebserver.DynamicRoute.#ctor(WatsonWebserver.HttpMethod,System.Text.RegularExpressions.Regex,System.Func{WatsonWebserver.HttpContext,System.Threading.Tasks.Task},System.String,System.Object)">
+            <summary>
+            Create a new route object.
+            </summary>
+            <param name="method">The HTTP method, i.e. GET, PUT, POST, DELETE, etc.</param>
+            <param name="path">The pattern against which the raw URL should be matched.</param>
+            <param name="handler">The method that should be called to handle the request.</param>
+            <param name="guid">Globally-unique identifier.</param>
+            <param name="metadata">User-supplied metadata.</param>
+        </member>
+        <member name="T:WatsonWebserver.DynamicRouteAttribute">
+            <summary>
+            Attribute that is used to mark methods as a dynamic route.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.DynamicRouteAttribute.Method">
+            <summary>
+            The HTTP method, i.e. GET, PUT, POST, DELETE, etc.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.DynamicRouteAttribute.Path">
+            <summary>
+            The pattern against which the raw URL should be matched. Must be convertible to a regular expression. 
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.DynamicRouteAttribute.GUID">
+            <summary>
+            Globally-unique identifier.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.DynamicRouteAttribute.Metadata">
+            <summary>
+            User-supplied metadata.
+            </summary>
+        </member>
+        <member name="M:WatsonWebserver.DynamicRouteAttribute.#ctor(WatsonWebserver.HttpMethod,System.String,System.String,System.Object)">
+            <summary>
+            Instantiate the object.
+            </summary>
+            <param name="method">The HTTP method, i.e. GET, PUT, POST, DELETE, etc.</param>
+            <param name="path">The regular expression pattern against which the raw URL should be matched.</param>
+            <param name="guid">Globally-unique identifier.</param>
+            <param name="metadata">User-supplied metadata.</param>
+        </member>
+        <member name="T:WatsonWebserver.DynamicRouteManager">
+            <summary>
+            Dynamic route manager.  Dynamic routes are used for requests using any HTTP method to any path that can be matched by regular expression.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.DynamicRouteManager.Matcher">
+            <summary>
+            Directly access the underlying regular expression matching library.
+            This is helpful in case you want to specify the matching behavior should multiple matches exist.
+            </summary>
+        </member>
+        <member name="M:WatsonWebserver.DynamicRouteManager.#ctor">
+            <summary>
+            Instantiate the object.
+            </summary> 
+        </member>
+        <member name="M:WatsonWebserver.DynamicRouteManager.Add(WatsonWebserver.HttpMethod,System.Text.RegularExpressions.Regex,System.Func{WatsonWebserver.HttpContext,System.Threading.Tasks.Task},System.String,System.Object)">
+            <summary>
+            Add a route.
+            </summary>
+            <param name="method">The HTTP method.</param>
+            <param name="path">URL path, i.e. /path/to/resource.</param>
+            <param name="handler">Method to invoke.</param>
+            <param name="guid">Globally-unique identifier.</param>
+            <param name="metadata">User-supplied metadata.</param>
+        </member>
+        <member name="M:WatsonWebserver.DynamicRouteManager.Remove(WatsonWebserver.HttpMethod,System.Text.RegularExpressions.Regex)">
+            <summary>
+            Remove a route.
+            </summary>
+            <param name="method">The HTTP method.</param>
+            <param name="path">URL path.</param>
+        </member>
+        <member name="M:WatsonWebserver.DynamicRouteManager.Exists(WatsonWebserver.HttpMethod,System.Text.RegularExpressions.Regex)">
+            <summary>
+            Check if a content route exists.
+            </summary>
+            <param name="method">The HTTP method.</param>
+            <param name="path">URL path.</param>
+            <returns>True if exists.</returns>
+        </member>
+        <member name="M:WatsonWebserver.DynamicRouteManager.Match(WatsonWebserver.HttpMethod,System.String,WatsonWebserver.DynamicRoute@)">
+            <summary>
+            Match a request method and URL to a handler method.
+            </summary>
+            <param name="method">The HTTP method.</param>
+            <param name="rawUrl">URL path.</param>
+            <param name="dr">Matching route.</param>
+            <returns>Method to invoke.</returns>
+        </member>
+        <member name="T:WatsonWebserver.ExceptionEventArgs">
+            <summary>
+            Exception event arguments.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ExceptionEventArgs.Ip">
+            <summary>
+            IP address.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ExceptionEventArgs.Port">
+            <summary>
+            Port number.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ExceptionEventArgs.Method">
+            <summary>
+            HTTP method.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ExceptionEventArgs.Url">
+            <summary>
+            URL.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ExceptionEventArgs.Query">
+            <summary>
+            Request query.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ExceptionEventArgs.RequestHeaders">
+            <summary>
+            Request headers.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ExceptionEventArgs.RequestContentLength">
+            <summary>
+            Content length.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ExceptionEventArgs.StatusCode">
+            <summary>
+            Response status.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ExceptionEventArgs.ResponseHeaders">
+            <summary>
+            Response headers.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ExceptionEventArgs.ResponseContentLength">
+            <summary>
+            Response content length.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ExceptionEventArgs.Exception">
+            <summary>
+            Exception.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.ExceptionEventArgs.Json">
+            <summary>
+            JSON string of the Exception.
+            </summary>
+        </member>
+        <member name="T:WatsonWebserver.HttpContext">
+            <summary>
+            HTTP context including both request and response.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpContext.Request">
+            <summary>
+            The HTTP request that was received.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpContext.RouteType">
+            <summary>
+            Type of route.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpContext.Route">
+            <summary>
+            Matched route.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpContext.Response">
+            <summary>
+            The HTTP response that will be sent.  This object is preconstructed on your behalf and can be modified directly.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpContext.Metadata">
+            <summary>
+            User-supplied metadata.
+            </summary>
+        </member>
+        <member name="M:WatsonWebserver.HttpContext.#ctor">
+            <summary>
+            Instantiate the object.
+            </summary>
+        </member>
+        <member name="T:WatsonWebserver.HttpMethod">
+            <summary>
+            HTTP methods, i.e. GET, PUT, POST, DELETE, etc.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.HttpMethod.GET">
+            <summary>
+            HTTP GET.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.HttpMethod.HEAD">
+            <summary>
+            HTTP HEAD.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.HttpMethod.PUT">
+            <summary>
+            HTTP PUT.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.HttpMethod.POST">
+            <summary>
+            HTTP POST.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.HttpMethod.DELETE">
+            <summary>
+            HTTP DELETE.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.HttpMethod.PATCH">
+            <summary>
+            HTTP PATCH.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.HttpMethod.CONNECT">
+            <summary>
+            HTTP CONNECT.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.HttpMethod.OPTIONS">
+            <summary>
+            HTTP OPTIONS.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.HttpMethod.TRACE">
+            <summary>
+            HTTP TRACE.
+            </summary>
+        </member>
+        <member name="T:WatsonWebserver.HttpRequest">
+            <summary>
+            HTTP request.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.TimestampUtc">
+            <summary>
+            UTC timestamp from when the request was received.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.ThreadId">
+            <summary>
+            Thread ID on which the request exists.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.ProtocolVersion">
+            <summary>
+            The protocol and version.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.Source">
+            <summary>
+            Source (requestor) IP and port information.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.Destination">
+            <summary>
+            Destination IP and port information.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.Method">
+            <summary>
+            The HTTP method used in the request.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.Url">
+            <summary>
+            URL details.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.Query">
+            <summary>
+            Query details.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.Headers">
+            <summary>
+            The headers found in the request.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.Keepalive">
+            <summary>
+            Specifies whether or not the client requested HTTP keepalives.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.ChunkedTransfer">
+            <summary>
+            Indicates whether or not chunked transfer encoding was detected.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.Gzip">
+            <summary>
+            Indicates whether or not the payload has been gzip compressed.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.Deflate">
+            <summary>
+            Indicates whether or not the payload has been deflate compressed.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.Useragent">
+            <summary>
+            The useragent specified in the request.
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.ContentType">
+            <summary>
+            The content type as specified by the requestor (client).
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.ContentLength">
+            <summary>
+            The number of bytes in the request body.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.HttpRequest.Data">
+            <summary>
+            The stream from which to read the request body sent by the requestor (client).
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.DataAsBytes">
+            <summary>
+            Retrieve the request body as a byte array.  This will fully read the stream. 
+            </summary>
+        </member>
+        <member name="P:WatsonWebserver.HttpRequest.DataAsString">
+            <summary>
+            Retrieve the request body as a string.  This will fully read the stream.
+            </summary>
+        </member>
+        <member name="F:WatsonWebserver.HttpRequest.ListenerContext">
+            <summary>
+            The original HttpListenerContext from which the HttpRequest was constructed.
+            </summary>
+        </member>
+        <member name
