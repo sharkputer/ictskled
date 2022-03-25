@@ -12,12 +12,30 @@
                             xmlns:selector="clr-namespace:IctSKLEDDisplay.EditShapeSelector"
                             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
                             xmlns:conv="clr-namespace:IctSKLEDDisplay.Converter"
+                            xmlns:fonts="clr-namespace:IctSkCommon.Display;assembly=IctSkCommon"
                             xmlns:primitives="clr-namespace:Telerik.Windows.Controls.Diagrams.Primitives;assembly=Telerik.Windows.Controls.Diagrams"
                             d:DesignHeight="1080" d:DesignWidth="1920"
                             Height="1080" Width="1920"
-                                  >
+                            Name="Win"
+                            Style="{StaticResource RadRibbonWindowStyleKR}">
 
     <telerik:RadRibbonWindow.Resources>
+
+        <!--Converter-->
+        <telerik:ColorToBrushConverter x:Key="Color2Brush"/>
+        <telerik:BooleanToVisibilityConverter x:Key="BooleanToVisibility"/>
+        <telerik:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+        <conv:EditShape2Info x:Key="EditShape2Info"/>
+        <conv:SolidColorBrush2MColor x:Key="SolidColorBrush2MColor"/>
+        <conv:EditShape2Visibility x:Key="EditShape2Visibility"/>
+        <fonts:FontWeightName2FontWeight x:Key="FontWeightName2FontWeight"/>
+        <conv:Null2Visibility x:Key="Null2Visibility"/>
+        <conv:Null2Boolean x:Key="Null2Boolean"/>
+        <conv:Base64String2ImageSource x:Key="Base64String2ImageSource"/>
+        <conv:EventFigureType2Icon x:Key="EventFigureType2Icon"/>
+
+        <!--Fonts-->
+        <fonts:Font x:Key="FontInfos"/>
 
         <!--Color-->
         <SolidColorBrush x:Key="RadRibbonTabBackground" Color="#808080"/>
@@ -913,25 +931,105 @@
             <Setter Property="Position" Value="{Binding Position, Mode=TwoWay}" />
             <Setter Property="Width" Value="{Binding Width, Mode=TwoWay}" />
             <Setter Property="Height" Value="{Binding Height, Mode=TwoWay}" />
-            <Setter Property="Background" Value="Black"/>
-            <Setter Property="StrokeThickness" Value="0"/>
-            <Setter Property="IsEnabled" Value="False"/>
-
+            <Setter Property="RotationAngle" Value="{Binding RotationAngle, Mode=TwoWay}"/>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <SolidColorBrush Color="{Binding BackgroundColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"
+                                     Opacity="{Binding BackgroundOpacity, Mode=TwoWay}"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="StrokeThickness" Value="{Binding StrokeThickness, Mode=TwoWay}"/>
+            <Setter Property="BorderBrush">
+                <Setter.Value>
+                    <SolidColorBrush Color="{Binding BorderBrushColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"
+                                     Opacity="{Binding BorderBrushOpacity, Mode=TwoWay}"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="IsEnabled" Value="True"/>
             <Setter Property="IsConnectorsManipulationEnabled" Value="False"/>
+            <Setter Property="ZIndex" Value="{Binding ZIndex,Mode=TwoWay}"/>
+            <Setter Property="IsEditable" Value="False"/>
+            <Setter Property="Geometry" Value="{Binding GeometryShape}"/>
+
             <Setter Property="ContentTemplate">
                 <Setter.Value>
                     <DataTemplate>
-                        <TextBlock Text="{Binding Content}" />
+                        <TextBlock Text="" 
+                                   Margin="{Binding StrokeThickness, Mode=TwoWay}"/>
                     </DataTemplate>
                 </Setter.Value>
             </Setter>
-            <Setter Property="EditTemplate">
+            <!--<Setter Property="EditTemplate">
                 <Setter.Value>
                     <DataTemplate>
                         <TextBox Text="{Binding Content, Mode=TwoWay}" />
                     </DataTemplate>
                 </Setter.Value>
+            </Setter>-->
+            
+        </Style>
+
+        <!--ESEventFigureStyle-->
+        <Style x:Key="ESEventFigureStyle" TargetType="telerik:RadDiagramShape" BasedOn="{StaticResource RadDiagramShapeStyle}">
+            <Setter Property="Position" Value="{Binding Position, Mode=TwoWay}" />
+            <Setter Property="Width" Value="{Binding Width, Mode=TwoWay}" />
+            <Setter Property="Height" Value="{Binding Height, Mode=TwoWay}" />
+            <!--<Setter Property="RotationAngle" Value="{Binding RotationAngle, Mode=TwoWay}"/>-->
+            <Setter Property="IsRotationEnabled" Value="False"/>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <SolidColorBrush Color="{Binding BackgroundColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"
+                                     Opacity="{Binding BackgroundOpacity, Mode=TwoWay}"/>
+                </Setter.Value>
             </Setter>
+            <Setter Property="StrokeThickness" Value="{Binding StrokeThickness, Mode=TwoWay}"/>
+            <Setter Property="BorderBrush">
+                <Setter.Value>
+                    <SolidColorBrush Color="{Binding BorderBrushColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"
+                                     Opacity="{Binding BorderBrushOpacity, Mode=TwoWay}"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="IsEnabled" Value="True"/>
+            <Setter Property="IsConnectorsManipulationEnabled" Value="False"/>
+            <Setter Property="ZIndex" Value="{Binding ZIndex,Mode=TwoWay}"/>
+            <Setter Property="IsEditable" Value="False"/>
+
+            <Setter Property="FontFamily" Value="{Binding FontFamily, Mode=TwoWay}"/>
+            <Setter Property="FontWeight" Value="{Binding FontWeight, Mode=TwoWay, Converter={StaticResource FontWeightName2FontWeight}}"/>
+            <Setter Property="FontSize" Value="{Binding FontSize, Mode=TwoWay}"/>
+
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <Grid>
+                            <Image Source="{Binding EventType, Converter={StaticResource EventFigureType2Icon}}"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               Margin="5"/>
+
+                            <TextBlock Text="{Binding Text, Mode=TwoWay}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center">
+                                <TextBlock.Foreground>
+                                    <SolidColorBrush Color="{Binding TextColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"/>
+                                </TextBlock.Foreground>
+                                <TextBlock.Background>
+                                    <SolidColorBrush Color="{Binding BackgroundColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"
+                                                     Opacity="{Binding BackgroundOpacity, Mode=TwoWay}"/>
+                                </TextBlock.Background>
+                            </TextBlock>
+
+                        </Grid>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <!--<Setter Property="EditTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBox Text="{Binding Content, Mode=TwoWay}" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>-->
         </Style>
 
         <!--ESImageStyle-->
@@ -939,23 +1037,29 @@
             <Setter Property="Position" Value="{Binding Position, Mode=TwoWay}" />
             <Setter Property="Width" Value="{Binding Width, Mode=TwoWay}" />
             <Setter Property="Height" Value="{Binding Height, Mode=TwoWay}" />
+            <Setter Property="RotationAngle" Value="{Binding RotationAngle, Mode=TwoWay}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="StrokeThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="IsConnectorsManipulationEnabled" Value="False"/>
+            <Setter Property="ZIndex" Value="{Binding ZIndex,Mode=TwoWay}"/>
+            <Setter Property="IsEditable" Value="False"/>
             <Setter Property="ContentTemplate">
                 <Setter.Value>
                     <DataTemplate>
-                        <TextBlock Text="{Binding Content}" />
+                        <Image Source="{Binding ImageBase64, Converter={StaticResource Base64String2ImageSource}}"
+                               Stretch="Fill"/>
                     </DataTemplate>
                 </Setter.Value>
             </Setter>
-            <Setter Property="EditTemplate">
+            <!--<Setter Property="EditTemplate">
                 <Setter.Value>
                     <DataTemplate>
                         <TextBox Text="{Binding Content, Mode=TwoWay}" />
                     </DataTemplate>
                 </Setter.Value>
-            </Setter>
+            </Setter>-->
         </Style>
 
         <!--ESTextStyle-->
@@ -963,23 +1067,63 @@
             <Setter Property="Position" Value="{Binding Position, Mode=TwoWay}" />
             <Setter Property="Width" Value="{Binding Width, Mode=TwoWay}" />
             <Setter Property="Height" Value="{Binding Height, Mode=TwoWay}" />
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="StrokeThickness" Value="0"/>
+            <Setter Property="RotationAngle" Value="{Binding RotationAngle, Mode=TwoWay}"/>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <SolidColorBrush Color="{Binding BackgroundColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"
+                                     Opacity="{Binding BackgroundOpacity, Mode=TwoWay}"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="StrokeThickness" Value="{Binding StrokeThickness, Mode=TwoWay}"/>
+            <Setter Property="BorderBrush">
+                <Setter.Value>
+                    <SolidColorBrush Color="{Binding BorderBrushColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"
+                                     Opacity="{Binding BorderBrushOpacity, Mode=TwoWay}"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="FontFamily" Value="{Binding FontFamily, Mode=TwoWay}"/>
+            <Setter Property="FontWeight" Value="{Binding FontWeight, Mode=TwoWay, Converter={StaticResource FontWeightName2FontWeight}}"/>
+            <Setter Property="FontSize" Value="{Binding FontSize, Mode=TwoWay}"/>
             <Setter Property="IsConnectorsManipulationEnabled" Value="False"/>
+            <Setter Property="ZIndex" Value="{Binding ZIndex,Mode=TwoWay}"/>
             <Setter Property="ContentTemplate">
                 <Setter.Value>
                     <DataTemplate>
-                        <TextBlock Text="{Binding Content}" />
+                        <TextBlock Text="{Binding Text, Mode=TwoWay}">
+                            <TextBlock.Foreground>
+                                <SolidColorBrush Color="{Binding TextColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"/>
+                            </TextBlock.Foreground>
+                        </TextBlock>
                     </DataTemplate>
                 </Setter.Value>
             </Setter>
             <Setter Property="EditTemplate">
                 <Setter.Value>
                     <DataTemplate>
-                        <TextBox Text="{Binding Content, Mode=TwoWay}" />
+                        <TextBox Text="{Binding Text, Mode=TwoWay}"
+                                 AcceptsReturn="True">
+                        </TextBox>
                     </DataTemplate>
                 </Setter.Value>
             </Setter>
+            <!--<Setter Property="ContextMenu">
+                <Setter.Value>
+                    <telerik:RadContextMenu>
+
+                        <MenuItem Command="telerik:DiagramCommands.BringToFront"
+                                  CommandParameter="{Binding ElementName=RootDiagram}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconModern Kind="LayerArrangeBringtofront"
+                                                          VerticalAlignment="Center"/>
+                                <TextBlock Text="맨 앞으로 가져오기"
+                                           Margin="5,0,0,0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </MenuItem>
+
+                    </telerik:RadContextMenu>
+                </Setter.Value>
+            </Setter>-->
         </Style>
 
         <!--ESBackgroundAreaStyle-->
@@ -987,38 +1131,999 @@
             <Setter Property="Position" Value="{Binding Position, Mode=TwoWay}" />
             <Setter Property="Width" Value="{Binding Width, Mode=TwoWay}" />
             <Setter Property="Height" Value="{Binding Height, Mode=TwoWay}" />
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="StrokeThickness" Value="0"/>
-            <Setter Property="IsEnabled" Value="False"/>
+            <!--<Setter Property="RotationAngle" Value="{Binding RotationAngle, Mode=TwoWay}"/>-->
+            <Setter Property="IsRotationEnabled" Value="False"/>
+            <!--<Setter Property="Background" Value="{Binding Background, Mode=TwoWay}"/>-->
+            <Setter Property="Background">
+                <Setter.Value>
+                    <SolidColorBrush Color="{Binding BackgroundColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"
+                                     Opacity="{Binding BackgroundOpacity, Mode=TwoWay}"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="StrokeThickness" Value="{Binding StrokeThickness, Mode=TwoWay}"/>
+            <!--<Setter Property="BorderBrush" Value="{Binding BorderBrush, Mode=TwoWay}"/>-->
+            <Setter Property="BorderBrush">
+                <Setter.Value>
+                    <SolidColorBrush Color="{Binding BorderBrushColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"
+                                     Opacity="{Binding BorderBrushOpacity, Mode=TwoWay}"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="AllowCopy" Value="False"/>
+            <Setter Property="AllowCut" Value="False"/>
+            <Setter Property="AllowDelete" Value="False"/>
+            <Setter Property="AllowDrop" Value="False"/>
+            <Setter Property="AllowPaste" Value="False"/>
             <Setter Property="IsConnectorsManipulationEnabled" Value="False"/>
+            <Setter Property="ZIndex" Value="{Binding ZIndex,Mode=TwoWay}"/>
+            <Setter Property="IsEditable" Value="False"/>
             <Setter Property="ContentTemplate">
                 <Setter.Value>
                     <DataTemplate>
-                        <TextBlock Text="{Binding Content}" />
+                        <TextBlock Text="" />
                     </DataTemplate>
                 </Setter.Value>
             </Setter>
-            <Setter Property="EditTemplate">
+            <!--<Setter Property="EditTemplate">
                 <Setter.Value>
                     <DataTemplate>
                         <TextBox Text="{Binding Content, Mode=TwoWay}" />
                     </DataTemplate>
                 </Setter.Value>
-            </Setter>
+            </Setter>-->
         </Style>
 
         <!--ESSelector-->
         <selector:ShapeStyleSelector x:Key="ESSelector"
                                      FigureStyle="{StaticResource ESFigureStyle}"
                                      ImageStyle="{StaticResource ESImageStyle}"
-                                     TextStyle="{StaticResource ESTextStyle}"/>
+                                     TextStyle="{StaticResource ESTextStyle}"
+                                     BackgroundAreaStyle="{StaticResource ESBackgroundAreaStyle}"
+                                     EventFigureStyle="{StaticResource ESEventFigureStyle}"/>
+
+        <!--DiagramNavigationStyle-->
+        <Style x:Key="RadDiagramNavigationPaneStyle1" TargetType="{x:Type telerik:RadDiagramNavigationPane}">
+            <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AlternativeBrush}}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="ThumbnailStyle">
+                <Setter.Value>
+                    <Style TargetType="{x:Type telerik:RadDiagramThumbnail}">
+                        <Setter Property="MaterialControls:MaterialAssist.ShadowDepth" Value="Depth1"/>
+                        <Setter Property="Background" Value="{Binding ElementName=GridBackgroundColor, Path=SelectedColor, Converter={StaticResource Color2Brush}}"/>
+                        <!--<Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.PrimaryBackgroundBrush}}"/>-->
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Margin" Value="8"/>
+                        <Setter Property="Height" Value="198"/>
+                        <Setter Property="Width" Value="316"/>
+                        <Setter Property="ViewportStyle">
+                            <Setter.Value>
+                                <Style TargetType="{x:Type Rectangle}">
+                                    <Setter Property="StrokeThickness" Value="1"/>
+                                    <Setter Property="Stroke" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.ValidationBrush}}"/>
+                                    <Setter Property="Opacity" Value="0.5"/>
+                                </Style>
+                            </Setter.Value>
+                        </Setter>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type telerik:RadDiagramThumbnail}">
+                                    <Grid>
+                                        <MaterialControls:Shadow Background="{TemplateBinding Background}" ShadowDepth="{TemplateBinding MaterialControls:MaterialAssist.ShadowDepth}"/>
+                                        <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}">
+                                            <Grid>
+                                                <Image Source="{TemplateBinding ImageSource}" Stretch="None"/>
+                                                <Canvas x:Name="PART_mainCanvas">
+                                                    <Rectangle x:Name="PART_viewportRect" Style="{TemplateBinding ViewportStyle}"/>
+                                                </Canvas>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="SliderStyle">
+                <Setter.Value>
+                    <Style TargetType="{x:Type telerik:RadSlider}">
+                        <Setter Property="MinWidth" Value="200"/>
+                        <Setter Property="Margin" Value="10,0"/>
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                        <Setter Property="HandlesVisibility" Value="Collapsed"/>
+                        <Setter Property="AutoToolTipPlacement" Value="None"/>
+                        <Setter Property="IsSnapToTickEnabled" Value="True"/>
+                        <Setter Property="IsMoveToPointEnabled" Value="True"/>
+                        <Setter Property="Minimum" Value="0.1"/>
+                        <Setter Property="Maximum" Value="5"/>
+                        <Setter Property="TickFrequency" Value="1"/>
+                        <Setter Property="SmallChange" Value="0.01"/>
+                        <Setter Property="LargeChange" Value="0.1"/>
+                        <Style.BasedOn>
+                            <Style TargetType="{x:Type telerik:RadSlider}">
+                                <Setter Property="FontFamily" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.FontFamily}}"/>
+                                <Setter Property="FontSize" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.FontSize}}"/>
+                                <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.PressedBrush}}"/>
+                                <Setter Property="TickTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <Rectangle Fill="{DynamicResource {x:Static telerik:FluentResourceKey.IconBrush}}" Height="3" ToolTip="{Binding}" Width="1"/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="ThumbStyle">
+                                    <Setter.Value>
+                                        <Style TargetType="{x:Type Thumb}">
+                                            <Setter Property="IsTabStop" Value="True"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="MaterialControls:MaterialAssist.CornerRadius" Value="4"/>
+                                            <Setter Property="Width" Value="8"/>
+                                            <Setter Property="Height" Value="18"/>
+                                            <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentBrush}}"/>
+                                            <Setter Property="BorderBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentBrush}}"/>
+                                            <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                            <Setter Property="Focusable" Value="True"/>
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type Thumb}">
+                                                        <Border x:Name="BorderVisual" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding MaterialControls:MaterialAssist.CornerRadius}"/>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsFocused" Value="True">
+                                                                <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentFocusedBrush}}"/>
+                                                                <Setter Property="Background" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentFocusedBrush}}"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentMouseOverBrush}}"/>
+                                                                <Setter Property="Background" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentMouseOverBrush}}"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsDragging" Value="True">
+                                                                <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentPressedBrush}}"/>
+                                                                <Setter Property="Background" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentPressedBrush}}"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsEnabled" Value="False">
+                                                                <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.ComplementaryBrush}}"/>
+                                                                <Setter Property="Background" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.ComplementaryBrush}}"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="AlternateThumbStyle">
+                                    <Setter.Value>
+                                        <Style TargetType="{x:Type Thumb}">
+                                            <Setter Property="IsTabStop" Value="True"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="MaterialControls:MaterialAssist.CornerRadius" Value="4"/>
+                                            <Setter Property="Width" Value="8"/>
+                                            <Setter Property="Height" Value="18"/>
+                                            <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentBrush}}"/>
+                                            <Setter Property="BorderBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentBrush}}"/>
+                                            <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                            <Setter Property="Focusable" Value="True"/>
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type Thumb}">
+                                                        <Border x:Name="BorderVisual" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding MaterialControls:MaterialAssist.CornerRadius}"/>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsFocused" Value="True">
+                                                                <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentFocusedBrush}}"/>
+                                                                <Setter Property="Background" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentFocusedBrush}}"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentMouseOverBrush}}"/>
+                                                                <Setter Property="Background" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentMouseOverBrush}}"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsDragging" Value="True">
+                                                                <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentPressedBrush}}"/>
+                                                                <Setter Property="Background" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentPressedBrush}}"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsEnabled" Value="False">
+                                                                <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.ComplementaryBrush}}"/>
+                                                                <Setter Property="Background" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.ComplementaryBrush}}"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="SelectionMiddleThumbStyle">
+                                    <Setter.Value>
+                                        <Style TargetType="{x:Type Thumb}">
+                                            <Setter Property="Height" Value="2"/>
+                                            <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentBrush}}"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="BorderBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentBrush}}"/>
+                                            <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                            <Setter Property="IsTabStop" Value="True"/>
+                                            <Setter Property="Focusable" Value="True"/>
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type Thumb}">
+                                                        <Grid>
+                                                            <Border x:Name="BorderVisual" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}"/>
+                                                        </Grid>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsFocused" Value="True">
+                                                                <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentFocusedBrush}}"/>
+                                                                <Setter Property="Background" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentFocusedBrush}}"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentMouseOverBrush}}"/>
+                                                                <Setter Property="Background" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentMouseOverBrush}}"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsDragging" Value="True">
+                                                                <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentPressedBrush}}"/>
+                                                                <Setter Property="Background" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentPressedBrush}}"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsEnabled" Value="False">
+                                                                <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.ComplementaryBrush}}"/>
+                                                                <Setter Property="Background" TargetName="BorderVisual" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.ComplementaryBrush}}"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="TickBarStyle">
+                                    <Setter.Value>
+                                        <Style TargetType="{x:Type telerik:RadTickBar}">
+                                            <Setter Property="IsTabStop" Value="False"/>
+                                            <Setter Property="ItemsPanel">
+                                                <Setter.Value>
+                                                    <ItemsPanelTemplate>
+                                                        <telerik:TickBarPanel Background="Transparent" IsItemsHost="True"/>
+                                                    </ItemsPanelTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="TrackStyle">
+                                    <Setter.Value>
+                                        <Style TargetType="{x:Type ContentControl}">
+                                            <Setter Property="Height" Value="2"/>
+                                            <Setter Property="IsTabStop" Value="True"/>
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type ContentControl}">
+                                                        <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}"/>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="IncreaseHandleStyle">
+                                    <Setter.Value>
+                                        <Style TargetType="{x:Type RepeatButton}">
+                                            <Setter Property="Margin" Value="4,0,0,0"/>
+                                            <Setter Property="ContentTemplate">
+                                                <Setter.Value>
+                                                    <DataTemplate>
+                                                        <telerik:RadGlyph Glyph="&#xE014;"/>
+                                                    </DataTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.BasedOn>
+                                                <Style TargetType="{x:Type RepeatButton}">
+                                                    <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+                                                    <Setter Property="Cursor" Value="Hand"/>
+                                                    <Setter Property="IsTabStop" Value="True"/>
+                                                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                                    <Setter Property="Foreground" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.IconBrush}}"/>
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="BorderBrush" Value="Transparent"/>
+                                                    <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                                    <Setter Property="UseLayoutRounding" Value="False"/>
+                                                    <Setter Property="BorderThickness" Value="1"/>
+                                                    <Setter Property="Width" Value="16"/>
+                                                    <Setter Property="Height" Value="16"/>
+                                                    <Setter Property="Padding" Value="0"/>
+                                                    <Style.BasedOn>
+                                                        <Style TargetType="{x:Type RepeatButton}">
+                                                            <Setter Property="MaterialControls:MaterialAssist.MouseOverBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MouseOverBrush}}"/>
+                                                            <Setter Property="MaterialControls:MaterialAssist.PressedBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.PressedBrush}}"/>
+                                                            <Setter Property="MaterialControls:MaterialAssist.FocusBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentFocusedBrush}}"/>
+                                                            <Setter Property="MaterialControls:MaterialAssist.CornerRadius" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.CornerRadius}}"/>
+                                                            <Setter Property="FontFamily" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.FontFamily}}"/>
+                                                            <Setter Property="FontSize" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.FontSize}}"/>
+                                                            <Setter Property="Foreground" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MarkerBrush}}"/>
+                                                            <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MainBrush}}"/>
+                                                            <Setter Property="BorderBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MainBrush}}"/>
+                                                            <Setter Property="BorderThickness" Value="1"/>
+                                                            <Setter Property="Padding" Value="5"/>
+                                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                                            <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                                            <Setter Property="UseLayoutRounding" Value="True"/>
+                                                            <Setter Property="Template">
+                                                                <Setter.Value>
+                                                                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                                        <Grid>
+                                                                            <Border x:Name="BorderVisual" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding MaterialControls:MaterialAssist.CornerRadius}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                                            <Border x:Name="FocusVisual" BorderBrush="{TemplateBinding MaterialControls:MaterialAssist.FocusBrush}" BorderThickness="{DynamicResource {x:Static telerik:FluentResourceKey.FocusThickness}}" Background="{x:Null}" CornerRadius="{TemplateBinding MaterialControls:MaterialAssist.CornerRadius}" IsHitTestVisible="False" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" Visibility="Collapsed"/>
+                                                                            <MaterialControls:FluentControl BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding MaterialControls:MaterialAssist.CornerRadius}" EffectMode="Glow" IsSmartClipped="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                                                                <ContentPresenter x:Name="Content" ContentTemplate="{TemplateBinding ContentTemplate}" Content="{TemplateBinding Content}" ContentStringFormat="{TemplateBinding ContentStringFormat}" TextElement.Foreground="{TemplateBinding Foreground}" Focusable="False" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                                            </MaterialControls:FluentControl>
+                                                                        </Grid>
+                                                                        <ControlTemplate.Triggers>
+                                                                            <MultiTrigger>
+                                                                                <MultiTrigger.Conditions>
+                                                                                    <Condition Property="IsKeyboardFocused" Value="True"/>
+                                                                                    <Condition Property="IsPressed" Value="False"/>
+                                                                                    <Condition Property="IsMouseOver" Value="False"/>
+                                                                                </MultiTrigger.Conditions>
+                                                                                <Setter Property="Visibility" TargetName="FocusVisual" Value="Visible"/>
+                                                                            </MultiTrigger>
+                                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                                <Setter Property="Background" Value="{Binding (MaterialControls:MaterialAssist.MouseOverBrush), Mode=OneWay, RelativeSource={RelativeSource Self}}"/>
+                                                                                <Setter Property="BorderBrush" Value="{Binding (MaterialControls:MaterialAssist.MouseOverBrush), Mode=OneWay, RelativeSource={RelativeSource Self}}"/>
+                                                                            </Trigger>
+                                                                            <Trigger Property="IsPressed" Value="True">
+                                                                                <Setter Property="Background" Value="{Binding (MaterialControls:MaterialAssist.PressedBrush), Mode=OneWay, RelativeSource={RelativeSource Self}}"/>
+                                                                                <Setter Property="BorderBrush" Value="{Binding (MaterialControls:MaterialAssist.PressedBrush), Mode=OneWay, RelativeSource={RelativeSource Self}}"/>
+                                                                            </Trigger>
+                                                                            <MultiTrigger>
+                                                                                <MultiTrigger.Conditions>
+                                                                                    <Condition Property="IsEnabled" Value="False"/>
+                                                                                    <Condition Property="IsKeyboardFocused" Value="True"/>
+                                                                                </MultiTrigger.Conditions>
+                                                                                <Setter Property="Visibility" TargetName="FocusVisual" Value="Collapsed"/>
+                                                                            </MultiTrigger>
+                                                                            <Trigger Property="IsEnabled" Value="False">
+                                                                                <Setter Property="Opacity" TargetName="Content" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.DisabledOpacity}}"/>
+                                                                                <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AlternativeBrush}}"/>
+                                                                                <Setter Property="BorderBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AlternativeBrush}}"/>
+                                                                            </Trigger>
+                                                                        </ControlTemplate.Triggers>
+                                                                    </ControlTemplate>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                        </Style>
+                                                    </Style.BasedOn>
+                                                </Style>
+                                            </Style.BasedOn>
+                                        </Style>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="DecreaseHandleStyle">
+                                    <Setter.Value>
+                                        <Style TargetType="{x:Type RepeatButton}">
+                                            <Setter Property="Margin" Value="0,0,4,0"/>
+                                            <Setter Property="ContentTemplate">
+                                                <Setter.Value>
+                                                    <DataTemplate>
+                                                        <telerik:RadGlyph Glyph="&#xE016;"/>
+                                                    </DataTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.BasedOn>
+                                                <Style TargetType="{x:Type RepeatButton}">
+                                                    <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+                                                    <Setter Property="Cursor" Value="Hand"/>
+                                                    <Setter Property="IsTabStop" Value="True"/>
+                                                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                                    <Setter Property="Foreground" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.IconBrush}}"/>
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="BorderBrush" Value="Transparent"/>
+                                                    <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                                    <Setter Property="UseLayoutRounding" Value="False"/>
+                                                    <Setter Property="BorderThickness" Value="1"/>
+                                                    <Setter Property="Width" Value="16"/>
+                                                    <Setter Property="Height" Value="16"/>
+                                                    <Setter Property="Padding" Value="0"/>
+                                                    <Style.BasedOn>
+                                                        <Style TargetType="{x:Type RepeatButton}">
+                                                            <Setter Property="MaterialControls:MaterialAssist.MouseOverBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MouseOverBrush}}"/>
+                                                            <Setter Property="MaterialControls:MaterialAssist.PressedBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.PressedBrush}}"/>
+                                                            <Setter Property="MaterialControls:MaterialAssist.FocusBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentFocusedBrush}}"/>
+                                                            <Setter Property="MaterialControls:MaterialAssist.CornerRadius" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.CornerRadius}}"/>
+                                                            <Setter Property="FontFamily" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.FontFamily}}"/>
+                                                            <Setter Property="FontSize" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.FontSize}}"/>
+                                                            <Setter Property="Foreground" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MarkerBrush}}"/>
+                                                            <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MainBrush}}"/>
+                                                            <Setter Property="BorderBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MainBrush}}"/>
+                                                            <Setter Property="BorderThickness" Value="1"/>
+                                                            <Setter Property="Padding" Value="5"/>
+                                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                                            <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                                            <Setter Property="UseLayoutRounding" Value="True"/>
+                                                            <Setter Property="Template">
+                                                                <Setter.Value>
+                                                                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                                        <Grid>
+                                                                            <Border x:Name="BorderVisual" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding MaterialControls:MaterialAssist.CornerRadius}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                                            <Border x:Name="FocusVisual" BorderBrush="{TemplateBinding MaterialControls:MaterialAssist.FocusBrush}" BorderThickness="{DynamicResource {x:Static telerik:FluentResourceKey.FocusThickness}}" Background="{x:Null}" CornerRadius="{TemplateBinding MaterialControls:MaterialAssist.CornerRadius}" IsHitTestVisible="False" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" Visibility="Collapsed"/>
+                                                                            <MaterialControls:FluentControl BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding MaterialControls:MaterialAssist.CornerRadius}" EffectMode="Glow" IsSmartClipped="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                                                                <ContentPresenter x:Name="Content" ContentTemplate="{TemplateBinding ContentTemplate}" Content="{TemplateBinding Content}" ContentStringFormat="{TemplateBinding ContentStringFormat}" TextElement.Foreground="{TemplateBinding Foreground}" Focusable="False" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                                            </MaterialControls:FluentControl>
+                                                                        </Grid>
+                                                                        <ControlTemplate.Triggers>
+                                                                            <MultiTrigger>
+                                                                                <MultiTrigger.Conditions>
+                                                                                    <Condition Property="IsKeyboardFocused" Value="True"/>
+                                                                                    <Condition Property="IsPressed" Value="False"/>
+                                                                                    <Condition Property="IsMouseOver" Value="False"/>
+                                                                                </MultiTrigger.Conditions>
+                                                                                <Setter Property="Visibility" TargetName="FocusVisual" Value="Visible"/>
+                                                                            </MultiTrigger>
+                                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                                <Setter Property="Background" Value="{Binding (MaterialControls:MaterialAssist.MouseOverBrush), Mode=OneWay, RelativeSource={RelativeSource Self}}"/>
+                                                                                <Setter Property="BorderBrush" Value="{Binding (MaterialControls:MaterialAssist.MouseOverBrush), Mode=OneWay, RelativeSource={RelativeSource Self}}"/>
+                                                                            </Trigger>
+                                                                            <Trigger Property="IsPressed" Value="True">
+                                                                                <Setter Property="Background" Value="{Binding (MaterialControls:MaterialAssist.PressedBrush), Mode=OneWay, RelativeSource={RelativeSource Self}}"/>
+                                                                                <Setter Property="BorderBrush" Value="{Binding (MaterialControls:MaterialAssist.PressedBrush), Mode=OneWay, RelativeSource={RelativeSource Self}}"/>
+                                                                            </Trigger>
+                                                                            <MultiTrigger>
+                                                                                <MultiTrigger.Conditions>
+                                                                                    <Condition Property="IsEnabled" Value="False"/>
+                                                                                    <Condition Property="IsKeyboardFocused" Value="True"/>
+                                                                                </MultiTrigger.Conditions>
+                                                                                <Setter Property="Visibility" TargetName="FocusVisual" Value="Collapsed"/>
+                                                                            </MultiTrigger>
+                                                                            <Trigger Property="IsEnabled" Value="False">
+                                                                                <Setter Property="Opacity" TargetName="Content" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.DisabledOpacity}}"/>
+                                                                                <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AlternativeBrush}}"/>
+                                                                                <Setter Property="BorderBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AlternativeBrush}}"/>
+                                                                            </Trigger>
+                                                                        </ControlTemplate.Triggers>
+                                                                    </ControlTemplate>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                        </Style>
+                                                    </Style.BasedOn>
+                                                </Style>
+                                            </Style.BasedOn>
+                                        </Style>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="AutoToolTipContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <TextBlock HorizontalAlignment="Center" Text="{Binding ., StringFormat=F2}" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="IsTabStop" Value="False"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type telerik:RadSlider}">
+                                            <telerik:LayoutTransformControl x:Name="layoutControl" IsTabStop="False" RenderTransformOrigin="0.5,0">
+                                                <telerik:LayoutTransformControl.LayoutTransform>
+                                                    <TransformGroup>
+                                                        <ScaleTransform/>
+                                                        <SkewTransform/>
+                                                        <RotateTransform/>
+                                                        <TranslateTransform/>
+                                                    </TransformGroup>
+                                                </telerik:LayoutTransformControl.LayoutTransform>
+                                                <VisualStateManager.VisualStateGroups>
+                                                    <VisualStateGroup x:Name="CommonStates">
+                                                        <VisualState x:Name="Normal"/>
+                                                    </VisualStateGroup>
+                                                    <VisualStateGroup x:Name="OrientationStates">
+                                                        <VisualState x:Name="Horizontal">
+                                                            <Storyboard>
+                                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="LayoutTransform" Storyboard.TargetName="layoutControl">
+                                                                    <DiscreteObjectKeyFrame KeyTime="0">
+                                                                        <DiscreteObjectKeyFrame.Value>
+                                                                            <RotateTransform Angle="0"/>
+                                                                        </DiscreteObjectKeyFrame.Value>
+                                                                    </DiscreteObjectKeyFrame>
+                                                                </ObjectAnimationUsingKeyFrames>
+                                                            </Storyboard>
+                                                        </VisualState>
+                                                        <VisualState x:Name="Vertical">
+                                                            <Storyboard>
+                                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="LayoutTransform" Storyboard.TargetName="layoutControl">
+                                                                    <DiscreteObjectKeyFrame KeyTime="0">
+                                                                        <DiscreteObjectKeyFrame.Value>
+                                                                            <RotateTransform Angle="-90"/>
+                                                                        </DiscreteObjectKeyFrame.Value>
+                                                                    </DiscreteObjectKeyFrame>
+                                                                </ObjectAnimationUsingKeyFrames>
+                                                            </Storyboard>
+                                                        </VisualState>
+                                                        <VisualState x:Name="ReversedHorizontal">
+                                                            <Storyboard>
+                                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="LayoutTransform" Storyboard.TargetName="layoutControl">
+                                                                    <DiscreteObjectKeyFrame KeyTime="0">
+                                                                        <DiscreteObjectKeyFrame.Value>
+                                                                            <ScaleTransform ScaleX="-1"/>
+                                                                        </DiscreteObjectKeyFrame.Value>
+                                                                    </DiscreteObjectKeyFrame>
+                                                                </ObjectAnimationUsingKeyFrames>
+                                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="RenderTransform" Storyboard.TargetName="BottomTickBar">
+                                                                    <DiscreteObjectKeyFrame KeyTime="0">
+                                                                        <DiscreteObjectKeyFrame.Value>
+                                                                            <ScaleTransform ScaleX="-1"/>
+                                                                        </DiscreteObjectKeyFrame.Value>
+                                                                    </DiscreteObjectKeyFrame>
+                                                                </ObjectAnimationUsingKeyFrames>
+                                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="RenderTransform" Storyboard.TargetName="TopTickBar">
+                                                                    <DiscreteObjectKeyFrame KeyTime="0">
+                                                                        <DiscreteObjectKeyFrame.Value>
+                                                                            <ScaleTransform ScaleX="-1"/>
+                                                                        </DiscreteObjectKeyFrame.Value>
+                                                                    </DiscreteObjectKeyFrame>
+                                                                </ObjectAnimationUsingKeyFrames>
+                                                            </Storyboard>
+                                                        </VisualState>
+                                                        <VisualState x:Name="ReversedVertical">
+                                                            <Storyboard>
+                                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="LayoutTransform" Storyboard.TargetName="layoutControl">
+                                                                    <DiscreteObjectKeyFrame KeyTime="0">
+                                                                        <DiscreteObjectKeyFrame.Value>
+                                                                            <TransformGroup>
+                                                                                <ScaleTransform ScaleY="-1"/>
+                                                                                <RotateTransform Angle="90"/>
+                                                                            </TransformGroup>
+                                                                        </DiscreteObjectKeyFrame.Value>
+                                                                    </DiscreteObjectKeyFrame>
+                                                                </ObjectAnimationUsingKeyFrames>
+                                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="RenderTransform" Storyboard.TargetName="BottomTickBar">
+                                                                    <DiscreteObjectKeyFrame KeyTime="0">
+                                                                        <DiscreteObjectKeyFrame.Value>
+                                                                            <TransformGroup>
+                                                                                <ScaleTransform ScaleY="-1"/>
+                                                                                <RotateTransform Angle="-180"/>
+                                                                            </TransformGroup>
+                                                                        </DiscreteObjectKeyFrame.Value>
+                                                                    </DiscreteObjectKeyFrame>
+                                                                </ObjectAnimationUsingKeyFrames>
+                                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="RenderTransform" Storyboard.TargetName="TopTickBar">
+                                                                    <DiscreteObjectKeyFrame KeyTime="0">
+                                                                        <DiscreteObjectKeyFrame.Value>
+                                                                            <TransformGroup>
+                                                                                <ScaleTransform ScaleY="-1"/>
+                                                                                <RotateTransform Angle="-180"/>
+                                                                            </TransformGroup>
+                                                                        </DiscreteObjectKeyFrame.Value>
+                                                                    </DiscreteObjectKeyFrame>
+                                                                </ObjectAnimationUsingKeyFrames>
+                                                            </Storyboard>
+                                                        </VisualState>
+                                                    </VisualStateGroup>
+                                                </VisualStateManager.VisualStateGroups>
+                                                <Grid UseLayoutRounding="True">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+                                                    <telerik:RadTickBar x:Name="TopTickBar" Grid.ColumnSpan="3" Grid.Column="1" IsDirectionReversed="{TemplateBinding IsDirectionReversed}" ItemTemplate="{TemplateBinding TickTemplate}" Maximum="{TemplateBinding Maximum}" Minimum="{TemplateBinding Minimum}" RenderTransformOrigin="0.5,0.5" Style="{TemplateBinding TickBarStyle}">
+                                                        <telerik:RadTickBar.RenderTransform>
+                                                            <TransformGroup>
+                                                                <ScaleTransform/>
+                                                                <SkewTransform/>
+                                                                <RotateTransform/>
+                                                                <TranslateTransform/>
+                                                            </TransformGroup>
+                                                        </telerik:RadTickBar.RenderTransform>
+                                                    </telerik:RadTickBar>
+                                                    <ContentControl x:Name="Track" Background="{TemplateBinding Background}" Grid.ColumnSpan="3" Grid.Column="1" Grid.Row="1" Style="{TemplateBinding TrackStyle}" VerticalAlignment="Center"/>
+                                                    <RepeatButton x:Name="DecreaseButton" Delay="{TemplateBinding Delay}" Interval="{TemplateBinding RepeatInterval}" Grid.Row="1" Style="{TemplateBinding DecreaseHandleStyle}" Visibility="{TemplateBinding HandlesVisibility}"/>
+                                                    <RepeatButton x:Name="LargeDecreaseButton" Grid.Column="1" Delay="{TemplateBinding Delay}" Interval="{TemplateBinding RepeatInterval}" Grid.Row="1">
+                                                        <RepeatButton.Style>
+                                                            <Style TargetType="{x:Type RepeatButton}">
+                                                                <Setter Property="IsTabStop" Value="False"/>
+                                                                <Setter Property="Template">
+                                                                    <Setter.Value>
+                                                                        <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                                            <Grid Background="Transparent"/>
+                                                                        </ControlTemplate>
+                                                                    </Setter.Value>
+                                                                </Setter>
+                                                            </Style>
+                                                        </RepeatButton.Style>
+                                                    </RepeatButton>
+                                                    <Grid Grid.Column="2" Grid.Row="1" VerticalAlignment="Center">
+                                                        <Thumb x:Name="SingleThumbHost" Style="{TemplateBinding ThumbStyle}" Visibility="{TemplateBinding ThumbVisibility}"/>
+                                                        <StackPanel x:Name="RangeThumbsPanel" Orientation="Horizontal" Visibility="Collapsed">
+                                                            <Thumb x:Name="RangeStartThumb" Style="{TemplateBinding ThumbStyle}" Visibility="{TemplateBinding ThumbVisibility}"/>
+                                                            <Thumb x:Name="RangeMiddleThumb" Style="{TemplateBinding SelectionMiddleThumbStyle}"/>
+                                                            <Thumb x:Name="RangeEndThumb" Style="{TemplateBinding AlternateThumbStyle}" Visibility="{TemplateBinding ThumbVisibility}"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                    <RepeatButton x:Name="LargeIncreaseButton" Grid.Column="3" Delay="{TemplateBinding Delay}" Interval="{TemplateBinding RepeatInterval}" Grid.Row="1">
+                                                        <RepeatButton.Style>
+                                                            <Style TargetType="{x:Type RepeatButton}">
+                                                                <Setter Property="IsTabStop" Value="False"/>
+                                                                <Setter Property="Template">
+                                                                    <Setter.Value>
+                                                                        <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                                            <Grid Background="Transparent"/>
+                                                                        </ControlTemplate>
+                                                                    </Setter.Value>
+                                                                </Setter>
+                                                            </Style>
+                                                        </RepeatButton.Style>
+                                                    </RepeatButton>
+                                                    <RepeatButton x:Name="IncreaseButton" Grid.Column="4" Delay="{TemplateBinding Delay}" Interval="{TemplateBinding RepeatInterval}" Grid.Row="1" RenderTransformOrigin="0.5,0.5" Style="{TemplateBinding IncreaseHandleStyle}" Visibility="{TemplateBinding HandlesVisibility}"/>
+                                                    <telerik:RadTickBar x:Name="BottomTickBar" Grid.ColumnSpan="3" Grid.Column="1" IsDirectionReversed="{TemplateBinding IsDirectionReversed}" ItemTemplate="{TemplateBinding TickTemplate}" Maximum="{TemplateBinding Maximum}" Minimum="{TemplateBinding Minimum}" Grid.Row="2" RenderTransformOrigin="0.5,0.5" Style="{TemplateBinding TickBarStyle}">
+                                                        <telerik:RadTickBar.RenderTransform>
+                                                            <TransformGroup>
+                                                                <ScaleTransform/>
+                                                                <SkewTransform/>
+                                                                <RotateTransform/>
+                                                                <TranslateTransform/>
+                                                            </TransformGroup>
+                                                        </telerik:RadTickBar.RenderTransform>
+                                                    </telerik:RadTickBar>
+                                                </Grid>
+                                            </telerik:LayoutTransformControl>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelectionRangeEnabled" Value="True">
+                                                    <Setter Property="Visibility" TargetName="SingleThumbHost" Value="Collapsed"/>
+                                                    <Setter Property="Visibility" TargetName="RangeThumbsPanel" Value="Visible"/>
+                                                </Trigger>
+                                                <Trigger Property="TickPlacement" Value="None">
+                                                    <Setter Property="Visibility" TargetName="TopTickBar" Value="Collapsed"/>
+                                                    <Setter Property="Visibility" TargetName="BottomTickBar" Value="Collapsed"/>
+                                                </Trigger>
+                                                <Trigger Property="TickPlacement" Value="Both">
+                                                    <Setter Property="Visibility" TargetName="TopTickBar" Value="Visible"/>
+                                                    <Setter Property="Visibility" TargetName="BottomTickBar" Value="Visible"/>
+                                                </Trigger>
+                                                <Trigger Property="TickPlacement" Value="BottomRight">
+                                                    <Setter Property="Visibility" TargetName="TopTickBar" Value="Collapsed"/>
+                                                    <Setter Property="Visibility" TargetName="BottomTickBar" Value="Visible"/>
+                                                </Trigger>
+                                                <Trigger Property="TickPlacement" Value="TopLeft">
+                                                    <Setter Property="Visibility" TargetName="TopTickBar" Value="Visible"/>
+                                                    <Setter Property="Visibility" TargetName="BottomTickBar" Value="Collapsed"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Style.BasedOn>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="AutofitButtonStyle">
+                <Setter.Value>
+                    <Style TargetType="{x:Type telerik:RadButton}">
+                        <Setter Property="Foreground" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.IconBrush}}"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="MinWidth" Value="28"/>
+                        <Setter Property="MinHeight" Value="28"/>
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="ContentTemplate">
+                            <Setter.Value>
+                                <DataTemplate>
+                                    <telerik:RadGlyph Foreground="{Binding (TextElement.Foreground), RelativeSource={RelativeSource FindAncestor, AncestorLevel=1, AncestorType={x:Type ContentPresenter}}}" FontSize="16" Glyph="&#xE141;"/>
+                                </DataTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Setter Property="Focusable" Value="False"/>
+                        <Style.BasedOn>
+                            <Style TargetType="{x:Type telerik:RadButton}">
+                                <Setter Property="MaterialControls:MaterialAssist.MouseOverBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MouseOverBrush}}"/>
+                                <Setter Property="MaterialControls:MaterialAssist.PressedBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.PressedBrush}}"/>
+                                <Setter Property="MaterialControls:MaterialAssist.FocusBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentFocusedBrush}}"/>
+                                <Setter Property="FontFamily" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.FontFamily}}"/>
+                                <Setter Property="FontSize" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.FontSize}}"/>
+                                <Setter Property="Foreground" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MarkerBrush}}"/>
+                                <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MainBrush}}"/>
+                                <Setter Property="BorderBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MainBrush}}"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Setter Property="Padding" Value="5"/>
+                                <Setter Property="CornerRadius" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.CornerRadius}}"/>
+                                <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                <Setter Property="UseLayoutRounding" Value="True"/>
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type telerik:RadButton}">
+                                            <Grid>
+                                                <Border x:Name="BorderVisual" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                <Border x:Name="FocusVisual" BorderBrush="{TemplateBinding MaterialControls:MaterialAssist.FocusBrush}" BorderThickness="{DynamicResource {x:Static telerik:FluentResourceKey.FocusThickness}}" CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" Visibility="Collapsed"/>
+                                                <MaterialControls:FluentControl BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" HorizontalContentAlignment="Stretch" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" VerticalContentAlignment="Stretch">
+                                                    <ContentPresenter x:Name="Content" ContentTemplate="{TemplateBinding ContentTemplate}" Content="{TemplateBinding Content}" ContentStringFormat="{TemplateBinding ContentStringFormat}" TextElement.Foreground="{TemplateBinding Foreground}" Focusable="False" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                </MaterialControls:FluentControl>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <MultiTrigger>
+                                                    <MultiTrigger.Conditions>
+                                                        <Condition Property="IsBackgroundVisible" Value="False"/>
+                                                        <Condition Property="IsEnabled" Value="True"/>
+                                                        <Condition Property="IsMouseOver" Value="False"/>
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="BorderBrush" Value="Transparent"/>
+                                                </MultiTrigger>
+                                                <MultiTrigger>
+                                                    <MultiTrigger.Conditions>
+                                                        <Condition Property="IsEnabled" Value="True"/>
+                                                        <Condition Property="IsKeyboardFocused" Value="True"/>
+                                                        <Condition Property="IsPressed" Value="False"/>
+                                                        <Condition Property="IsMouseOver" Value="False"/>
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter Property="Visibility" TargetName="FocusVisual" Value="Visible"/>
+                                                </MultiTrigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" TargetName="BorderVisual" Value="{Binding (MaterialControls:MaterialAssist.MouseOverBrush), Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                                    <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{Binding (MaterialControls:MaterialAssist.MouseOverBrush), Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter Property="Background" TargetName="BorderVisual" Value="{Binding (MaterialControls:MaterialAssist.PressedBrush), Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                                    <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{Binding (MaterialControls:MaterialAssist.PressedBrush), Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter Property="Opacity" TargetName="Content" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.DisabledOpacity}}"/>
+                                                    <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AlternativeBrush}}"/>
+                                                    <Setter Property="BorderBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AlternativeBrush}}"/>
+                                                </Trigger>
+                                                <MultiTrigger>
+                                                    <MultiTrigger.Conditions>
+                                                        <Condition Property="IsEnabled" Value="False"/>
+                                                        <Condition Property="IsFocused" Value="True"/>
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter Property="Visibility" TargetName="FocusVisual" Value="Collapsed"/>
+                                                </MultiTrigger>
+                                                <MultiTrigger>
+                                                    <MultiTrigger.Conditions>
+                                                        <Condition Property="IsEnabled" Value="False"/>
+                                                        <Condition Property="IsBackgroundVisible" Value="False"/>
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="BorderBrush" Value="Transparent"/>
+                                                </MultiTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Style.BasedOn>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ExpandButtonStyle">
+                <Setter.Value>
+                    <Style TargetType="{x:Type telerik:RadToggleButton}">
+                        <Setter Property="Foreground" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.IconBrush}}"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="MinWidth" Value="28"/>
+                        <Setter Property="MinHeight" Value="28"/>
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="ContentTemplate">
+                            <Setter.Value>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid Background="Transparent">
+                                            <Grid.ToolTip>
+                                                <ToolTip Content="열기"/>
+                                                <!--<ToolTip Content="Open"/>-->
+                                            </Grid.ToolTip>
+                                            <Grid.Visibility>
+                                                <Binding Path="IsChecked" RelativeSource="{RelativeSource FindAncestor, AncestorLevel=1, AncestorType={x:Type telerik:RadToggleButton}}">
+                                                    <Binding.Converter>
+                                                        <telerik:InvertedBooleanToVisibilityConverter/>
+                                                    </Binding.Converter>
+                                                </Binding>
+                                            </Grid.Visibility>
+                                            <telerik:RadGlyph Foreground="{Binding (TextElement.Foreground), RelativeSource={RelativeSource FindAncestor, AncestorLevel=1, AncestorType={x:Type ContentPresenter}}}" FontSize="16" Glyph="&#xE13E;"/>
+                                        </Grid>
+                                        <Grid Background="Transparent">
+                                            <Grid.ToolTip>
+                                                <ToolTip Content="닫기"/>
+                                                <!--<ToolTip Content="Close"/>-->
+                                            </Grid.ToolTip>
+                                            <Grid.Visibility>
+                                                <Binding Path="IsChecked" RelativeSource="{RelativeSource FindAncestor, AncestorLevel=1, AncestorType={x:Type telerik:RadToggleButton}}">
+                                                    <Binding.Converter>
+                                                        <telerik:BooleanToVisibilityConverter/>
+                                                    </Binding.Converter>
+                                                </Binding>
+                                            </Grid.Visibility>
+                                            <telerik:RadGlyph Foreground="{Binding (TextElement.Foreground), RelativeSource={RelativeSource FindAncestor, AncestorLevel=1, AncestorType={x:Type ContentPresenter}}}" FontSize="16" Glyph="&#xE11B;"/>
+                                        </Grid>
+                                    </Grid>
+                                </DataTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Setter Property="Focusable" Value="False"/>
+                        <Style.BasedOn>
+                            <Style TargetType="{x:Type telerik:RadToggleButton}">
+                                <Setter Property="MaterialControls:MaterialAssist.MouseOverBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MouseOverBrush}}"/>
+                                <Setter Property="MaterialControls:MaterialAssist.PressedBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.PressedBrush}}"/>
+                                <Setter Property="MaterialControls:MaterialAssist.FocusBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentFocusedBrush}}"/>
+                                <Setter Property="MaterialControls:MaterialAssist.CheckedBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentBrush}}"/>
+                                <Setter Property="FontFamily" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.FontFamily}}"/>
+                                <Setter Property="FontSize" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.FontSize}}"/>
+                                <Setter Property="Foreground" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MarkerBrush}}"/>
+                                <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MainBrush}}"/>
+                                <Setter Property="BorderBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MainBrush}}"/>
+                                <Setter Property="CornerRadius" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.CornerRadius}}"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Setter Property="Padding" Value="5"/>
+                                <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type telerik:RadToggleButton}">
+                                            <Grid>
+                                                <Border x:Name="BorderVisual" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                <Border x:Name="FocusVisual" BorderBrush="{TemplateBinding MaterialControls:MaterialAssist.FocusBrush}" BorderThickness="{DynamicResource {x:Static telerik:FluentResourceKey.FocusThickness}}" Background="{x:Null}" CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" Visibility="Collapsed"/>
+                                                <MaterialControls:FluentControl BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" HorizontalAlignment="Stretch" IsSmartClipped="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" VerticalAlignment="Stretch">
+                                                    <ContentPresenter x:Name="Content" ContentTemplate="{TemplateBinding ContentTemplate}" Content="{TemplateBinding Content}" ContentStringFormat="{TemplateBinding ContentStringFormat}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                </MaterialControls:FluentControl>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <MultiTrigger>
+                                                    <MultiTrigger.Conditions>
+                                                        <Condition Property="IsBackgroundVisible" Value="False"/>
+                                                        <Condition Property="IsEnabled" Value="True"/>
+                                                        <Condition Property="IsMouseOver" Value="False"/>
+                                                        <Condition Property="IsChecked" Value="False"/>
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="BorderBrush" Value="Transparent"/>
+                                                </MultiTrigger>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter Property="MaterialControls:MaterialAssist.MouseOverBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentMouseOverBrush}}"/>
+                                                    <Setter Property="MaterialControls:MaterialAssist.PressedBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AccentPressedBrush}}"/>
+                                                    <Setter Property="Background" TargetName="BorderVisual" Value="{Binding (MaterialControls:MaterialAssist.CheckedBrush), Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                                    <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{Binding (MaterialControls:MaterialAssist.CheckedBrush), Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                                    <Setter Property="Foreground" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.MarkerInvertedBrush}}"/>
+                                                </Trigger>
+                                                <MultiTrigger>
+                                                    <MultiTrigger.Conditions>
+                                                        <Condition Property="IsKeyboardFocused" Value="True"/>
+                                                        <Condition Property="IsMouseOver" Value="False"/>
+                                                        <Condition Property="IsPressed" Value="False"/>
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter Property="Visibility" TargetName="FocusVisual" Value="Visible"/>
+                                                </MultiTrigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" TargetName="BorderVisual" Value="{Binding (MaterialControls:MaterialAssist.MouseOverBrush), Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                                    <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{Binding (MaterialControls:MaterialAssist.MouseOverBrush), Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter Property="Background" TargetName="BorderVisual" Value="{Binding (MaterialControls:MaterialAssist.PressedBrush), Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                                    <Setter Property="BorderBrush" TargetName="BorderVisual" Value="{Binding (MaterialControls:MaterialAssist.PressedBrush), Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter Property="Opacity" TargetName="Content" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.DisabledOpacity}}"/>
+                                                    <Setter Property="Background" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AlternativeBrush}}"/>
+                                                    <Setter Property="BorderBrush" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.AlternativeBrush}}"/>
+                                                </Trigger>
+                                                <MultiTrigger>
+                                                    <MultiTrigger.Conditions>
+                                                        <Condition Property="IsEnabled" Value="False"/>
+                                                        <Condition Property="IsFocused" Value="True"/>
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter Property="Visibility" TargetName="FocusVisual" Value="Collapsed"/>
+                                                </MultiTrigger>
+                                                <MultiTrigger>
+                                                    <MultiTrigger.Conditions>
+                                                        <Condition Property="IsEnabled" Value="False"/>
+                                                        <Condition Property="IsBackgroundVisible" Value="False"/>
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="BorderBrush" Value="Transparent"/>
+                                                </MultiTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Style.BasedOn>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type telerik:RadDiagramNavigationPane}">
+                        <Grid>
+                            <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource {x:Static telerik:FluentResourceKey.CornerRadius}}" UseLayoutRounding="True">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.Visibility>
+                                            <Binding Path="IsExpanded" RelativeSource="{RelativeSource TemplatedParent}">
+                                                <Binding.Converter>
+                                                    <telerik:BooleanToVisibilityConverter/>
+                                                </Binding.Converter>
+                                            </Binding>
+                                        </Grid.Visibility>
+                                        <telerik:RadDiagramThumbnail x:Name="Thumbnail" Diagram="{TemplateBinding Diagram}" Style="{TemplateBinding ThumbnailStyle}"/>
+                                    </Grid>
+                                    <Grid Background="{TemplateBinding Background}" Grid.Row="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <telerik:RadButton CommandTarget="{TemplateBinding Diagram}" Command="telerik:DiagramCommands.AutoFit" Style="{TemplateBinding AutofitButtonStyle}">
+                                            <telerik:RadButton.ToolTip>
+                                                <ToolTip Content="자동 맞춤"/>
+                                                <!--<ToolTip Content="Auto fit"/>-->
+                                            </telerik:RadButton.ToolTip>
+                                            <telerik:RadButton.Visibility>
+                                                <Binding Path="IsAutofitButtonVisible" RelativeSource="{RelativeSource TemplatedParent}">
+                                                    <Binding.Converter>
+                                                        <telerik:BooleanToVisibilityConverter/>
+                                                    </Binding.Converter>
+                                                </Binding>
+                                            </telerik:RadButton.Visibility>
+                                        </telerik:RadButton>
+                                        <telerik:RadToggleButton x:Name="expandCollapseThumbnailButton" Grid.Column="1" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Style="{TemplateBinding ExpandButtonStyle}"/>
+                                        <TextBox BorderBrush="Transparent" Background="Transparent" Grid.Column="2" FontSize="{DynamicResource {x:Static telerik:FluentResourceKey.FontSize}}" FontFamily="{DynamicResource {x:Static telerik:FluentResourceKey.FontFamily}}" HorizontalAlignment="Right" IsHitTestVisible="False" VerticalAlignment="Center" Width="60">
+                                            <TextBox.Visibility>
+                                                <Binding Path="IsExpanded" RelativeSource="{RelativeSource TemplatedParent}">
+                                                    <Binding.Converter>
+                                                        <telerik:BooleanToVisibilityConverter/>
+                                                    </Binding.Converter>
+                                                </Binding>
+                                            </TextBox.Visibility>
+                                            <Binding Path="Diagram.Zoom" RelativeSource="{RelativeSource TemplatedParent}">
+                                                <Binding.Converter>
+                                                    <telerik:PercentageConverter/>
+                                                </Binding.Converter>
+                                            </Binding>
+                                        </TextBox>
+                                        <telerik:RadSlider x:Name="ZoomSlider" Grid.Column="3" Style="{TemplateBinding SliderStyle}" Value="{Binding Diagram.Zoom, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Width="200">
+                                            <telerik:RadSlider.Visibility>
+                                                <Binding Path="IsExpanded" RelativeSource="{RelativeSource TemplatedParent}">
+                                                    <Binding.Converter>
+                                                        <telerik:BooleanToVisibilityConverter/>
+                                                    </Binding.Converter>
+                                                </Binding>
+                                            </telerik:RadSlider.Visibility>
+                                        </telerik:RadSlider>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         
-        <!--Converter-->
-        <telerik:ColorToBrushConverter x:Key="Color2Brush"/>
-        <telerik:BooleanToVisibilityConverter x:Key="BooleanToVisibility"/>
+       
+        
+
+
+
+
 
     </telerik:RadRibbonWindow.Resources>
-    
+
     <Grid Margin="5">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -1027,16 +2132,18 @@
 
         <Grid Grid.Row="0">
 
-            <telerik:RadRibbonView Title="이벤트 화면 추가하기"
-                                   ApplicationName="새로운 이벤트 화면"
+            <telerik:RadRibbonView Title="{Binding ScreenName}"
+                                   ApplicationName="{Binding EventName}"
                                    ApplicationButtonVisibility="Collapsed" >
 
                 <telerik:RadRibbonView.QuickAccessToolBar>
                     <telerik:QuickAccessToolBar CustomizationMenuVisibility="Collapsed">
-                        <telerik:RadRibbonButton>
+                        <telerik:RadRibbonButton Command="telerik:DiagramCommands.Undo"
+                                                 CommandTarget="{Binding ElementName=RootDiagram}">
                             <iconPacks:PackIconFontAwesome Kind="UndoAltSolid" />
                         </telerik:RadRibbonButton>
-                        <telerik:RadRibbonButton>
+                        <telerik:RadRibbonButton Command="telerik:DiagramCommands.Redo"
+                                                 CommandTarget="{Binding ElementName=RootDiagram}">
                             <iconPacks:PackIconFontAwesome Kind="RedoAltSolid" />
                         </telerik:RadRibbonButton>
                     </telerik:QuickAccessToolBar>
@@ -1051,6 +2158,19 @@
                                                                Height="40"
                                                                HorizontalAlignment="Center"/>
                                 <TextBlock Text="새로 만들기"
+                                           Margin="0,5,0,0"
+                                           HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </telerik:RadRibbonButton>
+
+                        <telerik:RadRibbonButton Command="{Binding SavePage}"
+                                                 CommandParameter="{Binding ElementName=Win}">
+                            <StackPanel Orientation="Vertical">
+                                <iconPacks:PackIconBoxIcons Kind="RegularSave" 
+                                                            Width="40"
+                                                            Height="40"
+                                                            HorizontalAlignment="Center"/>
+                                <TextBlock Text="저장"
                                            Margin="0,5,0,0"
                                            HorizontalAlignment="Center"/>
                             </StackPanel>
@@ -1073,20 +2193,23 @@
                             </StackPanel>
 
                             <telerik:RadRibbonDropDownButton.DropDownContent>
+
                                 <Grid>
                                     <telerik:RadColorEditor Width="600"
                                                             Height="400"
-                                                            SelectedColor="Black"
+                                                            SelectedColor="#FF474747"
                                                             x:Name="GridBackgroundColor"
                                                             />
                                 </Grid>
 
                             </telerik:RadRibbonDropDownButton.DropDownContent>
                         </telerik:RadRibbonDropDownButton>
+
+
                     </telerik:RadRibbonGroup>
 
-                    <telerik:RadRibbonGroup Header="이벤트">
-                        <telerik:RadRibbonGallery>
+                    <!--<telerik:RadRibbonGroup Header="이벤트">
+                        --><!--<telerik:RadRibbonGallery>
                             <telerik:RadRibbonGallery.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <Primitives:RibbonGalleryPanel />
@@ -1104,9 +2227,10 @@
                             <telerik:RadGalleryItem Content="Header3" IsHeader="True" />
                             <telerik:RadGalleryItem Content="Item 3.1" />
                             <telerik:RadGalleryItem Content="Item 3.2" />
-                        </telerik:RadRibbonGallery>
+                        </telerik:RadRibbonGallery>--><!--
 
-                        <telerik:RadRibbonButton Click="RadRibbonButton_Click">
+                        <telerik:RadRibbonButton Command="{Binding ShowTestScreen}"
+                                                 CommandParameter="{Binding ElementName=RootDiagram}">
                             <StackPanel Orientation="Vertical">
                                 <iconPacks:PackIconUnicons Kind="ImageQuestion" 
                                                            Width="40"
@@ -1118,93 +2242,15 @@
                             </StackPanel>
                         </telerik:RadRibbonButton>
 
-                    </telerik:RadRibbonGroup>
+                    </telerik:RadRibbonGroup>-->
 
-                    <telerik:RadRibbonGroup Header="이벤트 영역"
-                                            VerticalAlignment="Center">
-                        <StackPanel Orientation="Vertical">
-
-                            <Grid Width="150">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                
-                                <TextBlock Text="좌상단 X : "
-                                           VerticalAlignment="Center"
-                                           Grid.Column="0"/>
-                                <TextBox Width="70"
-                                         HorizontalAlignment="Right"
-                                         Grid.Column="1"/>
-                            </Grid>
-
-                            <Grid Width="150">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock Text="좌상단 Y : "
-                                           VerticalAlignment="Center"
-                                           Grid.Column="0"/>
-                                <TextBox Width="70"
-                                         HorizontalAlignment="Right"
-                                         Grid.Column="1"/>
-                            </Grid>
-
-                        </StackPanel>
-
-                        <StackPanel Orientation="Vertical">
-
-                            <Grid Width="150">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock Text="넓이 : "
-                                           VerticalAlignment="Center"
-                                           Grid.Column="0"/>
-                                <TextBox Width="70"
-                                         HorizontalAlignment="Right"
-                                         Grid.Column="1"/>
-                            </Grid>
-
-                            <Grid Width="150">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock Text="높이 : "
-                                           VerticalAlignment="Center"
-                                           Grid.Column="0"/>
-                                <TextBox Width="70"
-                                         HorizontalAlignment="Right"
-                                         Grid.Column="1"/>
-                            </Grid>
-
-                        </StackPanel>
-
-                        <telerik:RadRibbonButton Click="RadRibbonButton_Click">
-                            <StackPanel Orientation="Vertical">
-                                <iconPacks:PackIconUnicons Kind="ImageQuestion" 
-                                                           Width="40"
-                                                           Height="40"
-                                                           HorizontalAlignment="Center"/>
-                                <TextBlock Text="테스트 화면"
-                                           Margin="0,5,0,0"
-                                           HorizontalAlignment="Center"/>
-                            </StackPanel>
-                        </telerik:RadRibbonButton>
-
-                    </telerik:RadRibbonGroup>
+                    
 
                 </telerik:RadRibbonTab>
 
                 <telerik:RadRibbonTab Header="삽입">
                     <telerik:RadRibbonGroup Header="이미지">
-                        <telerik:RadRibbonButton>
+                        <telerik:RadRibbonButton Command="{Binding AddShapeImage}">
                             <StackPanel Orientation="Vertical">
                                 <iconPacks:PackIconUnicons Kind="ImagePlus" 
                                                            Width="40"
@@ -1216,7 +2262,7 @@
                             </StackPanel>
                         </telerik:RadRibbonButton>
 
-                        <telerik:RadRibbonButton>
+                        <telerik:RadRibbonButton Command="{Binding AddShapeClipboard}">
                             <StackPanel Orientation="Vertical">
                                 <iconPacks:PackIconRemixIcon Kind="Screenshot2Line" 
                                                              Width="40"
@@ -1242,20 +2288,36 @@
                                            HorizontalAlignment="Center"/>
                             </StackPanel>
                             <telerik:RadRibbonDropDownButton.DropDownContent>
-                                <StackPanel>
-                                    <telerik:RadGallery ViewportWidth="157" ViewportHeight="84" ItemWidth="156" ItemHeight="26">
-                                        <telerik:RadGalleryItem Content="Header 1" IsHeader="True"/>
-                                        <telerik:RadGalleryItem Content="Test 1"/>
-                                        <telerik:RadGalleryItem Content="Test 2"/>
-                                        <telerik:RadGalleryItem Content="Test 3"/>
-                                        <telerik:RadGalleryItem Content="Test 4"/>
-                                        <telerik:RadGalleryItem Content="Header 1" IsHeader="True"/>
-                                        <telerik:RadGalleryItem Content="Test 1"/>
-                                        <telerik:RadGalleryItem Content="Test 2"/>
-                                        <telerik:RadGalleryItem Content="Test 3"/>
-                                        <telerik:RadGalleryItem Content="Test 4"/>
-                                    </telerik:RadGallery>
-                                </StackPanel>
+
+                                <telerik:RadGallery ViewportWidth="300" 
+                                                            ViewportHeight="300" 
+                                                            ItemWidth="30" 
+                                                            ItemHeight="30"
+                                                            SelectedItem="{Binding SelectedIllustration, Mode=OneWayToSource}"
+                                                            ItemsSource="{Binding Illustrations}">
+
+                                    <telerik:RadGallery.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Image Stretch="Uniform">
+                                                    <Image.Source>
+                                                        <DrawingImage>
+                                                            <DrawingImage.Drawing>
+                                                                <GeometryDrawing Geometry="{Binding GeometryShape}">
+                                                                    <GeometryDrawing.Pen>
+                                                                        <Pen Thickness="3"
+                                                                                         Brush="White"/>
+                                                                    </GeometryDrawing.Pen>
+                                                                </GeometryDrawing>
+                                                            </DrawingImage.Drawing>
+                                                        </DrawingImage>
+                                                    </Image.Source>
+                                                </Image>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </telerik:RadGallery.ItemTemplate>
+                                </telerik:RadGallery>
+
                             </telerik:RadRibbonDropDownButton.DropDownContent>
                         </telerik:RadRibbonDropDownButton>
 
@@ -1270,9 +2332,31 @@
                                            Margin="0,5,0,0"
                                            HorizontalAlignment="Center"/>
                             </StackPanel>
+
+                            <telerik:RadRibbonDropDownButton.DropDownContent>
+
+                                <telerik:RadGallery ViewportWidth="100" 
+                                                            ViewportHeight="50" 
+                                                            ItemWidth="30" 
+                                                            ItemHeight="30"
+                                                            SelectedItem="{Binding SelectedEventIllustration, Mode=OneWayToSource}"
+                                                            ItemsSource="{Binding EventIllustrations}">
+
+                                    <telerik:RadGallery.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Image Stretch="Uniform"
+                                                       Source="{Binding EventType, Converter={StaticResource EventFigureType2Icon}}"
+                                                       ToolTip="{Binding ToolTip}"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </telerik:RadGallery.ItemTemplate>
+                                </telerik:RadGallery>
+
+                            </telerik:RadRibbonDropDownButton.DropDownContent>
                         </telerik:RadRibbonDropDownButton>
 
-                        <telerik:RadRibbonButton>
+                        <telerik:RadRibbonButton Command="{Binding AddShapeText}">
                             <StackPanel Orientation="Vertical">
                                 <iconPacks:PackIconMaterial Kind="FormatTextbox" 
                                                             Width="40"
@@ -1289,7 +2373,7 @@
                 <telerik:RadRibbonTab Header="설정">
                     <telerik:RadRibbonGroup Header="그리드">
                         <telerik:RadRibbonToggleButton x:Name="BtnVisiableSurface"
-                                                       IsChecked="True">
+                                                       IsChecked="False">
                             <StackPanel Orientation="Vertical">
                                 <iconPacks:PackIconVaadinIcons Kind="Grid" 
                                                                Width="40"
@@ -1346,13 +2430,12 @@
                 </telerik:RadRibbonTab>
 
             </telerik:RadRibbonView>
-            
+
         </Grid>
 
         <Grid Grid.Row="1">
             <telerik:RadDocking HasDocumentHost="False">
-                <telerik:RadSplitContainer x:Name="radSplitContainer"
-                                           >
+                <telerik:RadSplitContainer x:Name="radSplitContainer">
                     <telerik:RadPaneGroup telerik:ProportionalStackPanel.RelativeSize="200, 1">
                         <telerik:RadPane PaneHeaderVisibility="Collapsed">
 
@@ -1367,15 +2450,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
-                                <Border x:Name="border" 
-                                        Grid.Row="1"
-                                                    Grid.Column="1"
-            Width="840" 
-            Height="480" 
-            BorderBrush="LightBlue" 
-            BorderThickness="2" />
-
-                                <telerik:RadDiagram x:Name="diagram" 
+                                <telerik:RadDiagram x:Name="RootDiagram" 
                                                     Grid.Row="1"
                                                     Grid.Column="1"
                                                     SnapX="1"
@@ -1384,45 +2459,345 @@
                                                     ShapeStyleSelector="{StaticResource ESSelector}"
                                                     IsBackgroundSurfaceVisible="{Binding ElementName=BtnVisiableSurface, Path=IsChecked}"
                                                     primitives:BackgroundGrid.LineStroke="{Binding ElementName=GridLineStrokeColor, Path=SelectedColor, Converter={StaticResource Color2Brush}}" 
-                                                    
-                                                    >
-                                    
-                                    <telerik:RadDiagram.Background>
-                                        <SolidColorBrush Color="{Binding  ElementName=GridBackgroundColor, Path=SelectedColor}"/>
-                                    </telerik:RadDiagram.Background>
+                                                    Background="{Binding ElementName=GridBackgroundColor, Path=SelectedColor, Converter={StaticResource Color2Brush}}"
+                                                    IsInformationAdornerVisible="False"
+                                                    SelectedItem="{Binding DiagramSelectedItem, Mode=TwoWay}"
+                                                    SelectionMode="Single"
+                                                    AllowCopy="False"
+                                                    AllowPaste="False"
+                                                    AllowCut="False">
 
-                                    
+                                    <telerik:RadContextMenu.ContextMenu>
+                                        <telerik:RadContextMenu Visibility="{Binding DiagramSelectedItem, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                                            <telerik:RadMenuItem Command="telerik:DiagramCommands.BringToFront"
+                                                                 CommandParameter="{Binding ElementName=RootDiagram}"
+                                                                 Header="맨 앞으로 가져오기">
+                                                <telerik:RadMenuItem.Icon>
+                                                    <iconPacks:PackIconModern Kind="LayerArrangeBringtofront"
+                                                                              VerticalAlignment="Center"/>
+                                                </telerik:RadMenuItem.Icon>
+                                            </telerik:RadMenuItem>
+
+                                            <telerik:RadMenuItem Command="telerik:DiagramCommands.BringForward"
+                                                                 CommandParameter="{Binding ElementName=RootDiagram}"
+                                                                 Header="앞으로 가져오기">
+                                                <telerik:RadMenuItem.Icon>
+                                                    <iconPacks:PackIconModern Kind="LayerArrangeSolidBringforward"
+                                                                              VerticalAlignment="Center"/>
+                                                </telerik:RadMenuItem.Icon>
+                                            </telerik:RadMenuItem>
+
+                                            <telerik:RadMenuItem Command="telerik:DiagramCommands.SendToBack"
+                                                                 CommandParameter="{Binding ElementName=RootDiagram}"
+                                                                 Header="맨 뒤로 보내기">
+                                                <telerik:RadMenuItem.Icon>
+                                                    <iconPacks:PackIconModern Kind="LayerArrangeSolidSendtoback"
+                                                                              VerticalAlignment="Center"/>
+                                                </telerik:RadMenuItem.Icon>
+                                            </telerik:RadMenuItem>
+
+                                            <telerik:RadMenuItem Command="telerik:DiagramCommands.SendBackward"
+                                                                 CommandParameter="{Binding ElementName=RootDiagram}"
+                                                                 Header="뒤로 보내기">
+                                                <telerik:RadMenuItem.Icon>
+                                                    <iconPacks:PackIconModern Kind="LayerArrangeSolidSendbackward"
+                                                                              VerticalAlignment="Center"/>
+                                                </telerik:RadMenuItem.Icon>
+                                            </telerik:RadMenuItem>
+                                        </telerik:RadContextMenu>
+                                    </telerik:RadContextMenu.ContextMenu>
+
                                 </telerik:RadDiagram>
-                                
+
                                 <telerik:RadDiagramRuler Placement="Top"
                                                          Grid.Row="0"
                                                          Grid.Column="1"
-                                                         Margin="1, 0, 0, 1"
-                                                         Diagram="{Binding ElementName=diagram}"
+                                                         Margin="1, 0, 0, 1"                                                         
+                                                         Diagram="{Binding ElementName=RootDiagram}"
                                                          Visibility="{Binding ElementName=BtnGridRulerVisibility, Path=IsChecked, Converter={StaticResource BooleanToVisibility}}"/>
 
                                 <telerik:RadDiagramRuler Placement="Left"
                                                          Grid.Row="1"
                                                          Grid.Column="0"
                                                          Margin="0, 1, 1, 0"
-                                                         Diagram="{Binding ElementName=diagram}"
+                                                         Diagram="{Binding ElementName=RootDiagram}"
                                                          Visibility="{Binding ElementName=BtnGridRulerVisibility, Path=IsChecked, Converter={StaticResource BooleanToVisibility}}"/>
 
-                                <telerik:RadDiagramNavigationPane Diagram="{Binding ElementName=diagram}" 
+                                <telerik:RadDiagramNavigationPane Diagram="{Binding ElementName=RootDiagram}"
                                                                   VerticalAlignment="Bottom" 
                                                                   HorizontalAlignment="Right" 
                                                                   Grid.Row="1" 
                                                                   Grid.Column="1"
                                                                   IsExpanded="True"
+                                                                  Name="DiagramPane" 
+                                                                  Style="{DynamicResource RadDiagramNavigationPaneStyle1}"
                                                                   />
 
                             </Grid>
 
                         </telerik:RadPane>
                     </telerik:RadPaneGroup>
+
+                    <!--<telerik:RadPaneGroup telerik:ProportionalStackPanel.RelativeSize="50, 1"
+                                          Visibility="{Binding ElementName=RootDiagram, Path=SelectedItem, Converter={StaticResource NullToVisibility}, Mode=TwoWay}">
+                        <telerik:RadPane x:Name="RP_Prop"
+                                         PaneHeaderVisibility="Collapsed"
+                                         Visibility="{Binding ElementName=RootDiagram, Path=SelectedItem, Converter={StaticResource NullToVisibility}, Mode=TwoWay}"
+                                         IsHidden="{Binding ElementName=RP_Prop, Path=Visibility, Converter={StaticResource VisibilityToBoolean}}">-->
+
                     <telerik:RadPaneGroup telerik:ProportionalStackPanel.RelativeSize="50, 1">
-                        <telerik:RadPane PaneHeaderVisibility="Collapsed">
-                            <telerik:RadColorEditor />
+                        <telerik:RadPane x:Name="RP_Prop"
+                                         PaneHeaderVisibility="Collapsed"
+                                         >
+                            <Grid>
+                                <TextBlock Text="속성 창"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                                <telerik:RadPropertyGrid AutoGeneratePropertyDefinitions="False"
+                                                         IsGrouped="True"
+                                                         Item="{Binding ElementName=RootDiagram, Path=SelectedItem}"
+                                                         SortAndGroupButtonsVisibility="Collapsed">
+                                    <telerik:RadPropertyGrid.PropertyDefinitions >
+                                        <!--Common-->
+                                        <telerik:PropertyDefinition DisplayName="좌상단 X"
+                                                                Description="선택된 도형의 좌측 상단 좌표값 중 X 값 입니다."
+                                                                GroupName="위치"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <telerik:RadNumericUpDown Value="{Binding Position, Mode=TwoWay, Converter={StaticResource EditShape2Info}, ConverterParameter=X}"/>
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <telerik:PropertyDefinition DisplayName="좌상단 Y"
+                                                                Description="선택된 도형의 좌측 상단 좌표값 중 Y 값 입니다."
+                                                                GroupName="위치"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <telerik:RadNumericUpDown Value="{Binding Position, Mode=TwoWay, Converter={StaticResource EditShape2Info}, ConverterParameter=Y}"/>
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <telerik:PropertyDefinition DisplayName="너비"
+                                                                Description="선택된 도형의 너비 값 입니다."
+                                                                GroupName="크기"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <telerik:RadNumericUpDown Value="{Binding Width, Mode=TwoWay}"/>
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <telerik:PropertyDefinition DisplayName="높이"
+                                                                Description="선택된 도형의 너비 값 입니다."
+                                                                GroupName="크기"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <telerik:RadNumericUpDown Value="{Binding Height,Mode=TwoWay}"/>
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <telerik:PropertyDefinition DisplayName="회전"
+                                                                    Description="선택된 도형의 회전 각도 값 입니다."
+                                                                    GroupName="회전"
+                                                                    PropertyChanged="PropertyDefinition_PropertyChanged"
+                                                                    x:Name="PG_Figure_Rotate">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <telerik:RadNumericUpDown Value="{Binding RotationAngle,Mode=TwoWay}"
+                                                                          Minimum="0"
+                                                                          Maximum="360"/>
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <!--Figure-->
+                                        <telerik:PropertyDefinition DisplayName="배경색"
+                                                                Description="선택된 도형의 배경 색상 값 입니다."
+                                                                GroupName="배경"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged"
+                                                                x:Name="PG_Figure_Background_Color">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <Grid Background="{Binding ElementName=PG_Background, Path=SelectedColor, Converter={StaticResource ColorToBrushConverter}}"
+                                                          Margin="2"
+                                                          Grid.Column="0"/>
+
+                                                        <telerik:RadDropDownButton Grid.Column="1">
+                                                            <telerik:RadDropDownButton.DropDownContent>
+                                                                <telerik:RadColorEditor SelectedColor="{Binding BackgroundColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"
+                                                                                    x:Name="PG_Background"
+                                                                                    Width="600"
+                                                                                    Height="400"/>
+                                                            </telerik:RadDropDownButton.DropDownContent>
+                                                        </telerik:RadDropDownButton>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <telerik:PropertyDefinition DisplayName="배경 투명도"
+                                                                Description="선택된 도형의 배경 색상의 투명도 값 입니다."
+                                                                GroupName="배경"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged"
+                                                                x:Name="PG_Figure_Background_Opacity">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <telerik:RadNumericUpDown Value="{Binding BackgroundOpacity,Mode=TwoWay}"
+                                                                          Minimum="0"
+                                                                          Maximum="1"
+                                                                          SmallChange="0.01"
+                                                                          NumberDecimalDigits="3"
+                                                                          />
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <telerik:PropertyDefinition DisplayName="테두리 굵기"
+                                                                Description="선택된 도형의 테두리 굵기 값 입니다."
+                                                                GroupName="테두리"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged"
+                                                                x:Name="PG_Figure_StrokeThickness">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <telerik:RadNumericUpDown Value="{Binding StrokeThickness,Mode=TwoWay}"
+                                                                          Minimum="0"/>
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <telerik:PropertyDefinition DisplayName="테두리 색상"
+                                                                Description="선택된 도형의 테두리 색상 값 입니다."
+                                                                GroupName="테두리"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged"
+                                                                x:Name="PG_Figure_BorderBrush_Color">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <Grid Background="{Binding ElementName=PG_BorderBrush, Path=SelectedColor, Converter={StaticResource ColorToBrushConverter}}"
+                                                          Margin="2"
+                                                          Grid.Column="0"/>
+
+                                                        <telerik:RadDropDownButton Grid.Column="1">
+                                                            <telerik:RadDropDownButton.DropDownContent>
+                                                                <telerik:RadColorEditor SelectedColor="{Binding BorderBrushColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"
+                                                                                    x:Name="PG_BorderBrush"
+                                                                                    Width="600"
+                                                                                    Height="400"/>
+                                                            </telerik:RadDropDownButton.DropDownContent>
+                                                        </telerik:RadDropDownButton>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <telerik:PropertyDefinition DisplayName="테두리 투명도"
+                                                                Description="선택된 도형의 테두리 색상의 투명도 값 입니다."
+                                                                GroupName="테두리"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged"
+                                                                x:Name="PG_Figure_BorderBrush_Opacity">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <telerik:RadNumericUpDown Value="{Binding BorderBrushOpacity, Mode=TwoWay}"
+                                                                          Minimum="0"
+                                                                          Maximum="1"
+                                                                          SmallChange="0.01"
+                                                                          NumberDecimalDigits="3"
+                                                                          />
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <!--Text-->
+                                        <telerik:PropertyDefinition DisplayName="글꼴"
+                                                                Description="선택된 도형의 글꼴 입니다."
+                                                                GroupName="텍스트"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged"
+                                                                x:Name="PG_Text_FontFamilys">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <telerik:RadComboBox ItemsSource="{Binding Source={StaticResource FontInfos}, Path=InstalledFonts}"                                                                    
+                                                                     SelectedItem="{Binding FontFamily, Mode=TwoWay}"/>
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <telerik:PropertyDefinition DisplayName="굵기"
+                                                                Description="선택된 도형의 글자 굵기 입니다."
+                                                                GroupName="텍스트"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged"
+                                                                x:Name="PG_Text_FontWeights">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <telerik:RadComboBox ItemsSource="{Binding Source={StaticResource FontInfos}, Path=FontWeightCollection}"
+                                                                     SelectedItem="{Binding FontWeight, Mode=TwoWay}"/>
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <telerik:PropertyDefinition DisplayName="크기"
+                                                                Description="선택된 도형의 글자 크기 입니다."
+                                                                GroupName="텍스트"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged"
+                                                                x:Name="PG_Text_FontSize">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <telerik:RadNumericUpDown Value="{Binding FontSize,Mode=TwoWay}"
+                                                                          Minimum="0"/>
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                        <telerik:PropertyDefinition DisplayName="색상"
+                                                                Description="선택된 도형의 글자 색상 입니다."
+                                                                GroupName="텍스트"
+                                                                PropertyChanged="PropertyDefinition_PropertyChanged"
+                                                                x:Name="PG_Text_FontColor">
+                                            <telerik:PropertyDefinition.EditorTemplate>
+                                                <DataTemplate>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <Grid Background="{Binding ElementName=PG_TextColor, Path=SelectedColor, Converter={StaticResource ColorToBrushConverter}}"
+                                                          Margin="2"
+                                                          Grid.Column="0"/>
+
+                                                        <telerik:RadDropDownButton Grid.Column="1">
+                                                            <telerik:RadDropDownButton.DropDownContent>
+                                                                <telerik:RadColorEditor SelectedColor="{Binding TextColor, Mode=TwoWay, Converter={StaticResource SolidColorBrush2MColor}}"
+                                                                                    x:Name="PG_TextColor"
+                                                                                    Width="600"
+                                                                                    Height="400"/>
+                                                            </telerik:RadDropDownButton.DropDownContent>
+                                                        </telerik:RadDropDownButton>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </telerik:PropertyDefinition.EditorTemplate>
+                                        </telerik:PropertyDefinition>
+
+                                    </telerik:RadPropertyGrid.PropertyDefinitions>
+                                </telerik:RadPropertyGrid>
+                            </Grid>
                         </telerik:RadPane>
                     </telerik:RadPaneGroup>
                 </telerik:RadSplitContainer>

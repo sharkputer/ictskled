@@ -24,6 +24,7 @@ namespace IctSKLEDDisplay
             string mutexName = System.Diagnostics.Process.GetCurrentProcess().ProcessName;
             bool isCreatedNew = false;
 
+            // 프로그램 암호화 필요
             try
             {
                 _mutex = new Mutex(true, mutexName, out isCreatedNew);

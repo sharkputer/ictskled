@@ -8,6 +8,10 @@ using System.Text;
 using System.Threading.Tasks;
 using Telerik.Windows.Controls;
 using IctSKLEDDisplay.Model;
+using IctSKLEDDisplay.Model.EventInfo;
+using System.Windows;
+using IctSKLEDDisplay.Model.ScreenConfig;
+using System.IO;
 
 namespace IctSKLEDDisplay.ViewModel
 {
@@ -21,8 +25,91 @@ namespace IctSKLEDDisplay.ViewModel
         public int TabSelectedIndex
         {
             get { return _TabSelectedIndex; }
-            set { _TabSelectedIndex = value; OnPropertyChanged("TabSelectedIndex"); }
+            set
+            {
+                _TabSelectedIndex = value;
+                OnPropertyChanged("TabSelectedIndex");
+                OnPropertyChanged("AddToolTip");
+                OnPropertyChanged("DelToolTip");
+                OnPropertyChanged("ModToolTip");
+            }
         }
+
+        #region [ ToolTip ]
+
+        public string AddToolTip
+        {
+            get
+            {
+                string ToolTip = "";
+
+                switch(TabSelectedIndex)
+                {
+                    case 0:
+                        {
+                            ToolTip = "서버 추가";
+                            break;
+                        }
+                    case 1:
+                        {
+                            ToolTip = "화면 추가";
+                            break;
+                        }
+                }
+
+                return ToolTip;
+            }
+        }
+
+        public string DelToolTip
+        {
+            get
+            {
+                string ToolTip = "";
+
+                switch (TabSelectedIndex)
+                {
+                    case 0:
+                        {
+                            ToolTip = "서버 삭제";
+                            break;
+                        }
+                    case 1:
+                        {
+                            ToolTip = "화면 삭제";
+                            break;
+                        }
+                }
+
+                return ToolTip;
+            }
+        }
+
+        public string ModToolTip
+        {
+            get
+            {
+                string ToolTip = "";
+
+                switch (TabSelectedIndex)
+                {
+                    case 0:
+                        {
+                            ToolTip = "서버 수정";
+                            break;
+                        }
+                    case 1:
+                        {
+                            ToolTip = "화면 수정";
+                            break;
+                        }
+                }
+
+                return ToolTip;
+            }
+        }
+
+        #endregion
 
         ObservableCollection<ServerInfo> _ServerInfos = new ObservableCollection<ServerInfo>();
         public ObservableCollection<ServerInfo> ServerInfos
@@ -59,6 +146,20 @@ namespace IctSKLEDDisplay.ViewModel
             set { _IsLogin = value; OnPropertyChanged("IsLogin"); }
         }
 
+        //ObservableCollection<EventScreen> _EventScreenInfos = new ObservableCollection<EventScreen>();
+        //public ObservableCollection<EventScreen> EventScreenInfos
+        //{
+        //    get { return _EventScreenInfos; }
+        //    set { _EventScreenInfos = value; OnPropertyChanged("EventScreenInfos"); }
+        //}
+
+        //EventScreen _SelectedEventScreenInfo = null;
+        //public EventScreen SelectedEventScreenInfo
+        //{
+        //    get { return _SelectedEventScreenInfo; }
+        //    set { _SelectedEventScreenInfo = value; OnPropertyChanged("SelectedEventScreenInfo"); }
+        //}
+
         #endregion
 
         #region [ Evt ]
@@ -87,6 +188,25 @@ namespace IctSKLEDDisplay.ViewModel
             }
         }
 
+        RelayCommand _SystemCmd;
+        public RelayCommand SystemCmd
+        {
+            get { return _SystemCmd ?? (_SystemCmd = new RelayCommand(OnSystem)); }
+        }
+
+        void OnSystem()
+        {
+            SystemWin win = new SystemWin(GlobalVariable.Instance().SysInfo);
+            win.Owner = OwnerWin;
+            win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            win.ShowDialog();
+
+            if (win.DialogResult == true)
+            {
+                ModSystem(win);
+            }
+        }
+
         RelayCommand _AddCmd;
         public RelayCommand AddCmd
         {
@@ -109,7 +229,8 @@ namespace IctSKLEDDisplay.ViewModel
                             ServerInfo svr = new ServerInfo(win.vm.Name, win.vm.SelectedIP, win.vm.Port);
                             svr.IsActivate = true;
                             ServerInfos.Add(svr);
-
+                            svr.CreateDatas();
+                            svr.SaveAll();
                         }
                         break;
                     }
@@ -125,10 +246,33 @@ namespace IctSKLEDDisplay.ViewModel
                             ScreenInfo screen = new ScreenInfo(win.vm.Name, new ScreenRectangle(win.vm.SelectedMonitorInfoIndex, win.vm.PointX, win.vm.PointY, win.vm.SizeWidth, win.vm.SizeHeight));
                             screen.IsActivate = true;
                             ScreenInfos.Add(screen);
+                            screen.CreateDatas();
+                            screen.SaveAll();
+
+                            // 연결된 화면과의 정보를 지우기 위한 작업
+                            foreach (ServerInfo svr in ServerInfos)
+                                svr.SaveAll();
                         }
 
                         break;
                     }
+                //case 2:
+                //    {
+                //        AddEventWin win = new AddEventWin();
+                //        win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+                //        win.ShowDialog();
+
+                //        if (win.DialogResult == true)
+                //        {
+                //            EventScreen eventscreen = new EventScreen();
+                //            eventscreen.Name = win.vm.Name;
+                //            eventscreen.EventType = win.vm.EventType;
+
+                //            EventScreenInfos.Add(eventscreen);
+                //        }
+
+                //        break;
+                //    }
             }
             
         }
@@ -151,7 +295,7 @@ namespace IctSKLEDDisplay.ViewModel
                             string content = "삭제하려는 서버를 선택해주시기 바랍니다.";
                             string okbuttoncontent = "확인";
 
-                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
                             return;
                         }
 
@@ -161,14 +305,14 @@ namespace IctSKLEDDisplay.ViewModel
                             string okbuttoncontent = "확인";
                             string cancelbuttoncontent = "취소";
 
-                            if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent))
+                            if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
                             {
                                 return;
                             }
                         }
 
                         ServerInfos.Remove(SelectedServerInfo);
-                        SelectedServerInfo.Deinit();
+                        SelectedServerInfo.RemoveAll();
                         break;
                     }
                 case 1:
@@ -179,7 +323,7 @@ namespace IctSKLEDDisplay.ViewModel
                             string content = "삭제하려는 화면을 선택해주시기 바랍니다.";
                             string okbuttoncontent = "확인";
 
-                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
                             return;
                         }
 
@@ -189,31 +333,277 @@ namespace IctSKLEDDisplay.ViewModel
                             string okbuttoncontent = "확인";
                             string cancelbuttoncontent = "취소";
 
-                            if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent))
+                            if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
                             {
                                 return;
                             }
                         }
 
                         SelectedScreenInfo.Screen.Close();
+                        SelectedScreenInfo.RemoveAll();
                         ScreenInfos.Remove(SelectedScreenInfo);
-                        SelectedScreenInfo.Deinit();
+
+                        // 연결된 화면과의 정보를 지우기 위한 작업
+                        foreach (ServerInfo svr in ServerInfos)
+                            svr.SaveAll();
+                        
                         break;
                     }
             }
             
         }
 
-        RelayCommand _InfoCmd;
-        public RelayCommand InfoCmd
+        RelayCommand _ModCmd;
+        public RelayCommand ModCmd
         {
-            get { return _InfoCmd ?? (_InfoCmd = new RelayCommand(OnInfo)); }
+            get { return _ModCmd ?? (_ModCmd = new RelayCommand(OnMod)); }
         }
 
-        void OnInfo()
+        void OnMod()
         {
-            AddEventWin win = new AddEventWin();
-            win.ShowDialog();
+            switch (TabSelectedIndex)
+            {
+                case 0:
+                    {
+                        if (SelectedServerInfo == null)
+                        {
+                            string header = "경고";
+                            string content = "수정하려는 서버를 선택해주시기 바랍니다.";
+                            string okbuttoncontent = "확인";
+
+                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                            return;
+                        }
+
+                        ModServerWin win = new ModServerWin(SelectedServerInfo);
+                        win.Owner = this.OwnerWin;
+                        win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
+                        win.ShowDialog();
+
+                        if (win.DialogResult == true)
+                        {
+                            ModServer(win);
+                        }
+                        
+                        break;
+                    }
+                case 1:
+                    {
+                        if (SelectedScreenInfo == null)
+                        {
+                            string header = "경고";
+                            string content = "수정하려는 화면을 선택해주시기 바랍니다.";
+                            string okbuttoncontent = "확인";
+
+                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                            return;
+                        }
+
+                        {
+                            string header = "경고";
+                            string content = $"화면을 수정하는 동안 해당 화면은 비활성화 처리됩니다.\n수정하시겠습니까?";
+                            string okbuttoncontent = "확인";
+                            string cancelbuttoncontent = "취소";
+
+                            if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
+                            {
+                                return;
+                            }
+                        }
+
+                        bool IsActivate = SelectedScreenInfo.IsActivate;
+
+                        ModScreenWin win = new ModScreenWin(SelectedScreenInfo);
+                        win.Owner = this.OwnerWin;
+                        win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
+                        win.ShowDialog();
+
+                       
+
+                        if (win.DialogResult == true)
+                        {
+                            ModScreen(win);
+                        }
+                        else
+                        {
+                            SelectedScreenInfo.IsActivate = IsActivate;
+                        }
+
+                        break;
+                    }
+            }
+        }
+
+        #endregion
+
+        #region [ Func ]
+
+        void ModSystem(SystemWin win)
+        {
+            SystemInfo sysinfo = GlobalVariable.Instance().SysInfo;
+
+            sysinfo.PCRestart_IsActivate = win.vm.PCRestart_IsActivate;
+            sysinfo.PCRestart_RunTime = win.vm.PCRestart_RunTime;
+            sysinfo.PCRestart_ProgramAutoStart = win.vm.PCRestart_ProgramAutoStart;
+        }
+
+        void ModServer(ModServerWin win)
+        {
+            SelectedServerInfo.IsActivate = false;
+
+            SelectedServerInfo.Name = win.vm.Name;
+            SelectedServerInfo.IP = win.vm.SelectedIP;
+            SelectedServerInfo.Port = win.vm.Port;
+            SelectedServerInfo.EventStates = win.vm.CopyEventStates;
+            SelectedServerInfo.ServerScreenInfos = win.vm.CopyServerScreenInfos;
+
+            SelectedServerInfo.IsActivate = win.vm.IsActivate;
+            SelectedServerInfo.SaveAll();
+            
+        }
+
+        void ModScreen(ModScreenWin win)
+        {
+            #region [ 일반 ]
+
+            SelectedScreenInfo.Name = win.vm.Name;
+            SelectedScreenInfo.ScreenRect = new ScreenRectangle(
+                win.vm.SelectedMonitorInfoIndex,
+                win.vm.PointX,
+                win.vm.PointY,
+                win.vm.SizeWidth,
+                win.vm.SizeHeight);
+
+            #endregion
+
+            #region [ 밝기 ]
+
+            SelectedScreenInfo.Brightness = win.vm.Brightness;
+            SelectedScreenInfo.IsActivateBrightnessSchedule = win.vm.IsActivateBrightnessSchedule;
+            SelectedScreenInfo.BrightnessScheduleStartTime = win.vm.BrightnessScheduleStartTime;
+            SelectedScreenInfo.BrightnessScheduleEndTime = win.vm.BrightnessScheduleEndTime;
+            SelectedScreenInfo.BrightnessScheduleValue = win.vm.BrightnessScheduleValue;
+
+            #endregion
+
+            #region [ 기본 문구 ]
+
+            SelectedScreenInfo.ViewBasicPicture.Files.Clear();
+            for (int i = 0; i < win.vm.BasicPictureTiles.Count; i++)
+            {
+                FileTile ftile = win.vm.BasicPictureTiles.FirstOrDefault(x => x.Position == i);
+
+                if (ftile != null)
+                {
+                    FileConfig fconfig = ftile.FileCfg;
+                    fconfig.FileTail = ftile.FileTail;
+                    fconfig.Itype = (ImageType)ftile.SelectedIndexImageType;
+                    fconfig.ViewHoldingTimeSec = ftile.ViewHoldingTimeSec;
+                    fconfig.ViewSlideSpeed = CollectConverter.Value2SlideTime(ftile.SlideSpeed);
+                    fconfig.VideoSpeed = CollectConverter.Value2VideoSpeedRatio(ftile.VideoSpeed);
+
+                    SelectedScreenInfo.ViewBasicPicture.Files.Add(fconfig);
+                }
+            }
+
+            #endregion
+
+            #region [ 이벤트 ]
+
+            #region [ 일반 ]
+
+            foreach(EventTile etile in win.vm.EventTiles)
+            {
+                switch(Data.RequestInfo.GetNameToEventCode(etile.Name))
+                {
+                    case Data.RequestInfo.EventCodeType.StopLine:
+                        {
+                            SelectedScreenInfo.ViewStopLine.ZIndex = etile.Position;
+                            SelectedScreenInfo.ViewStopLine.IsActivate = etile.IsActivate;
+                            break;
+                        }
+                    case Data.RequestInfo.EventCodeType.DFS:
+                        {
+                            SelectedScreenInfo.ViewDFS.ZIndex = etile.Position;
+                            SelectedScreenInfo.ViewDFS.IsActivate = etile.IsActivate;
+                            break;
+                        }
+                    case Data.RequestInfo.EventCodeType.Illigalparking:
+                        {
+                            SelectedScreenInfo.ViewIlligalParking.ZIndex = etile.Position;
+                            SelectedScreenInfo.ViewIlligalParking.IsActivate = etile.IsActivate;
+                            break;
+                        }
+                }
+            }
+
+            #endregion
+
+            #region [ 정지선 위반 단속 ]
+
+            SelectedScreenInfo.ViewStopLine.ViewHoldingTimeSec = win.vm.StopLine_EventViewHoldingTimeSec;
+            SelectedScreenInfo.ViewStopLine.SignalDataCheckTimeSec = win.vm.StopLine_SignalDataCheckTimeSec;
+
+            //PathInfo.ConfirmAndDeleteFile(PathInfo.Root.Screen.Event.StopLine.EventScreenAllJson(SelectedScreenInfo.Name));
+            File.WriteAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenAllJson(SelectedScreenInfo.Name), win.vm.StopLine_EventScreen.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.StopLine_EventScreen.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.StopLine.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.StopLine_EventScreen.BackgroundImage);
+
+            SelectedScreenInfo.ViewStopLine.IsActivateStopSignPicture = win.vm.StopLine_IsActivateStopSignPicture;
+
+            SelectedScreenInfo.ViewStopLine.StopSignFiles.Clear();
+            for (int i = 0; i < win.vm.StopLine_StopSignPictureTiles.Count; i++)
+            {
+                FileTile ftile = win.vm.StopLine_StopSignPictureTiles.FirstOrDefault(x => x.Position == i);
+
+                if (ftile != null)
+                {
+                    FileConfig fconfig = ftile.FileCfg;
+                    fconfig.FileTail = ftile.FileTail;
+                    fconfig.Itype = (ImageType)ftile.SelectedIndexImageType;
+                    fconfig.ViewHoldingTimeSec = ftile.ViewHoldingTimeSec;
+                    fconfig.ViewSlideSpeed = CollectConverter.Value2SlideTime(ftile.SlideSpeed);
+                    fconfig.VideoSpeed = CollectConverter.Value2VideoSpeedRatio(ftile.VideoSpeed);
+
+                    SelectedScreenInfo.ViewStopLine.StopSignFiles.Add(fconfig);
+                }
+            }
+
+            #endregion
+
+            #region [ DFS ]
+
+            SelectedScreenInfo.ViewDFS.ViewHoldingTimeSec = win.vm.DFS_EventViewHoldingTimeSec;
+            SelectedScreenInfo.ViewDFS.RadarWaitTimeSec = win.vm.DFS_RadarWaitTimeSec;
+            SelectedScreenInfo.ViewDFS.EventViewMinimum = win.vm.DFS_EventViewMinimum;
+            SelectedScreenInfo.ViewDFS.EventWarningViewMinimum = win.vm.DFS_EventWarningViewMinimum;
+
+            File.WriteAllText(PathInfo.Root.Screen.Event.DFS.EventScreenAllJson(SelectedScreenInfo.Name), win.vm.DFS_EventScreen.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.DFS.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DFS_EventScreen.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DFS.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DFS_EventScreen.BackgroundImage);
+
+            File.WriteAllText(PathInfo.Root.Screen.Event.DFS.EventWarningScreenAllJson(SelectedScreenInfo.Name), win.vm.DFS_EventWarningScreen.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.DFS.EventWarningScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DFS_EventWarningScreen.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DFS.EventWarningScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DFS_EventWarningScreen.BackgroundImage);
+
+            #endregion
+
+            #region [ 불법주정차 ]
+
+            SelectedScreenInfo.ViewIlligalParking.ViewHoldingTimeSec = win.vm.IlligalParking_EventViewHoldingTimeSec;
+
+            File.WriteAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenAllJson(SelectedScreenInfo.Name), win.vm.IlligalParking_EventScreen.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.IlligalParking_EventScreen.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.IlligalParking_EventScreen.BackgroundImage);
+
+            #endregion
+
+            #endregion
+
+            SelectedScreenInfo.IsActivate = win.vm.IsActivate;
+            SelectedScreenInfo.SaveAll();
+
+
         }
 
         #endregion
@@ -224,6 +614,7 @@ namespace IctSKLEDDisplay.ViewModel
 
             ServerInfos = GlobalVariable.Instance().ServerInfos;
             ScreenInfos = GlobalVariable.Instance().ScreenInfos;
+            //EventScreenInfos = GlobalVariable.Instance().EventScreenInfos;
 
 #if DEBUG
             IsLogin = true;

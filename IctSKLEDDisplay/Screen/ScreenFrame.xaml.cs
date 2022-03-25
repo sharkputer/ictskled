@@ -1,6 +1,8 @@
 ﻿using IctSKLEDDisplay.Model;
+using IctSKLEDDisplay.Model.ScreenConfig;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -29,27 +31,42 @@ namespace IctSKLEDDisplay.Screen
 
             vm = screeninfo;
             this.DataContext = vm;
-          
-        }
 
-        #region [ Test ]
+            //Init();
 
-        void Test()
-        {
-            timer.Interval = TimeSpan.FromSeconds(1);
-            timer.Tick += Timer_Tick;
-            timer.Start();
-        }
-
-        private void Timer_Tick(object sender, EventArgs e)
-        {
 
         }
 
-        DispatcherTimer timer = new DispatcherTimer();
+        //DispatcherTimer dt = new DispatcherTimer();
 
-        #endregion
+        //public void Init()
+        //{
+        //    dt.Interval = TimeSpan.FromSeconds(5);
+        //    dt.Tick += Dt_Tick;
+        //    dt.Start();
+        //}
 
+        //private void Dt_Tick(object sender, EventArgs e)
+        //{
+        //    dt.Stop();
 
+        //    SavePNGFile(((BaseViewConfig)Test.Items[0]).View.Source as BitmapImage, "Test.png", PngInterlaceOption.Default);
+
+        //    dt.Start();
+        //}
+
+        //public void SavePNGFile(BitmapSource bitmapSource, string filePath, PngInterlaceOption pngInterlaceOption)
+        //{
+        //    PngBitmapEncoder pngBitmapEncoder = new PngBitmapEncoder();
+
+        //    pngBitmapEncoder.Interlace = pngInterlaceOption;
+
+        //    pngBitmapEncoder.Frames.Add(BitmapFrame.Create(bitmapSource));
+
+        //    using (FileStream fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write))
+        //    {
+        //        pngBitmapEncoder.Save(fileStream);
+        //    }
+        //}
     }
 }

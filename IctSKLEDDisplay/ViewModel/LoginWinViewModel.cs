@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using Telerik.Windows.Controls;
 
 namespace IctSKLEDDisplay.ViewModel
@@ -48,7 +49,7 @@ namespace IctSKLEDDisplay.ViewModel
                 string content = "로그인 정보가 올바르지 않습니다.\n다시 입력하여 주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
             }
         }
 

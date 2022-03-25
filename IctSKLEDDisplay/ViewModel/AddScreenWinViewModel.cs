@@ -7,6 +7,7 @@ using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using Telerik.Windows.Controls;
 
 namespace IctSKLEDDisplay.ViewModel
@@ -25,11 +26,25 @@ namespace IctSKLEDDisplay.ViewModel
             set { _Name = value; OnPropertyChanged("Name"); }
         }
 
-        ObservableCollection<string> _MonitorInfos = new ObservableCollection<string>();
+        ObservableCollection<string> _MonitorInfos = null;
         public ObservableCollection<string> MonitorInfos
         {
-            get { return _MonitorInfos; }
-            set { _MonitorInfos = value; OnPropertyChanged("MonitorInfos"); }
+            get
+            {
+                if (_MonitorInfos == null)
+                {
+                    _MonitorInfos = new ObservableCollection<string>();
+
+                    for (int i = 0; i < IctSkCommon.Display.Screen.Count(); i++)
+                    {
+                        Rectangle rect = IctSkCommon.Display.Screen.Size(i);
+
+                        MonitorInfos.Add($"{i + 1}번째 ({rect.Width} X {rect.Height})");
+                    }
+                }
+
+                return _MonitorInfos;
+            }
         }
 
         int _SelectedMonitorInfoIndex = 0;
@@ -85,7 +100,7 @@ namespace IctSKLEDDisplay.ViewModel
                 string content = "이름을 입력하여 주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
 
                 return;
             }
@@ -99,7 +114,7 @@ namespace IctSKLEDDisplay.ViewModel
                 string content = "위치와 크기 값을 모두 입력하여 주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
 
                 return;
             }
@@ -111,7 +126,7 @@ namespace IctSKLEDDisplay.ViewModel
                 string cancelbuttoncontent = "취소";
 
 
-                if (IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent))
+                if (IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
                 {
                     win.DialogResult = true;
                     win.Close();
@@ -136,12 +151,7 @@ namespace IctSKLEDDisplay.ViewModel
         {
             OwnerWin = owner;
 
-            for (int i = 0; i < IctSkCommon.Display.Screen.Count(); i++)
-            {
-                Rectangle rect = IctSkCommon.Display.Screen.Size(i);
-
-                MonitorInfos.Add($"{i + 1}번째 ({rect.Width} X {rect.Height})");
-            }
+            
         }
 
     }

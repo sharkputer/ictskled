@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using Telerik.Windows.Controls;
 
 namespace IctSKLEDDisplay.ViewModel
@@ -62,7 +63,18 @@ namespace IctSKLEDDisplay.ViewModel
                 string content = "이름을 입력하여 주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+
+                return;
+            }
+
+            if (!GlobalVariable.Instance().CheckDuplicatedServer(Name))
+            {
+                string header = "경고";
+                string content = "해당 이름으로 생성된 서버가 이미 존재합니다.\n변경하여 다시 시도해주시기 바랍니다.";
+                string okbuttoncontent = "확인";
+
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
 
                 return;
             }
@@ -73,7 +85,7 @@ namespace IctSKLEDDisplay.ViewModel
                 string content = "IP를 선택하여 주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
 
                 return;
             }
@@ -84,7 +96,7 @@ namespace IctSKLEDDisplay.ViewModel
                 string content = "Port를 0 ~ 65535 값으로 올바르게 입력하시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
 
                 return;
             }
@@ -95,7 +107,7 @@ namespace IctSKLEDDisplay.ViewModel
                 string content = "이미 사용중인 IP 및 Port 입니다.\n변경하여 다시 시도해주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
 
                 return;
             }
@@ -107,7 +119,7 @@ namespace IctSKLEDDisplay.ViewModel
                 string cancelbuttoncontent = "취소";
 
 
-                if (IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent)) 
+                if (IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style)) 
                 {
                     win.DialogResult = true;
                     win.Close();

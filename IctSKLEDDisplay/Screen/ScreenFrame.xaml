@@ -16,11 +16,36 @@
         <!--Converter-->
         <conv:ScreenRectangle2Value x:Key="ScreenRectangle2Value"/>
         <telerik:BooleanToVisibilityConverter x:Key="BooleanToVisibility"/>
+        <!--<Style x:Key="ScreenImage" TargetType="{x:Type Image}">
+            <Setter Property="FlowDirection" Value="LeftToRight"/>
+            <Setter Property="Panel.ZIndex" Value="{Binding ZIndex}"/>
+            <Setter Property="Source" Value="{Binding View}"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>-->
 
 
     </Window.Resources>
-    
-    <Grid x:Name="Screen"/>
+
+    <Grid x:Name="Screen" Background="Black">
+        <ItemsControl ItemsSource="{Binding Viewers}"
+                      Opacity="{Binding CurrentBrightness}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Grid/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <!--<Grid Background="Black">
+                        <ContentControl Content="{Binding View}"/>
+                    </Grid>-->
+                    <ContentControl Content="{Binding View}"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
 
     <Window.Height>
         <Binding Path="ScreenRect" Converter="{StaticResource ScreenRectangle2Value}" ConverterParameter="Height" Mode="TwoWay"/>

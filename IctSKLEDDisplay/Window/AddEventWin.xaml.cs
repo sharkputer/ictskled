@@ -1,10 +1,13 @@
-﻿using IctSKLEDDisplay.ViewModel;
+﻿using IctSKLEDDisplay.EditShapeModel;
+using IctSKLEDDisplay.ViewModel;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -14,7 +17,9 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using Telerik.Windows.Controls;
+using Telerik.Windows.Controls.Diagrams;
 using Telerik.Windows.Controls.Diagrams.Extensions.ViewModels;
 using Telerik.Windows.Diagrams.Core;
 
@@ -31,30 +36,44 @@ namespace IctSKLEDDisplay.Window
         }
 
         public AddEventWinViewModel vm = null;
-        public AddEventWin()
+        public AddEventWin(EventScreenCopy EScreenCopy)
         {
             InitializeComponent();
 
-            vm = new AddEventWinViewModel(this);
+            vm = new AddEventWinViewModel(this, AddDiagramUndoRedoService, EScreenCopy);
             this.DataContext = vm;
+
+            //vm.FitDiagramTimer();
+
+            Telerik.Windows.Controls.TextSearch.AutoCompleteTimeout = TimeSpan.FromSeconds(5);
+        }
+
+        private void TextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            Regex regex = new Regex("[^0-9]+");
+            e.Handled = regex.IsMatch(e.Text);
         }
 
 
-        private void RadRibbonButton_Click(object sender, RoutedEventArgs e)
+        private void PropertyDefinition_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-
+            DiagramPane.RefreshThumbnail();
         }
 
-        
-
-        private void RadRibbonButton_Click_1(object sender, RoutedEventArgs e)
+        void AddDiagramUndoRedoService(Action undo, Action redo, string name = "")
         {
-            using (var stream = File.Open(@"xDiagram.png", FileMode.Create))
+            if (RootDiagram.IsVisible)
             {
-                diagram.ExportToImage(stream, null, new Rect(10, 10, 150, 150), new Size(200, 600), backgroundBrush: new SolidColorBrush(Colors.Black));
+                UndoRedoService service = RootDiagram.ServiceLocator.GetService<IUndoRedoService>() as UndoRedoService;
+                UndoableDelegateCommand undoableCommand = new UndoableDelegateCommand(name,
+                    (o) => { redo(); },
+                    (o) => { undo(); });
+                service.ExecuteCommand(undoableCommand);
             }
+
+            
         }
     }
 
-   
+
 }
