@@ -1,0 +1,106 @@
+﻿<telerik:RadWindow  x:Class="IctSKLEDServer.MainWindow"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:local="clr-namespace:IctSKLEDServer"
+                    mc:Ignorable="d"
+                    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+                    xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+                    xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
+                    xmlns:MaterialControls="clr-namespace:Telerik.Windows.Controls.MaterialControls;assembly=Telerik.Windows.Controls"
+                    xmlns:conv="clr-namespace:IctSKLEDDisplay.Converter;assembly=IctSKLEDDisplay"
+                    navigation:RadWindowInteropHelper.ShowInTaskbar="True"
+                    ResizeMode="CanMinimize"
+                    Header="IctSKLEDServer" 
+                    Height="200" Width="300"
+                    WindowStartupLocation="CenterScreen"
+                    x:Name="Win"
+                    Closed="Win_Closed"
+                    Style="{StaticResource RadWindowStyleKR}">
+
+    <telerik:RadWindow.Resources>
+
+        <!--converter-->
+        <conv:LogInOut2PackIcon x:Key="LogInOut2PackIcon"/>
+
+        <conv:LogInOut2Tooltip x:Key="LogInOut2ToolTip"/>
+
+        <conv:LogInOut2Visibility x:Key="LogInOut2Visibility"/>
+
+    </telerik:RadWindow.Resources>
+    
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0"
+              Margin="5">
+
+            <StackPanel Orientation="Horizontal">
+
+                <telerik:RadButton VerticalAlignment="Center"
+                                       Width="30"
+                                       Height="30"
+                                       ToolTip="{Binding IsLogin, Converter={StaticResource LogInOut2ToolTip}}"
+                                       Command="{Binding LoginoutCmd}">
+                    <Image Source="{Binding IsLogin, Converter={StaticResource LogInOut2PackIcon}}" 
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               Width="20"
+                               Height="20"/>
+                </telerik:RadButton>
+                
+                <telerik:RadButton VerticalAlignment="Center"
+                                       Width="30"
+                                       Height="30"
+                                       Margin="10,0,0,0" 
+                                       ToolTip="시스템 설정"
+                                       Visibility="{Binding IsLogin, Converter={StaticResource LogInOut2Visibility}}"
+                                       Command="{Binding SystemCmd}">
+                    <iconPacks:PackIconRemixIcon Kind="FunctionFill" />
+                </telerik:RadButton>
+
+                <telerik:RadButton VerticalAlignment="Center"
+                                       Width="30"
+                                       Height="30"
+                                       Margin="10,0,0,0" 
+                                       ToolTip="계정 관리"
+                                       Visibility="{Binding IsLogin, Converter={StaticResource LogInOut2Visibility}}"
+                                       Command="{Binding AccountCmd}">
+                    <iconPacks:PackIconMaterial Kind="AccountDetails" />
+                </telerik:RadButton>
+
+            </StackPanel>
+
+        </Grid>
+
+        <Grid Grid.Row="1"
+              Margin="5"
+              IsEnabled="{Binding IsLogin}">
+            <StackPanel VerticalAlignment="Center">
+
+                <StackPanel Orientation="Horizontal">
+
+                    <TextBlock Text="서버 동작 활성화 / 비활성화 : "
+                               VerticalAlignment="Center"
+                               Margin="5"/>
+
+                    <telerik:RadToggleSwitchButton Margin="5"
+                                                   IsChecked="{Binding SysInfo.IsActivate}"/>
+
+                </StackPanel>
+
+                <Grid Margin="5">
+                    <telerik:RadButton Content="서버 다시 시작"
+                                       Command="{Binding SystemRestartCmd}"/>
+                </Grid>
+
+            </StackPanel>
+        </Grid>
+
+    </Grid>
+</telerik:RadWindow>

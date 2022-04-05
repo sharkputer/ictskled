@@ -1,6 +1,11 @@
 ﻿using IctSkCommon.Utils;
 using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using Telerik.Windows.Controls;
 
@@ -19,6 +24,7 @@ namespace IctSKLEDController
             string mutexName = System.Diagnostics.Process.GetCurrentProcess().ProcessName;
             bool isCreatedNew = false;
 
+            // 프로그램 암호화 필요
             try
             {
                 _mutex = new Mutex(true, mutexName, out isCreatedNew);

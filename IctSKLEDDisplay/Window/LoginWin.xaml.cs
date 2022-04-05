@@ -23,11 +23,11 @@ namespace IctSKLEDDisplay.Window
     {
         public LoginWinViewModel vm = null;
 
-        public LoginWin()
+        public LoginWin(Dictionary<string, string> Accounts = null)
         {
             InitializeComponent();
 
-            vm = new LoginWinViewModel(this);
+            vm = new LoginWinViewModel(this, Accounts);
             this.DataContext = vm;
         }
     }

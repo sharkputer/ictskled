@@ -1,47 +1,54 @@
 ﻿using IctSkCommon;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace IctSKLEDController.Model
 {
-    public class GroupInfo : TreeItemInfo
+    public class GroupInfo : Notifier
     {
         #region [ Prop ]
 
-        public int GroupID;
+        string _ID = "";
+        public string ID
+        {
+            get { return _ID; }
+            set { _ID = value; }
+        }
 
-        public int ParentGroupID;
+        string _Name = "";
+        public string Name
+        {
+            get { return _Name; }
+            set { _Name = value; OnPropertyChanged("Name"); }
+        }
 
-        public GroupInfo ParentGruop = null;
+        DateTime _RegDate = DateTime.Now;
+        public DateTime RegDate
+        {
+            get { return _RegDate; }
+            set { _RegDate = value; OnPropertyChanged("RegDate"); }
+        }
 
-        public List<string> FloorInfo = new List<string>();
+        DateTime _ModDate = DateTime.Now;
+        public DateTime ModDate
+        {
+            get { return _ModDate; }
+            set { _ModDate = value; OnPropertyChanged("ModDate"); }
+        }
 
-        public string AddrOld;
+        #endregion
 
-        public string AddrNew;
-
-        public string Desc;
-
-        public DateTime RegDateTime;
-
-        public DateTime ModDateTime;
+        #region [ Func ]
 
         #endregion
 
         public GroupInfo()
         {
-            Type = TreeItemType.Group;
+
         }
 
-
-
     }
-
-    
-
-    
 }

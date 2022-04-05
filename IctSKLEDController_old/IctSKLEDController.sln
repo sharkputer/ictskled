@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 15
+VisualStudioVersion = 15.0.28307.1684
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IctSKLEDController", "IctSKLEDController.csproj", "{08EC7103-CED5-4FB0-A40D-3242D577C219}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IctSkCommon", "..\..\ictskcommon\IctSkCommon\IctSkCommon.csproj", "{5590FF79-4B5B-4805-BD3C-5FA1CF784EFB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{08EC7103-CED5-4FB0-A40D-3242D577C219}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08EC7103-CED5-4FB0-A40D-3242D577C219}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08EC7103-CED5-4FB0-A40D-3242D577C219}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08EC7103-CED5-4FB0-A40D-3242D577C219}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5590FF79-4B5B-4805-BD3C-5FA1CF784EFB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5590FF79-4B5B-4805-BD3C-5FA1CF784EFB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5590FF79-4B5B-4805-BD3C-5FA1CF784EFB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5590FF79-4B5B-4805-BD3C-5FA1CF784EFB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A3D13BC4-2D95-4374-A4D9-180CEB65202F}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,124 @@
+﻿<telerik:RadWindow  x:Class="IctSKLEDServer.Window.UserManageWin"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:local="clr-namespace:IctSKLEDServer.Window"
+                    mc:Ignorable="d"
+                    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+                    xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+                    xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
+                    xmlns:MaterialControls="clr-namespace:Telerik.Windows.Controls.MaterialControls;assembly=Telerik.Windows.Controls"
+                    xmlns:conv="clr-namespace:IctSKLEDServer.Converter"
+                    navigation:RadWindowInteropHelper.ShowInTaskbar="True"
+                    Header="계정 관리" 
+                    Height="350" Width="500"
+                    x:Name="Win"
+                    Style="{StaticResource RadWindowStyleKR}">
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition/>
+            <RowDefinition Height="50"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0"
+              Margin="5">
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+
+                <telerik:RadButton VerticalAlignment="Center"
+                                   Width="30"
+                                   Height="30"
+                                   Margin="10,0,0,0"
+                                   ToolTip="계정 추가"
+                                   Command="{Binding AddCmd}">
+                    <iconPacks:PackIconIonicons Kind="AddCircleOutlineiOS" />
+                </telerik:RadButton>
+
+                <telerik:RadButton VerticalAlignment="Center"
+                                   Width="30"
+                                   Height="30"
+                                   Margin="10,0,0,0"
+                                   ToolTip="계정 삭제"
+                                   Command="{Binding DelCmd}">
+                    <iconPacks:PackIconIonicons Kind="RemoveCircleOutlineiOS" />
+                </telerik:RadButton>
+
+                <telerik:RadButton VerticalAlignment="Center"
+                                   Width="30"
+                                   Height="30"
+                                   Margin="10,0,0,0"
+                                   ToolTip="계정 수정"
+                                   Command="{Binding ModCmd}">
+                    <iconPacks:PackIconIonicons Kind="InformationCircleOutlineiOS" />
+                </telerik:RadButton>
+
+            </StackPanel>
+
+        </Grid>
+
+        <Grid Grid.Row="1"
+              Margin="5">
+
+            <telerik:RadGridView RowIndicatorVisibility="Collapsed"
+                                 ShowGroupPanel="False"
+                                 IsSynchronizedWithCurrentItem="True"
+                                 IsFilteringAllowed="False"
+                                 AutoGenerateColumns="False"
+                                 IsReadOnly="True"
+                                 SelectionMode="Extended"
+                                 SelectedItem="{Binding SelectedUserInfo}"
+                                 ItemsSource="{Binding UserInfos}">
+
+                <telerik:RadGridView.Columns>
+
+                    <telerik:GridViewDataColumn Header="ID"
+                                                DataMemberBinding="{Binding ID}"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Left"/>
+
+                    <telerik:GridViewDataColumn Header="이름"
+                                                DataMemberBinding="{Binding Name}"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Left"/>
+
+                    <telerik:GridViewDataColumn Header="등록 날짜"
+                                                DataMemberBinding="{Binding RegDateTime, StringFormat='yyyy-MM-dd HH:mm:ss'}"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Center"/>
+
+                    <telerik:GridViewDataColumn Header="마지막 수정 날짜"
+                                                DataMemberBinding="{Binding ModDateTime, StringFormat='yyyy-MM-dd HH:mm:ss'}"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Center"/>
+                    
+                </telerik:RadGridView.Columns>
+
+            </telerik:RadGridView>
+            
+        </Grid>
+
+        <Grid Grid.Row="2"
+              Margin="5">
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+
+                <telerik:RadButton Width="50"
+                                   Height="30"
+                                   Content="닫기"
+                                   VerticalAlignment="Center"
+                                   Command="{Binding CloseCmd}"
+                                   CommandParameter="{Binding ElementName=Win}"
+                                   IsCancel="True"
+                                   Margin="10,0,0,0"/>
+
+            </StackPanel>
+
+        </Grid>
+        
+    </Grid>
+</telerik:RadWindow>

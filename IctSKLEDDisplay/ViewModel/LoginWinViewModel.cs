@@ -16,6 +16,8 @@ namespace IctSKLEDDisplay.ViewModel
 
         RadWindow OwnerWin = null;
 
+        Dictionary<string, string> Accounts = null;
+
         string _ID = "";
         public string ID
         {
@@ -37,13 +39,29 @@ namespace IctSKLEDDisplay.ViewModel
         {
             string Pwd = win.PWBox.Password;
 
-            if (ID == "admin" &&
+            if (Accounts != null)
+            {
+                if (Accounts.ContainsKey(ID))
+                {
+                    string CorrectPwd = Accounts[ID];
+
+                    if (Pwd == CorrectPwd)
+                    {
+                        win.DialogResult = true;
+                        win.Close();
+                        return;
+                    }
+                }
+            }
+            else if (ID == "admin" &&
                 Pwd == "********")
             {
                 win.DialogResult = true;
                 win.Close();
+                return;
             }
-            else
+            
+
             {
                 string header = "경고";
                 string content = "로그인 정보가 올바르지 않습니다.\n다시 입력하여 주시기 바랍니다.";
@@ -66,9 +84,10 @@ namespace IctSKLEDDisplay.ViewModel
 
         #endregion
 
-        public LoginWinViewModel(RadWindow owner)
+        public LoginWinViewModel(RadWindow owner, Dictionary<string, string> accounts = null)
         {
             OwnerWin = owner;
+            Accounts = accounts;
         }
     }
 }

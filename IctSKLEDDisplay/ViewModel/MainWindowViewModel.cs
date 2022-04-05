@@ -205,6 +205,8 @@ namespace IctSKLEDDisplay.ViewModel
             {
                 ModSystem(win);
             }
+
+            GlobalVariable.Instance().SysInfo.Save();
         }
 
         RelayCommand _AddCmd;
