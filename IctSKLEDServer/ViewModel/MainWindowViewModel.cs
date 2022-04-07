@@ -1,5 +1,5 @@
 ﻿using IctSkCommon;
-using IctSKLEDDisplay.Window;
+using IctSKLEDCommon.Window;
 using IctSKLEDServer.Model;
 using IctSKLEDServer.Window;
 using System;

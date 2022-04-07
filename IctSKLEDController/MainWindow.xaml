@@ -4,20 +4,19 @@
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:local="clr-namespace:IctSKLEDController"
-                    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
                     xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
                     xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
                     xmlns:MaterialControls="clr-namespace:Telerik.Windows.Controls.MaterialControls;assembly=Telerik.Windows.Controls"
-                    xmlns:conv="clr-namespace:IctSKLEDDisplay.Converter;assembly=IctSKLEDDisplay"
+                    xmlns:conv="clr-namespace:IctSKLEDCommon.Converter;assembly=IctSKLEDCommon"
+                    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
                     mc:Ignorable="d"
                     navigation:RadWindowInteropHelper.ShowInTaskbar="True"
                     Header="IctSKLEDController" 
                     MinHeight="300" MinWidth="500"
-                    Height="1000" Width="800"
+                    Height="1000" Width="1080"
                     WindowStartupLocation="CenterScreen"
                     x:Name="Win"
                     Closed="Win_Closed"
-                    Style="{StaticResource RadWindowStyleKR}"
                     >
 
     <telerik:RadWindow.Resources>
@@ -28,7 +27,9 @@
         <conv:LogInOut2Tooltip x:Key="LogInOut2ToolTip"/>
 
         <conv:LogInOut2Visibility x:Key="LogInOut2Visibility"/>
+
         
+
     </telerik:RadWindow.Resources>
     
     <Grid>
@@ -70,6 +71,16 @@
                                        Command="{Binding RefreshListCmd}">
                         <iconPacks:PackIconForkAwesome Kind="Refresh" />
                     </telerik:RadButton>
+
+                    <telerik:RadButton Width="30"
+                                       Height="30"
+                                       VerticalAlignment="Center"
+                                       ToolTip="리스트 수정"
+                                       Margin="10,0,0,0"
+                                       Visibility="{Binding IsLogin, Converter={StaticResource LogInOut2Visibility}}"
+                                       Command="{Binding ModListCmd}">
+                        <iconPacks:PackIconRemixIcon Kind="ListSettingsLine" />
+                    </telerik:RadButton>
                     
                 </StackPanel>
                 
@@ -84,9 +95,10 @@
                                     ShowGroupPanel="False"
                                     IsSynchronizedWithCurrentItem="True"
                                     AutoGenerateColumns="False"
-                                    ItemsSource="{Binding ServerInfos}"
-                                    SelectedItem="{Binding SelectedServerInfo}"
+                                    ItemsSource="{Binding DeviceInfos}"
+                                    SelectedItem="{Binding SelectedDeviceInfo}"
                                     SelectionMode="Extended"
+                                    
                                     IsReadOnly="True"
                                     >
 
@@ -94,35 +106,44 @@
 
                     <telerik:GridViewDataColumn Header="그룹 명"
                                                 HeaderTextAlignment="Center"
-                                                TextAlignment="Left"/>
+                                                TextAlignment="Left"
+                                                DataMemberBinding="{Binding Group.Name}"
+                                                />
 
                     <telerik:GridViewDataColumn Header="사이트 명"
                                                 HeaderTextAlignment="Center"
-                                                TextAlignment="Left"/>
+                                                TextAlignment="Left"
+                                                DataMemberBinding="{Binding Site.Name}"/>
 
                     <telerik:GridViewDataColumn Header="장비 명"
                                                 HeaderTextAlignment="Center"
-                                                TextAlignment="Left"/>
+                                                TextAlignment="Left"
+                                                DataMemberBinding="{Binding Name}"/>
 
                     <telerik:GridViewDataColumn Header="IP &amp; Port 핑 상태"
                                                 HeaderTextAlignment="Center"
-                                                TextAlignment="Left"/>
+                                                TextAlignment="Left"
+                                                DataMemberBinding="{Binding PingSt}"/>
 
                     <telerik:GridViewDataColumn Header="현장 프로그램 상태"
                                                 HeaderTextAlignment="Center"
-                                                TextAlignment="Left"/>
+                                                TextAlignment="Left"
+                                                DataMemberBinding="{Binding ProgramSt}"/>
 
                     <telerik:GridViewDataColumn Header="IP"
                                                 HeaderTextAlignment="Center"
-                                                TextAlignment="Left"/>
+                                                TextAlignment="Left"
+                                                DataMemberBinding="{Binding IP}"/>
 
                     <telerik:GridViewDataColumn Header="Port"
                                                 HeaderTextAlignment="Center"
-                                                TextAlignment="Left"/>
+                                                TextAlignment="Left"
+                                                DataMemberBinding="{Binding Port}"/>
 
                     <telerik:GridViewDataColumn Header="사이트 ID"
                                                 HeaderTextAlignment="Center"
-                                                TextAlignment="Left"/>
+                                                TextAlignment="Left"
+                                                DataMemberBinding="{Binding Site.ID}"/>
 
                 </telerik:RadGridView.Columns>
 

@@ -14,8 +14,7 @@
                     Header="계정 추가"
                     ResizeMode="NoResize"
                     Height="300" Width="400"
-                    x:Name="Win"
-                    Style="{StaticResource RadWindowStyleKR}">
+                    x:Name="Win">
     <Grid>
 
         <Grid.RowDefinitions>

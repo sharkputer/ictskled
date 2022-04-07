@@ -21,6 +21,7 @@ using Telerik.Windows.Controls;
 using Telerik.Windows.Controls.Diagrams.Extensions.ViewModels;
 using Telerik.Windows.Controls.Diagrams;
 using IctSKLEDDisplay.Model.EventInfo;
+using IctSKLEDCommon.Model;
 
 namespace IctSKLEDDisplay.ViewModel
 {

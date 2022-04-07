@@ -20,13 +20,6 @@ namespace IctSKLEDDisplay.Model
 {
     namespace EventInfo
     {
-        public enum EventFigureType
-        {
-            Picture,
-            Speed,
-            LicensePlate
-        }
-
         //public class EventScreen : Notifier
         //{
         //    #region [ Prop ]

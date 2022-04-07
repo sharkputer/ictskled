@@ -3,7 +3,10 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace IctSKLEDCommon.Model
@@ -41,7 +44,7 @@ namespace IctSKLEDCommon.Model
             [JsonIgnore]
             public SiteInfo Site
             {
-                get { return Site; }
+                get { return _Site; }
                 set { _Site = value; OnPropertyChanged("Site"); }
             }
 
@@ -53,6 +56,7 @@ namespace IctSKLEDCommon.Model
             }
 
             public string SiteID = "";
+            public string GroupID = "";
 
             string _Name = "";
             public string Name
@@ -111,11 +115,87 @@ namespace IctSKLEDCommon.Model
 
             #region [ Func ]
 
+            #region [ PingState Thread ]
+
+            DateTime ThreadPingStateLastStart = DateTime.Now;
+
+            void StartCheckPing()
+            {
+                
+                Task t = Task.Run(() => CheckPing());
+
+            }
+
+            void StopCheckPing()
+            {
+                ThreadPingStateLastStart = DateTime.Now;
+            }
+
+            void RestartCheckPing()
+            {
+                StopCheckPing();
+                StartCheckPing();
+            }
+
+            async void CheckPing()
+            {
+                DateTime CurrentThreadStartTime = DateTime.Now;
+
+                while (DateTime.Compare(ThreadPingStateLastStart, CurrentThreadStartTime) <= 0)
+                {
+                    try
+                    {
+                        TcpClient client = new TcpClient();
+                        IAsyncResult result = client.BeginConnect(IP, Port, null, null);
+
+                        //Console.WriteLine($"{IP}:{Port} Testting Start");
+
+                        bool IsSuccess = result.AsyncWaitHandle.WaitOne(TimeSpan.FromSeconds(2));
+
+                        if (IsSuccess)
+                            PingSt = PingState.Success;
+                        else
+                            PingSt = PingState.Fail;
+                        
+                    }
+                    catch(Exception ex)
+                    {
+                        PingSt = PingState.Fail;
+                    }
+
+                    await Task.Delay(TimeSpan.FromSeconds(2));
+                    //Thread.Sleep(TimeSpan.FromSeconds(2));
+                }
+            }
+
             #endregion
+
+            #region [ ProgramState Thread ]
+
+
+
+            #endregion
+
+            void InitUI()
+            {
+                RestartCheckPing();
+            }
+
+            #endregion
+
+            public void Init()
+            {
+                InitUI();
+            }
+
+            public void Deinit()
+            {
+                StopCheckPing();
+            }
 
             public DeviceInfo()
             {
-
+                // 다른 프로젝트 공용이기 때문에 이곳은 비워놓는다.
             }
 
         }

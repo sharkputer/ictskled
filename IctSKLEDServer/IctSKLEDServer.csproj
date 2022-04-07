@@ -218,17 +218,9 @@
       <Project>{5590ff79-4b5b-4805-bd3c-5fa1cf784efb}</Project>
       <Name>IctSkCommon</Name>
     </ProjectReference>
-    <ProjectReference Include="..\IctSKLEDController\IctSKLEDController.csproj">
-      <Project>{0f2c3ec6-37a0-452f-bd4f-ca34a4214469}</Project>
-      <Name>IctSKLEDController</Name>
-      <Private>True</Private>
-      <EmbedInteropTypes>False</EmbedInteropTypes>
-    </ProjectReference>
-    <ProjectReference Include="..\IctSKLEDDisplay\IctSKLEDDisplay.csproj">
-      <Project>{255d7411-0038-4365-8b65-fd304342886e}</Project>
-      <Name>IctSKLEDDisplay</Name>
-      <Private>True</Private>
-      <EmbedInteropTypes>False</EmbedInteropTypes>
+    <ProjectReference Include="..\IctSKLEDCommon\IctSKLEDCommon.csproj">
+      <Project>{da15c9be-68ec-48ce-9437-bf48190514e2}</Project>
+      <Name>IctSKLEDCommon</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

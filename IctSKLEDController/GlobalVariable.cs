@@ -1,5 +1,7 @@
-﻿using IctSKLEDController.Model;
-using IctSKLEDController.Model.Device;
+﻿using IctSkCommon;
+using IctSKLEDCommon.Model;
+using IctSKLEDCommon.Model.Device;
+using IctSKLEDController.Model;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -46,6 +48,12 @@ namespace IctSKLEDController
         public ObservableCollection<DeviceInfo> DeviceInfos
         {
             get { return (this._DeviceInfos) ?? (this._DeviceInfos = new ObservableCollection<DeviceInfo>()); }
+        }
+
+        SystemInfo _SysInfo;
+        public SystemInfo SysInfo
+        {
+            get { return (this._SysInfo) ?? (this._SysInfo = new SystemInfo()); }
         }
 
         #endregion

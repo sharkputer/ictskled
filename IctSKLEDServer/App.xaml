@@ -18,6 +18,7 @@
                 <ResourceDictionary Source="/Telerik.Windows.Themes.Fluent;component/Themes/Telerik.Windows.Controls.Navigation.xaml" />
                 <ResourceDictionary Source="/Telerik.Windows.Themes.Fluent;component/Themes/Telerik.Windows.Controls.Data.xaml" />
                 <ResourceDictionary Source="/Telerik.Windows.Themes.Fluent;component/Themes/Telerik.Windows.Controls.GridView.xaml" />
+
             </ResourceDictionary.MergedDictionaries>
 
             <Style TargetType="{x:Type local:MainWindow}" BasedOn="{StaticResource RadWindowStyle}"/>
@@ -26,7 +27,7 @@
             <Style TargetType="{x:Type Win:AddUserWin}" BasedOn="{StaticResource RadWindowStyle}"/>
             <Style TargetType="{x:Type Win:ModUserWin}" BasedOn="{StaticResource RadWindowStyle}"/>
 
-            <Style x:Key="RadWindowStyleKR" TargetType="{x:Type telerik:RadWindow}" BasedOn="{StaticResource RadWindowStyle}">
+            <!--<Style x:Key="RadWindowStyleKR" TargetType="{x:Type telerik:RadWindow}" BasedOn="{StaticResource RadWindowStyle}">
                 <Setter Property="MaterialControls:ThemeEffectsHelper.IsAcrylic" Value="True"/>
                 <Setter Property="FontFamily" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.FontFamily}}"/>
                 <Setter Property="FontSize" Value="{telerik:FluentResource ResourceKey={x:Static telerik:FluentResourceKey.FontSize}}"/>
@@ -693,7 +694,7 @@
                         <Setter Property="telerik:AnimationManager.IsAnimationEnabled" Value="False"/>
                     </Trigger>
                 </Style.Triggers>
-            </Style>
+            </Style>-->
 
 
         </ResourceDictionary>

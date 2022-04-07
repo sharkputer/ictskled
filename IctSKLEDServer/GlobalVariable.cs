@@ -14,93 +14,6 @@ using Telerik.Windows.Controls;
 
 namespace IctSKLEDServer
 {
-    public static class ResponseInfo
-    {
-        public static class ResControl
-        {
-            public enum Code
-            {
-                Success = 0,
-                RequestError = 1,
-                NonMatchCode = 2,
-            }
-
-            public static JObject GetResult(Code code)
-            {
-                JObject Json = new JObject();
-                Json["result_code"] = (int)code;
-                Json["result_desc"] = code.ToString();
-
-                return Json;
-            }
-
-            public static JObject GetResult(Code code, Exception ex)
-            {
-                JObject Json = new JObject();
-                Json["result_code"] = code.ToString();
-                Json["result_desc"] = ex.Message;
-
-                return Json;
-            }
-        }
-
-    }
-
-    public static class RequestInfo
-    {
-        public static class ReqControl
-        {
-
-            public enum Code
-            {
-                NonMatch = 0,
-                GetIlligalParkingDevice = 1000,
-                GetIlligalParkingSite = 1001,
-                GetSmartPlatformDevice = 2000,
-                GetSmartPlatformSite = 2001,
-            }
-
-            public static Code GetCode(string code)
-            {
-                Code ret = Code.NonMatch;
-
-                try
-                {
-                    switch (int.Parse(code))
-                    {
-                        case (int)Code.GetIlligalParkingDevice:
-                            {
-                                ret = Code.GetIlligalParkingDevice;
-                                break;
-                            }
-                        case (int)Code.GetIlligalParkingSite:
-                            {
-                                ret = Code.GetIlligalParkingSite;
-                                break;
-                            }
-                        case (int)Code.GetSmartPlatformDevice:
-                            {
-                                ret = Code.GetSmartPlatformDevice;
-                                break;
-                            }
-                        case (int)Code.GetSmartPlatformSite:
-                            {
-                                ret = Code.GetSmartPlatformSite;
-                                break;
-                            }
-                    }
-                }
-                catch
-                {
-                    ret = Code.NonMatch;
-                }
-
-                return ret;
-            }
-
-        }
-    }
-
     public static class PathInfo
     {
         public static class Root
@@ -219,7 +132,11 @@ namespace IctSKLEDServer
             public static readonly string Site_Name = "SITE_NAME";
             public static readonly string Site_Addr = "SITE_ADDR";
             public static readonly string Site_Addr_Old = "SITE_ADDR_OLD";
+            public static readonly string Group_ID = "GROUP_ID";
+            public static readonly string Group_Name = "GROUP_NAME";
+            public static readonly string Reg_ID = "REG_USER_ID";
             public static readonly string Reg_Date = "REG_DATE_TIME";
+            public static readonly string Mod_ID = "MOD_USER_ID";
             public static readonly string Mod_Date = "MOD_DATE_TIME";
         }
 
@@ -231,6 +148,25 @@ namespace IctSKLEDServer
             public static string RegAccount(UserInfo uinfo) { return $"INSERT INTO tb_user_info VALUES('{uinfo.ID}', '{uinfo.Name}', '{GlobalVariable.Instance().AESEnc.Enc(uinfo.PWD)}', '{uinfo.RegDateTime.ToString("yyyy/MM/dd HH:mm:ss")}', '{uinfo.ModDateTime.ToString("yyyy/MM/dd HH:mm:ss")}');"; }
             public static string ModAccount(UserInfo uinfo) { return $"UPDATE tb_user_info SET USER_ID = '{uinfo.ID}', USER_NAME = '{uinfo.Name}', USER_PWD = '{GlobalVariable.Instance().AESEnc.Enc(uinfo.PWD)}', REG_DATE_TIME = '{uinfo.RegDateTime.ToString("yyyy/MM/dd HH:mm:ss")}', MOD_DATE_TIME = '{uinfo.ModDateTime.ToString("yyyy/MM/dd HH:mm:ss")}' WHERE USER_ID = '{uinfo.ID}';"; }
             public static string DelAccount(UserInfo uinfo) { return $"DELETE FROM tb_user_info WHERE USER_ID = '{uinfo.ID}';"; }
+
+            public static readonly string GetGroup = "SELECT " +
+                $"GROUP_ID AS {CommonColumnName.Group_ID}, " +
+                $"GROUP_NAME AS {CommonColumnName.Group_Name}, " +
+                $"REG_USER_ID AS {CommonColumnName.Reg_ID}, " +
+                $"REG_DATE_TIME AS {CommonColumnName.Reg_Date}, " +
+                $"MOD_USER_ID AS {CommonColumnName.Mod_ID}, " +
+                $"MOD_DATE_TIME AS {CommonColumnName.Mod_Date} " +
+                $"FROM tb_group_info;";
+
+            public static readonly string GetIlligalParkingGroupIDs = "SELECT " +
+                $"GROUP_ID AS {CommonColumnName.Group_ID}, " +
+                $"DEVICE_ID AS {CommonColumnName.Device_ID}" +
+                $" FROM tb_device_group_info WHERE DEVICE_ID LIKE 'I%';";
+
+            public static readonly string GetSmartPlatformGroupIDs = "SELECT " +
+                $"GROUP_ID AS {CommonColumnName.Group_ID}, " +
+                $"DEVICE_ID AS {CommonColumnName.Device_ID}" +
+                $" FROM tb_device_group_info WHERE DEVICE_ID LIKE 'S%';";
         }
 
         public static class IlligalParking_DB

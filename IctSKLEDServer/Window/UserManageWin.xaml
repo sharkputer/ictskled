@@ -13,8 +13,7 @@
                     navigation:RadWindowInteropHelper.ShowInTaskbar="True"
                     Header="계정 관리" 
                     Height="350" Width="500"
-                    x:Name="Win"
-                    Style="{StaticResource RadWindowStyleKR}">
+                    x:Name="Win">
     <Grid>
 
         <Grid.RowDefinitions>

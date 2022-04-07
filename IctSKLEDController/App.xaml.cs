@@ -1,4 +1,5 @@
-﻿using IctSkCommon.Utils;
+﻿using IctSkCommon.Display;
+using IctSkCommon.Utils;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -11,10 +12,10 @@ using Telerik.Windows.Controls;
 
 namespace IctSKLEDController
 {
-    /// <summary>
-    /// App.xaml에 대한 상호 작용 논리
-    /// </summary>
-    public partial class App : Application
+        /// <summary>
+        /// App.xaml에 대한 상호 작용 논리
+        /// </summary>
+        public partial class App : Application
     {
         System.Threading.Mutex _mutex = null;
 
@@ -23,6 +24,8 @@ namespace IctSKLEDController
 
             string mutexName = System.Diagnostics.Process.GetCurrentProcess().ProcessName;
             bool isCreatedNew = false;
+
+            LocalizationManager.Manager = new TelerikLocalization.KR();
 
             // 프로그램 암호화 필요
             try

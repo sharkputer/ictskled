@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IctSKLEDController", "IctSK
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IctSkCommon", "..\..\ictskcommon\IctSkCommon\IctSkCommon.csproj", "{5590FF79-4B5B-4805-BD3C-5FA1CF784EFB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IctSKLEDDisplay", "..\IctSKLEDDisplay\IctSKLEDDisplay.csproj", "{255D7411-0038-4365-8B65-FD304342886E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IctSKLEDCommon", "..\IctSKLEDCommon\IctSKLEDCommon.csproj", "{DA15C9BE-68EC-48CE-9437-BF48190514E2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -23,10 +23,10 @@ Global
 		{5590FF79-4B5B-4805-BD3C-5FA1CF784EFB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5590FF79-4B5B-4805-BD3C-5FA1CF784EFB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5590FF79-4B5B-4805-BD3C-5FA1CF784EFB}.Release|Any CPU.Build.0 = Release|Any CPU
-		{255D7411-0038-4365-8B65-FD304342886E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{255D7411-0038-4365-8B65-FD304342886E}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{255D7411-0038-4365-8B65-FD304342886E}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{255D7411-0038-4365-8B65-FD304342886E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DA15C9BE-68EC-48CE-9437-BF48190514E2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA15C9BE-68EC-48CE-9437-BF48190514E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA15C9BE-68EC-48CE-9437-BF48190514E2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA15C9BE-68EC-48CE-9437-BF48190514E2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

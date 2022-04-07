@@ -1,7 +1,8 @@
 ﻿using IctSkCommon;
 using IctSkCommon.Utils;
-using IctSKLEDController.Model;
-using IctSKLEDController.Model.Device;
+using IctSKLEDCommon;
+using IctSKLEDCommon.Model;
+using IctSKLEDCommon.Model.Device;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -59,7 +60,7 @@ namespace IctSKLEDServer.Model
                 }
             }
 
-            
+
 
             #endregion
 
@@ -67,13 +68,55 @@ namespace IctSKLEDServer.Model
 
             #region [ Req ]
 
-            static  string ReqControl_GetIlligalParkingDevice()
+            static string ReqControl_GetGroup()
             {
-                DatabaseInfo.SqlData sqldata = GlobalVariable.Instance().DBInfo_IlligalParking.ExcuteQuery(QueryStr.IlligalParking_DB.GetDevice);
+                DatabaseInfo.SqlData sqldata = GlobalVariable.Instance().DBInfo_LED.ExcuteQuery(QueryStr.LED_DB.GetGroup);
 
                 if (sqldata.Data == null)
                 {
                     throw new Exception("DB Exception");
+                }
+
+                JArray GroupArray = new JArray();
+
+                for (int i = 0; i < sqldata.RowCount; i++)
+                {
+                    GroupInfo ginfo = new GroupInfo();
+                    ginfo.ID = sqldata.Data[QueryStr.CommonColumnName.Group_ID][i];
+                    ginfo.Name = sqldata.Data[QueryStr.CommonColumnName.Group_Name][i];
+                    ginfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
+                    ginfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
+
+                    GroupArray.Add(JObject.Parse(JsonConvert.SerializeObject(ginfo)));
+                }
+
+                JObject Json = ResponseInfo.FromLEDServer.ResControl.GetResult(ResponseInfo.FromLEDServer.ResControl.Code.Success);
+                Json[ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray] = GroupArray;
+
+                return Json.ToString();
+            }
+
+            static  string ReqControl_GetIlligalParkingDevice()
+            {
+                DatabaseInfo.SqlData groupdata = GlobalVariable.Instance().DBInfo_LED.ExcuteQuery(QueryStr.LED_DB.GetIlligalParkingGroupIDs);
+
+                if (groupdata.Data == null)
+                {
+                    throw new Exception("DB Group Exception");
+                }
+
+                Dictionary<string, int> GroupDictionary = new Dictionary<string, int>();
+
+                for (int i = 0; i < groupdata.RowCount; i++)
+                {
+                    GroupDictionary[groupdata.Data[QueryStr.CommonColumnName.Device_ID][i]] = int.Parse(groupdata.Data[QueryStr.CommonColumnName.Group_ID][i]);
+                }
+
+                DatabaseInfo.SqlData sqldata = GlobalVariable.Instance().DBInfo_IlligalParking.ExcuteQuery(QueryStr.IlligalParking_DB.GetDevice);
+
+                if (sqldata.Data == null)
+                {
+                    throw new Exception("DB LED Exception");
                 }
 
                 JArray DeviceArray = new JArray();
@@ -83,18 +126,19 @@ namespace IctSKLEDServer.Model
                     DeviceInfo dinfo = new DeviceInfo();
                     dinfo.ID = sqldata.Data[QueryStr.CommonColumnName.Device_ID][i];
                     dinfo.SiteID = sqldata.Data[QueryStr.CommonColumnName.Site_ID][i];
+                    dinfo.GroupID = GroupDictionary.ContainsKey($"I_{dinfo.ID}") ? GroupDictionary[$"I_{dinfo.ID}"].ToString() : "";
                     dinfo.Name = sqldata.Data[QueryStr.CommonColumnName.Device_Name][i];
                     dinfo.IP = sqldata.Data[QueryStr.CommonColumnName.Device_IP][i];
                     dinfo.Port = int.Parse(sqldata.Data[QueryStr.CommonColumnName.Device_Port][i]);
                     dinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
                     dinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
-                    dinfo.DType = IctSKLEDController.Model.DBType.IlligalParking;
+                    dinfo.DType = IctSKLEDCommon.Model.DBType.IlligalParking;
 
                     DeviceArray.Add(JObject.Parse(JsonConvert.SerializeObject(dinfo)));
                 }
 
-                JObject Json = ResponseInfo.ResControl.GetResult(ResponseInfo.ResControl.Code.Success);
-                Json["Data"] = DeviceArray;
+                JObject Json = ResponseInfo.FromLEDServer.ResControl.GetResult(ResponseInfo.FromLEDServer.ResControl.Code.Success);
+                Json[ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray] = DeviceArray;
 
                 return Json.ToString();
             }
@@ -119,19 +163,33 @@ namespace IctSKLEDServer.Model
                     sinfo.AddrOld = sqldata.Data[QueryStr.CommonColumnName.Site_Addr_Old][i];
                     sinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
                     sinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
-                    sinfo.DType = IctSKLEDController.Model.DBType.IlligalParking;
+                    sinfo.DType = IctSKLEDCommon.Model.DBType.IlligalParking;
 
                     SiteArray.Add(JObject.Parse(JsonConvert.SerializeObject(sinfo)));
                 }
 
-                JObject Json = ResponseInfo.ResControl.GetResult(ResponseInfo.ResControl.Code.Success);
-                Json["Data"] = SiteArray;
+                JObject Json = ResponseInfo.FromLEDServer.ResControl.GetResult(ResponseInfo.FromLEDServer.ResControl.Code.Success);
+                Json[ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray] = SiteArray;
 
                 return Json.ToString();
             }
 
             static string ReqControl_GetSmartPlatformDevice()
             {
+                DatabaseInfo.SqlData groupdata = GlobalVariable.Instance().DBInfo_LED.ExcuteQuery(QueryStr.LED_DB.GetSmartPlatformGroupIDs);
+
+                if (groupdata.Data == null)
+                {
+                    throw new Exception("DB Group Exception");
+                }
+
+                Dictionary<string, int> GroupDictionary = new Dictionary<string, int>();
+
+                for (int i = 0; i < groupdata.RowCount; i++)
+                {
+                    GroupDictionary[groupdata.Data[QueryStr.CommonColumnName.Device_ID][i]] = int.Parse(groupdata.Data[QueryStr.CommonColumnName.Group_ID][i]);
+                }
+
                 DatabaseInfo.SqlData sqldata = GlobalVariable.Instance().DBInfo_Smartplatform.ExcuteQuery(QueryStr.Smartplatform_DB.GetDevice);
 
                 if (sqldata.Data == null)
@@ -146,18 +204,19 @@ namespace IctSKLEDServer.Model
                     DeviceInfo dinfo = new DeviceInfo();
                     dinfo.ID = sqldata.Data[QueryStr.CommonColumnName.Device_ID][i];
                     dinfo.SiteID = sqldata.Data[QueryStr.CommonColumnName.Site_ID][i];
+                    dinfo.GroupID = GroupDictionary.ContainsKey($"S_{dinfo.ID}") ? GroupDictionary[$"S_{dinfo.ID}"].ToString() : "";
                     dinfo.Name = sqldata.Data[QueryStr.CommonColumnName.Device_Name][i];
                     dinfo.IP = sqldata.Data[QueryStr.CommonColumnName.Device_IP][i];
                     dinfo.Port = int.Parse(sqldata.Data[QueryStr.CommonColumnName.Device_Port][i]);
                     dinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
                     dinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
-                    dinfo.DType = IctSKLEDController.Model.DBType.SmartPlatform;
+                    dinfo.DType = IctSKLEDCommon.Model.DBType.SmartPlatform;
 
                     DeviceArray.Add(JObject.Parse(JsonConvert.SerializeObject(dinfo)));
                 }
 
-                JObject Json = ResponseInfo.ResControl.GetResult(ResponseInfo.ResControl.Code.Success);
-                Json["Data"] = DeviceArray;
+                JObject Json = ResponseInfo.FromLEDServer.ResControl.GetResult(ResponseInfo.FromLEDServer.ResControl.Code.Success);
+                Json[ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray] = DeviceArray;
 
                 return Json.ToString();
             }
@@ -182,13 +241,13 @@ namespace IctSKLEDServer.Model
                     sinfo.AddrOld = sqldata.Data[QueryStr.CommonColumnName.Site_Addr_Old][i];
                     sinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
                     sinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
-                    sinfo.DType = IctSKLEDController.Model.DBType.SmartPlatform;
+                    sinfo.DType = IctSKLEDCommon.Model.DBType.SmartPlatform;
 
                     SiteArray.Add(JObject.Parse(JsonConvert.SerializeObject(sinfo)));
                 }
 
-                JObject Json = ResponseInfo.ResControl.GetResult(ResponseInfo.ResControl.Code.Success);
-                Json["Data"] = SiteArray;
+                JObject Json = ResponseInfo.FromLEDServer.ResControl.GetResult(ResponseInfo.FromLEDServer.ResControl.Code.Success);
+                Json[ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray] = SiteArray;
 
                 return Json.ToString();
             }
@@ -211,38 +270,43 @@ namespace IctSKLEDServer.Model
                 {
                     JObject JReq = JObject.Parse(Request);
 
-                    switch(RequestInfo.ReqControl.GetCode(JReq["code"].ToString()))
+                    switch (RequestInfo.ToLEDServer.GetCode(JReq[RequestInfo.ToLEDServer.JsonKey.Code].ToString()))
                     {
-                        case RequestInfo.ReqControl.Code.GetIlligalParkingDevice:
+                        case RequestInfo.ToLEDServer.Code.GetIlligalParkingDevice:
                             {
-                                Response = ReqControl_GetIlligalParkingDevice();
-                                break;
-                            }
-                        case RequestInfo.ReqControl.Code.GetIlligalParkingSite:
+                            Response = ReqControl_GetIlligalParkingDevice();
+                            break;
+                        }
+                        case RequestInfo.ToLEDServer.Code.GetIlligalParkingSite:
                             {
-                                Response = ReqControl_GetIlligalParkingSite();
-                                break;
-                            }
-                        case RequestInfo.ReqControl.Code.GetSmartPlatformDevice:
+                            Response = ReqControl_GetIlligalParkingSite();
+                            break;
+                        }
+                        case RequestInfo.ToLEDServer.Code.GetSmartPlatformDevice:
                             {
-                                Response = ReqControl_GetSmartPlatformDevice();
-                                break;
-                            }
-                        case RequestInfo.ReqControl.Code.GetSmartPlatformSite:
+                            Response = ReqControl_GetSmartPlatformDevice();
+                            break;
+                        }
+                        case RequestInfo.ToLEDServer.Code.GetSmartPlatformSite:
                             {
-                                Response = ReqControl_GetSmartPlatformSite();
-                                break;
-                            }
-                        case RequestInfo.ReqControl.Code.NonMatch:
+                            Response = ReqControl_GetSmartPlatformSite();
+                            break;
+                        }
+                        case RequestInfo.ToLEDServer.Code.GetGroup:
                             {
-                                Response = ResponseInfo.ResControl.GetResult(ResponseInfo.ResControl.Code.NonMatchCode).ToString();
-                                break;
-                            }
+                            Response = ReqControl_GetGroup();
+                            break;
+                        }
+                        case RequestInfo.ToLEDServer.Code.NonMatch:
+                            {
+                            Response = ResponseInfo.FromLEDServer.ResControl.GetResult(ResponseInfo.FromLEDServer.ResControl.Code.NonMatchCode).ToString();
+                            break;
+                        }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Response = ResponseInfo.ResControl.GetResult(ResponseInfo.ResControl.Code.RequestError, ex).ToString();
+                    Response = ResponseInfo.FromLEDServer.ResControl.GetResult(ResponseInfo.FromLEDServer.ResControl.Code.RequestError, ex).ToString();
 
                     LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}\n(Request)\n{Request}");
                     return;
@@ -583,32 +647,6 @@ namespace IctSKLEDServer.Model
             return Port;
         }
 
-        #region [ Sync DB ]
-
-        void SyncDB()
-        {
-
-        }
-
-        void SyncFrom_IlligalParkingDB()
-        {
-
-        }
-
-        #region [ IlligalParking DB ]
-
-        #endregion
-
-        void SyncFrom_SmartplatformDB()
-        {
-
-        }
-
-        #region [ Smartplatform DB ] 
-
-        #endregion
-
-        #endregion
 
         #endregion
 

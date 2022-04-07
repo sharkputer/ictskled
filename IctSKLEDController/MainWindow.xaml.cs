@@ -34,6 +34,8 @@ namespace IctSKLEDController
             this.DataContext = vm;
         }
 
+
+
         void InitPalette()
         {
             StyleManager.ApplicationTheme = new FluentTheme();

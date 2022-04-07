@@ -14,8 +14,7 @@
                     ResizeMode="NoResize"
                     Header="시스템 설정" 
                     Height="350" Width="500"
-                    x:Name="Win"
-                    Style="{StaticResource RadWindowStyleKR}">
+                    x:Name="Win">
     
     <telerik:RadWindow.Resources>
         

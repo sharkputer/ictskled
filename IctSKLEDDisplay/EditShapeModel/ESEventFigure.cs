@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Telerik.Windows.Diagrams.Core;
 using IctSKLEDDisplay.Model.EventInfo;
 using Telerik.Windows.Controls.Diagrams;
+using IctSKLEDCommon.Model;
 
 namespace IctSKLEDDisplay.EditShapeModel
 {

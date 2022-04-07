@@ -12,7 +12,7 @@
                     Height="300" Width="500"
                     ResizeMode="NoResize"
                     x:Name="Win"
-                    Style="{StaticResource RadWindowStyleKR}">
+                    Style="{DynamicResource RadWindowStyleKR}">
     <Grid>
 
         <Grid.RowDefinitions>

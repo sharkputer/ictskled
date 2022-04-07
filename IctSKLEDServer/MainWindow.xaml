@@ -9,15 +9,14 @@
                     xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
                     xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
                     xmlns:MaterialControls="clr-namespace:Telerik.Windows.Controls.MaterialControls;assembly=Telerik.Windows.Controls"
-                    xmlns:conv="clr-namespace:IctSKLEDDisplay.Converter;assembly=IctSKLEDDisplay"
+                    xmlns:conv="clr-namespace:IctSKLEDCommon.Converter;assembly=IctSKLEDCommon"
                     navigation:RadWindowInteropHelper.ShowInTaskbar="True"
                     ResizeMode="CanMinimize"
                     Header="IctSKLEDServer" 
                     Height="200" Width="300"
                     WindowStartupLocation="CenterScreen"
                     x:Name="Win"
-                    Closed="Win_Closed"
-                    Style="{StaticResource RadWindowStyleKR}">
+                    Closed="Win_Closed">
 
     <telerik:RadWindow.Resources>
 

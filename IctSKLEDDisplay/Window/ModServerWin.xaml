@@ -12,7 +12,7 @@
                     Header="서버 정보" 
                     Height="640" Width="480"
                     x:Name="Win"
-                    Style="{StaticResource RadWindowStyleKR}">
+                    Style="{DynamicResource RadWindowStyleKR}">
     
     
     <telerik:RadWindow.Resources>

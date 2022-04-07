@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Data;
 using System.Windows.Media;
-using IctSKLEDDisplay.Model.EventInfo;
+using IctSKLEDCommon.Model;
 
 namespace IctSKLEDDisplay.Converter
 {

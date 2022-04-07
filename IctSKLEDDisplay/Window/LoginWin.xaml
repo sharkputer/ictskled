@@ -13,7 +13,7 @@
                     Height="150" Width="300"
                     ResizeMode="NoResize"
                     Name="Win"
-                    Style="{StaticResource RadWindowStyleKR}">
+                    Style="{DynamicResource RadWindowStyleKR}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
