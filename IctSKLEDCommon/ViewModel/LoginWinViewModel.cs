@@ -1,5 +1,10 @@
 ﻿using IctSkCommon;
+using IctSkCommon.Client;
+using IctSkCommon.LED;
+using IctSKLEDCommon.Model;
 using IctSKLEDCommon.Window;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,6 +22,8 @@ namespace IctSKLEDCommon.ViewModel
         RadWindow OwnerWin = null;
 
         Dictionary<string, string> Accounts = null;
+        string AccountURL = null;
+        public UserInfo CurrentUserInfo = null;
 
         string _ID = "";
         public string ID
@@ -53,6 +60,55 @@ namespace IctSKLEDCommon.ViewModel
                     }
                 }
             }
+            if (AccountURL != null)
+            {
+                JObject ReqJson = new JObject();
+                ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.Code] = $"{(int)PCLED.RequestInfo.ToLEDServer.Code.CheckAccount}";
+
+                UserInfo uinfo = new UserInfo();
+                uinfo.ID = ID;
+                uinfo.PWD = Pwd;
+                ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.UserInfo] = JsonConvert.SerializeObject(uinfo);
+
+                WebClientRequest.ResponseData Res = WebClientRequest.RequestPost(AccountURL, ReqJson);
+
+                if (!Res.IsSuccess)
+                {
+                    {
+                        string header = "경고";
+                        string content = "서버와 연결을 실패하였습니다.";
+                        string okbuttoncontent = "확인";
+
+                        IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+
+                        return;
+                    }
+                }
+
+                JObject ResJson = JObject.Parse(Res.Response);
+                PCLED.ResponseInfo.FromLEDServer.ResControl.Code code = (PCLED.ResponseInfo.FromLEDServer.ResControl.Code)int.Parse(ResJson[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.ResultCode].ToString());
+
+                if (code == PCLED.ResponseInfo.FromLEDServer.ResControl.Code.LoginSuccess)
+                {
+                    CurrentUserInfo = JsonConvert.DeserializeObject<UserInfo>(ResJson[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.UserInfo].ToString());
+
+                    win.DialogResult = true;
+                    win.Close();
+                    return;
+                }
+                else
+                {
+                    {
+                        string header = "경고";
+                        string content = "로그인 정보가 올바르지 않습니다.\n다시 입력하여 주시기 바랍니다.";
+                        string okbuttoncontent = "확인";
+
+                        IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                    }
+                }
+
+                return;
+            }
             else if (ID == "admin" &&
                 Pwd == "********")
             {
@@ -67,7 +123,7 @@ namespace IctSKLEDCommon.ViewModel
                 string content = "로그인 정보가 올바르지 않습니다.\n다시 입력하여 주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
             }
         }
 
@@ -84,10 +140,11 @@ namespace IctSKLEDCommon.ViewModel
 
         #endregion
 
-        public LoginWinViewModel(RadWindow owner, Dictionary<string, string> accounts = null)
+        public LoginWinViewModel(RadWindow owner, Dictionary<string, string> accounts = null, string accounturl = null)
         {
             OwnerWin = owner;
             Accounts = accounts;
+            AccountURL = accounturl;
         }
     }
 }

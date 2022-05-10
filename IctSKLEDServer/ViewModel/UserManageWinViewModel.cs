@@ -19,15 +19,15 @@ namespace IctSKLEDServer.ViewModel
 
         RadWindow OwnerWin = null;
 
-        UserInfo _SelectedUserInfo = new UserInfo();
-        public UserInfo SelectedUserInfo
+        UserInfo_Server _SelectedUserInfo = new UserInfo_Server();
+        public UserInfo_Server SelectedUserInfo
         {
             get { return _SelectedUserInfo; }
             set { _SelectedUserInfo = value; OnPropertyChanged("SelectedUserInfo"); }
         }
 
-        ObservableCollection<UserInfo> _UserInfos = new ObservableCollection<UserInfo>();
-        public ObservableCollection<UserInfo> UserInfos
+        ObservableCollection<UserInfo_Server> _UserInfos = new ObservableCollection<UserInfo_Server>();
+        public ObservableCollection<UserInfo_Server> UserInfos
         {
             get { return _UserInfos; }
             set { _UserInfos = value; OnPropertyChanged("UserInfos"); }
@@ -52,7 +52,7 @@ namespace IctSKLEDServer.ViewModel
 
             if (win.DialogResult == true)
             {
-                UserInfo uinfo = new UserInfo();
+                UserInfo_Server uinfo = new UserInfo_Server();
                 uinfo.ID = win.vm.ID;
                 uinfo.Name = win.vm.Name;
                 uinfo.PWD = win.vm.PWD;
@@ -63,7 +63,7 @@ namespace IctSKLEDServer.ViewModel
                     string content = "등록을 실패하였습니다.";
                     string okbuttoncontent = "확인";
 
-                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
 
                     return;
                 }
@@ -75,7 +75,7 @@ namespace IctSKLEDServer.ViewModel
                     string content = "등록을 성공하였습니다.";
                     string okbuttoncontent = "확인";
 
-                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
                 }
             }
         }
@@ -94,7 +94,7 @@ namespace IctSKLEDServer.ViewModel
                 string content = "삭제하려는 계정을 선택해주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
                 return;
             }
 
@@ -104,7 +104,7 @@ namespace IctSKLEDServer.ViewModel
                 string content = "관리자 계정은 삭제하실 수 없습니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
                 return;
             }
 
@@ -114,7 +114,7 @@ namespace IctSKLEDServer.ViewModel
                 string okbuttoncontent = "확인";
                 string cancelbuttoncontent = "취소";
 
-                if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
+                if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent))
                 {
                     return;
                 }
@@ -126,7 +126,7 @@ namespace IctSKLEDServer.ViewModel
                 string content = "삭제를 실패하였습니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
 
                 return;
             }
@@ -138,7 +138,7 @@ namespace IctSKLEDServer.ViewModel
                 string content = "삭제을 성공하였습니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
             }
             
         }
@@ -157,7 +157,7 @@ namespace IctSKLEDServer.ViewModel
                 string content = "수정하려는 계정을 선택해주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
                 return;
             }
 
@@ -194,7 +194,7 @@ namespace IctSKLEDServer.ViewModel
 
         void ModUser(ModUserWin win)
         {
-            UserInfo UpdateInfo = new UserInfo();
+            UserInfo_Server UpdateInfo = new UserInfo_Server();
             UpdateInfo.ID = win.vm.ID;
             UpdateInfo.Name = win.vm.Name;
             UpdateInfo.PWD = win.vm.PWD;
@@ -206,7 +206,7 @@ namespace IctSKLEDServer.ViewModel
                 string content = "수정을 실패하였습니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
 
                 return;
             }
@@ -221,7 +221,7 @@ namespace IctSKLEDServer.ViewModel
                 string content = "수정을 성공하였습니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
             }
 
         }

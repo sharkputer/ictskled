@@ -26,6 +26,7 @@ using Newtonsoft.Json;
 using IctSkCommon.Dialog;
 using IctSKLEDDisplay.Model.ScreenConfig;
 using static IctSKLEDDisplay.Model.ServerInfo;
+using IctSkCommon.LED;
 
 namespace IctSKLEDDisplay.Model
 {
@@ -189,7 +190,7 @@ namespace IctSKLEDDisplay.Model
 
             if (CheckEventDataThread.IsAlive)
             {
-                try { CheckEventDataThread.Abort(); }
+                try { CheckEventDataThread.Abort(); } // Abort() 사용 금지
                 catch { }
             }
         }
@@ -267,7 +268,7 @@ namespace IctSKLEDDisplay.Model
                 else if (ReqData.Request.LedMode == "0")  // 차량 주행 신호
                 {
                     ViewStopLine.IsStopSign = false;
-                    ViewStopLine.Files.Clear();
+                    ViewStopLine.Signs.Clear();
                     ViewStopLine.StopRotation();
                     ViewBasicPicture.SetRotationIndex(0);
                 }
@@ -393,6 +394,15 @@ namespace IctSKLEDDisplay.Model
 
         }
 
+        public void ModBrightness(JObject Jreq)
+        {
+            Brightness = int.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.Brightness].ToString());
+            IsActivateBrightnessSchedule = bool.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.BrightnessIsActivateSchedule].ToString());
+            BrightnessScheduleStartTime = TimeSpan.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.BrightnessScheduleStartTime].ToString());
+            BrightnessScheduleEndTime = TimeSpan.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.BrightnessScheduleEndTime].ToString());
+            BrightnessScheduleValue = int.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.BrightnessScheduleValue].ToString());
+        }
+
         #endregion
 
         #region [ 기본 문구 ]
@@ -423,6 +433,54 @@ namespace IctSKLEDDisplay.Model
             Viewers.Add(ViewIlligalParking);
         }
 
+        public void ModEvent(JObject Jreq)
+        {
+            JArray EventArray = Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventArray] as JArray;
+
+            foreach (JObject eventinfo in EventArray)
+            {
+                string typename = eventinfo[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventTypeName].ToString();
+                int position = int.Parse(eventinfo[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventPosition].ToString());
+                bool isactivate = bool.Parse(eventinfo[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventIsActivate].ToString());
+
+                if (typename == PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventType_StopLine)
+                {
+                    ViewStopLine.IsActivate = isactivate;
+                    ViewStopLine.ZIndex = position;
+                }
+                else if (typename == PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventType_DFS)
+                {
+                    ViewDFS.IsActivate = isactivate;
+                    ViewDFS.ZIndex = position;
+                }
+                else if (typename == PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventType_IlligalParking)
+                {
+                    ViewIlligalParking.IsActivate = isactivate;
+                    ViewIlligalParking.ZIndex = position;
+                }
+            }
+        }
+
+        public void ModStopLine(JObject Jreq)
+        {
+            ViewStopLine.ViewHoldingTimeSec = double.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.StopLine_HoldingTimeSec].ToString());
+            ViewStopLine.SignalDataCheckTimeSec = double.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.StopLine_SignalDataCheckTimeSec].ToString());
+            ViewStopLine.IsActivateStopSignPicture = bool.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.StopLine_IsActivateStopSignalPicture].ToString());
+        }
+
+        public void ModDFS(JObject Jreq)
+        {
+            ViewDFS.ViewHoldingTimeSec = double.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.DFS_HoldingTimeSec].ToString());
+            ViewDFS.RadarWaitTimeSec = double.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.DFS_RadarWaitTimeSec].ToString());
+            ViewDFS.EventViewMinimum = int.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.DFS_EventMinSpeed].ToString());
+            ViewDFS.EventWarningViewMinimum = int.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.DFS_WarningEventMinSpeed].ToString());
+        }
+
+        public void ModIlligalParking(JObject Jreq)
+        {
+            ViewIlligalParking.ViewHoldingTimeSec = double.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.IlligalParking_HoldingTImeSec].ToString());
+        }
+
         #endregion
 
         public void CreateDatas()
@@ -431,25 +489,28 @@ namespace IctSKLEDDisplay.Model
             PathInfo.ConfirmAndCreateFile(PathInfo.Root.Screen.ScreenInfoJson(Name));
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.BasicPictureFolder(Name));
 
+            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.StopLine.ResultFolder(Name));
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.StopLine.EventScreenFolder(Name));
-            File.WriteAllBytes(PathInfo.Root.Screen.Event.StopLine.EventScreenBackgroundImage(Name), PathInfo.Resource.BaseBackground);
-            File.WriteAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenAllJson(Name), PathInfo.Resource.BaseAllJson);
-            File.WriteAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenEventAreaJson(Name), PathInfo.Resource.BaseEventArea);
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.StopLine.EventScreenBackgroundImage(Name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+            File.WriteAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+            File.WriteAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.StopLine.StopSignPictureFolder(Name));
 
+            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DFS.ResultFolder(Name));
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DFS.EventScreenFolder(Name));
-            File.WriteAllBytes(PathInfo.Root.Screen.Event.DFS.EventScreenBackgroundImage(Name), PathInfo.Resource.BaseBackground);
-            File.WriteAllText(PathInfo.Root.Screen.Event.DFS.EventScreenAllJson(Name), PathInfo.Resource.BaseAllJson);
-            File.WriteAllText(PathInfo.Root.Screen.Event.DFS.EventScreenEventAreaJson(Name), PathInfo.Resource.BaseEventArea);
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DFS.EventScreenBackgroundImage(Name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DFS.EventScreenAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DFS.EventScreenEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DFS.EventWarningScreenFolder(Name));
-            File.WriteAllBytes(PathInfo.Root.Screen.Event.DFS.EventWarningScreenBackgroundImage(Name), PathInfo.Resource.BaseBackground);
-            File.WriteAllText(PathInfo.Root.Screen.Event.DFS.EventWarningScreenAllJson(Name), PathInfo.Resource.BaseAllJson);
-            File.WriteAllText(PathInfo.Root.Screen.Event.DFS.EventWarningScreenEventAreaJson(Name), PathInfo.Resource.BaseEventArea);
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DFS.EventWarningScreenBackgroundImage(Name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DFS.EventWarningScreenAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DFS.EventWarningScreenEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
 
+            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.IlligalParking.ResultFolder(Name));
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.IlligalParking.EventScreenFolder(Name));
-            File.WriteAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(Name), PathInfo.Resource.BaseBackground);
-            File.WriteAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenAllJson(Name), PathInfo.Resource.BaseAllJson);
-            File.WriteAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(Name), PathInfo.Resource.BaseEventArea);
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(Name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+            File.WriteAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+            File.WriteAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
 
 
 
@@ -581,25 +642,30 @@ namespace IctSKLEDDisplay.Model
 
         }
 
+        #region [ BasicPicture ]
+
         void SaveBasicPictures()
         {
             string FolderPath = PathInfo.Root.Screen.BasicPictureFolder(Name);
             JObject Json = new JObject();
 
-            for (int i = 0; i < ViewBasicPicture.Files.Count; i++)
+            for (int i = 0; i < ViewBasicPicture.Signs.Count; i++)
             {
-                string FilePath = $@"{FolderPath}\{i}.{ViewBasicPicture.Files[i].FileTail}";
-                JObject info = ViewBasicPicture.Files[i].SaveData(FilePath);
+                // FileInfo 사용
+                //string FilePath = $@"{FolderPath}\{i}.{ViewBasicPicture.Files[i].FileTail}";
+                //JObject info = ViewBasicPicture.Files[i].SaveData(FilePath);
+                JObject info = ViewBasicPicture.Signs[i].SerializeJson();
                 Json[i.ToString()] = info;
             }
 
-            Json["count"] = ViewBasicPicture.Files.Count.ToString();
+            Json["count"] = ViewBasicPicture.Signs.Count.ToString();
 
             PathInfo.WriteNewFile(PathInfo.Root.Screen.BasicPictureInfoJson(Name), Json.ToString());
         }
 
-        void LoadBasicPictures()
+        public void LoadBasicPictures()
         {
+            ViewBasicPicture.Signs = new ConcurrentList<PCLED.SignInfo>();
             string FolderPath = PathInfo.Root.Screen.BasicPictureFolder(Name);
             JObject Json = JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.BasicPictureInfoJson(Name)));
 
@@ -611,30 +677,43 @@ namespace IctSKLEDDisplay.Model
                 string filepath = files.FirstOrDefault(x => x.Contains($@"{FolderPath}\{i}."));
                 JObject info = Json[i.ToString()] as JObject;
 
-                FileConfig filecfg = new FileConfig();
-                filecfg.LoadData(filepath, info);
-                ViewBasicPicture.Files.Add(filecfg);
+                PCLED.SignInfo signinfo = new PCLED.SignInfo(filepath, info);
+                //filecfg.LoadData(filepath, info);
+                ViewBasicPicture.Signs.Add(signinfo);
             }
         }
 
-        void SaveStopSignPictures()
+        public void ClearBasicPictures()
+        {
+            ViewBasicPicture.Signs = new ConcurrentList<PCLED.SignInfo>();
+            string BasicPictureFolder = PathInfo.Root.Screen.BasicPictureFolder(Name);
+            Directory.Delete(BasicPictureFolder, true);
+            PathInfo.ConfirmAndCreateFolder(BasicPictureFolder);
+        }
+
+        #endregion
+
+        #region [ StopSignalPicture ] 
+
+        public void SaveStopSignPictures()
         {
             string FolderPath = PathInfo.Root.Screen.Event.StopLine.StopSignPictureFolder(Name);
             JObject Json = new JObject();
 
-            for (int i = 0; i < ViewStopLine.StopSignFiles.Count; i++)
+            for (int i = 0; i < ViewStopLine.StopSignalSigns.Count; i++)
             {
-                string FilePath = $@"{FolderPath}\{i}.{ViewStopLine.StopSignFiles[i].FileTail}";
-                JObject info = ViewStopLine.StopSignFiles[i].SaveData(FilePath);
+                //string FilePath = $@"{FolderPath}\{i}.{ViewStopLine.StopSignFiles[i].FileTail}";
+                //JObject info = ViewStopLine.StopSignFiles[i].SaveData(FilePath);
+                JObject info = ViewStopLine.StopSignalSigns[i].SerializeJson();
                 Json[i.ToString()] = info;
             }
 
-            Json["count"] = ViewStopLine.StopSignFiles.Count.ToString();
+            Json["count"] = ViewStopLine.StopSignalSigns.Count.ToString();
 
             PathInfo.WriteNewFile(PathInfo.Root.Screen.Event.StopLine.StopSignPictureInfoJson(Name), Json.ToString());
         }
 
-        void LoadStopSignPictures()
+        public void LoadStopSignPictures()
         {
             string FolderPath = PathInfo.Root.Screen.Event.StopLine.StopSignPictureFolder(Name);
             JObject Json = JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.StopLine.StopSignPictureInfoJson(Name)));
@@ -647,11 +726,21 @@ namespace IctSKLEDDisplay.Model
                 string filepath = files.FirstOrDefault(x => x.Contains($@"{FolderPath}\{i}."));
                 JObject info = Json[i.ToString()] as JObject;
 
-                FileConfig filecfg = new FileConfig();
-                filecfg.LoadData(filepath, info);
-                ViewStopLine.StopSignFiles.Add(filecfg);
+                PCLED.SignInfo signinfo = new PCLED.SignInfo(filepath, info);
+                //filecfg.LoadData(filepath, info);
+                ViewStopLine.StopSignalSigns.Add(signinfo);
             }
         }
+
+        public void ClearStopSignalPictures()
+        {
+            ViewStopLine.StopSignalSigns = new ConcurrentList<PCLED.SignInfo>();
+            string StopSignalPictureFolder = PathInfo.Root.Screen.Event.StopLine.StopSignPictureFolder(Name);
+            Directory.Delete(StopSignalPictureFolder, true);
+            PathInfo.ConfirmAndCreateFolder(StopSignalPictureFolder);
+        }
+
+        #endregion
 
         public void RemoveAll()
         {
@@ -817,7 +906,7 @@ namespace IctSKLEDDisplay.Model
 
                 foreach (VideoSpeedRatio vs in Enum.GetValues(typeof(VideoSpeedRatio)))
                 {
-                    if (Enum.GetName(typeof(VideoSpeedRatio), vs).Contains(string.Format("{0:D3}", (speed * 100))))
+                    if (Enum.GetName(typeof(VideoSpeedRatio), vs).Contains(string.Format("{0:D3}", (int)(speed * 100))))
                     {
                         vspeed = vs;
                     }
@@ -894,154 +983,7 @@ namespace IctSKLEDDisplay.Model
             }
         }
 
-        public class FileConfig : Notifier
-        {
-            #region [ Prop ]
-
-            public double ViewHoldingTimeSec { get; set; }
-            public SlideTime ViewSlideSpeed = SlideTime.Speed1;
-            public VideoSpeedRatio VideoSpeed = VideoSpeedRatio.Ratio100;
-
-            public FileType Ftype = FileType.Image;
-
-            public ImageType Itype = ImageType.Stop;
-
-            public bool UseOnce { get; set; }
-
-            public double VideoFPS { get; set; }
-
-            public ConcurrentList<byte[]> FileDatas = new ConcurrentList<byte[]>();
-
-            public string FileTail { get; set; }
-
-            public bool IsImage
-            {
-                get
-                {
-                    bool Result = false;
-
-                    if (SimpleFileDialog.FileFilter.SharkImageSet.Contains(FileTail))
-                        Result = true;
-                    else
-                        Result = false;
-
-                    return Result;
-                }
-            }
-
-            #endregion
-
-            #region [ Func ]
-
-            public void LoadData(string FilePath, JObject info = null)
-            {
-                string[] path = FilePath.Split('.');
-                FileTail = path[path.Length - 1];
-
-                LoadFile(FilePath);
-                DeserializeJson(info);
-            }
-
-            public JObject SaveData(string FilePath)
-            {
-                SaveFile(FilePath);
-                return SerializeJson();
-            }
-
-            void LoadFile(string FilePath)
-            {
-                if (IsImage)
-                {
-                    FileDatas.Add(File.ReadAllBytes(FilePath));
-                    Ftype = FileType.Image;
-                }
-                else
-                {
-                    VideoCapture cap = new VideoCapture(FilePath);
-
-                    while (cap.PosFrames < cap.FrameCount)
-                    {
-                        Mat mat = new Mat();
-                        cap.Read(mat);
-
-                        FileDatas.Add(mat.ToBytes());
-                    }
-
-                    VideoFPS = cap.Fps;
-                    Ftype = FileType.Video;
-                }
-            }
-
-            void SaveFile(string FilePath)
-            {
-                Mat FirstImage = Mat.FromImageData(FileDatas[0]);
-
-                if (IsImage)
-                {
-                    FirstImage.SaveImage(FilePath);
-                }
-                else
-                {
-                    VideoWriter Writer = new VideoWriter(FilePath, FourCC.XVID, VideoFPS, new OpenCvSharp.Size(FirstImage.Width, FirstImage.Height));
-
-                    for (int i = 0; i < FileDatas.Count; i++)
-                    {
-                        Writer.Write(Mat.FromImageData(FileDatas[i]));
-                    }
-
-                    Writer.Dispose();
-                }
-            }
-
-            JObject SerializeJson()
-            {
-                JObject Json = new JObject();
-
-                Json["ViewHoldingTimeSec"] = ViewHoldingTimeSec.ToString();
-                Json["ViewSlideSpeed"] = ViewSlideSpeed.ToString();
-                Json["VideoSpeed"] = VideoSpeed.ToString();
-
-                return Json;
-            }
-
-            void DeserializeJson(JObject info)
-            {
-                if (info != null)
-                {
-                    ViewHoldingTimeSec = double.Parse(info["ViewHoldingTimeSec"].ToString());
-                    ViewSlideSpeed = (SlideTime)Enum.Parse(typeof(SlideTime), info["ViewSlideSpeed"].ToString());
-                    VideoSpeed = (VideoSpeedRatio)Enum.Parse(typeof(VideoSpeedRatio), info["VideoSpeed"].ToString());
-                }
-                else
-                {
-                    ViewHoldingTimeSec = 5;
-                    ViewSlideSpeed = SlideTime.Speed3;
-                    VideoSpeed = VideoSpeedRatio.Ratio100;
-                }
-            }
-
-            public byte[] GetThumbNail()
-            {
-                if (FileDatas.Count == 1)
-                {
-                    return FileDatas[0];
-                }
-                else
-                {
-                    double Ratio = 0.2;
-
-                    int index = (int)Math.Round((FileDatas.Count - 1) * Ratio);
-                    return FileDatas[index];
-                }
-            }
-
-            #endregion
-
-            public FileConfig()
-            {
-
-            }
-        }
+        
 
         public class StopLineView : BaseViewConfig
         {
@@ -1053,7 +995,7 @@ namespace IctSKLEDDisplay.Model
             public bool IsActivateStopSignPicture = false;
 
             [JsonIgnore]
-            public ConcurrentList<FileConfig> StopSignFiles = new ConcurrentList<FileConfig>();
+            public ConcurrentList<PCLED.SignInfo> StopSignalSigns = new ConcurrentList<PCLED.SignInfo>();
 
             //public EventScreen EScreen = new EventScreen();
 
@@ -1085,7 +1027,7 @@ namespace IctSKLEDDisplay.Model
                 {
                     if (CheckNoSignalData())
                     {
-                        Screen.ViewStopLine.Files.Clear();
+                        Screen.ViewStopLine.Signs.Clear();
                         Screen.ViewStopLine.StopRotation();
                         Screen.ViewBasicPicture.SetRotationIndex(0);
                         IsStopSign = false;
@@ -1120,17 +1062,15 @@ namespace IctSKLEDDisplay.Model
             {
                 IsRunStopSign = true;
 
-                if (StopSignFiles.Count == 0)
+                if (StopSignalSigns.Count == 0)
                     return;
 
                 StopRotation();
-                Files.Clear();
+                Signs.Clear();
 
-                for (int i = 0; i < StopSignFiles.Count; i++)
+                for (int i = 0; i < StopSignalSigns.Count; i++)
                 {
-                    FileConfig FileDataInfo = new FileConfig();
-
-                    Files.Add(FileDataInfo);
+                    Signs.Add(StopSignalSigns[i]);
                 }
 
                 RestartRotation();
@@ -1142,40 +1082,69 @@ namespace IctSKLEDDisplay.Model
                 if (!IsActivate)
                     return;
 
-
                 bool RestartRotationFlag = false;
                 if (IsRunStopSign)
                 {
                     StopRotation();
-                    Files.Clear();
+                    Signs.Clear();
                     RestartRotationFlag = true;
                 }
                 else if ((!IsRunStopSign) &&
-                    (Files.Count == 0)) 
+                    (Signs.Count == 0)) 
                 {
                     RestartRotationFlag = true;
                 }
 
                 foreach (Data.RequestInfo.Road RoadInfo in ReqData.Request.Roads)
-                {                  
-                    FileConfig FileDataInfo = new FileConfig();
+                {
+                    //PCLED.SignInfo FileDataInfo = new PCLED.SignInfo();
 
-                    FileDataInfo.FileDatas.Add(MakeEventImage(RoadInfo,
+                    //FileDataInfo.FileDatas.Add(MakeEventImage(RoadInfo,
+                    //        File.ReadAllBytes(PathInfo.Root.Screen.Event.StopLine.EventScreenBackgroundImage(Screen.Name)),
+                    //        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenEventAreaJson(Screen.Name)))));
+
+                    //FileDataInfo.Ftype = PCLED.FileType.Image;
+                    //FileDataInfo.UseOnce = false;
+                    //FileDataInfo.ViewHoldingTimeSec = ViewHoldingTimeSec;
+
+                    //Files.Add(FileDataInfo);
+
+                    string filepath = $@"{PathInfo.Root.Screen.Event.StopLine.ResultFolder(Screen.Name)}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.png";
+
+                    byte[] filedata = MakeEventImage(RoadInfo,
                             File.ReadAllBytes(PathInfo.Root.Screen.Event.StopLine.EventScreenBackgroundImage(Screen.Name)),
-                            JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenEventAreaJson(Screen.Name)))));
+                            JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenEventAreaJson(Screen.Name))));
 
-                    FileDataInfo.Ftype = FileType.Image;
-                    FileDataInfo.UseOnce = false;
-                    FileDataInfo.ViewHoldingTimeSec = ViewHoldingTimeSec;
+                    File.WriteAllBytes(filepath, filedata);
 
-                    Files.Add(FileDataInfo);
+                    PCLED.SignInfo eventsign = new PCLED.SignInfo(filepath);
+                    eventsign.UseOnce = false;
+                    eventsign.ViewHoldingTimeSec = ViewHoldingTimeSec;
+                    Signs.Add(eventsign);
                 }
+
+                
 
                 if (RestartRotationFlag)
                 {
                     RestartRotation();
                     IsRunStopSign = false;
                 }
+            }
+
+            public void ModEventScreen(JObject JReq)
+            {
+                JObject AllJson = JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignAllJson] as JObject;
+                JObject EventJson = JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignEventJson] as JObject;
+                byte[] BackgroundImage = Convert.FromBase64String(JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignBackgroundImageBase64].ToString());
+
+                string AllJsonPath = PathInfo.Root.Screen.Event.StopLine.EventScreenAllJson(Screen.Name);
+                string EventJsonPath = PathInfo.Root.Screen.Event.StopLine.EventScreenEventAreaJson(Screen.Name);
+                string BackgroundImagePath = PathInfo.Root.Screen.Event.StopLine.EventScreenBackgroundImage(Screen.Name);
+
+                File.WriteAllText(AllJsonPath, AllJson.ToString());
+                File.WriteAllText(EventJsonPath, EventJson.ToString());
+                File.WriteAllBytes(BackgroundImagePath, BackgroundImage);
             }
 
             #endregion
@@ -1190,6 +1159,9 @@ namespace IctSKLEDDisplay.Model
         public class DFSView : BaseViewConfig
         {
             #region [ Prop ]
+
+            public DateTime LastNonRadarEventTime = DateTime.Now;
+            public EventInfo.Data.RequestInfo.Road LastRoadData = null;
 
             public double ViewHoldingTimeSec = 7;
             public double RadarWaitTimeSec = 10;
@@ -1218,10 +1190,11 @@ namespace IctSKLEDDisplay.Model
                 if (eventcnt == 0)
                     return;
 
-                StopRotation();
+                //StopRotation();
 
                 foreach (Data.RequestInfo.Road RoadInfo in ReqData.Request.Roads)
                 {
+                    
                     bool IsWarningSpeed = true;
 
                     if (int.Parse(RoadInfo.CarSpeed) >= EventWarningViewMinimum)
@@ -1235,26 +1208,87 @@ namespace IctSKLEDDisplay.Model
                     else
                         continue;
 
-                    FileConfig FileDataInfo = new FileConfig();
+                    string filepath = $@"{PathInfo.Root.Screen.Event.DFS.ResultFolder(Screen.Name)}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.png";
+
+                    byte[] filedata = null;
+
+                    Data.RequestInfo.Road RoadInfoTemp = new Data.RequestInfo.Road();
+
+                    if ((RoadInfo.CarText == null) &&
+                        (RoadInfo.Image_Base64 == null))
+                    {
+                        if (LastRoadData == null)
+                            continue;
+
+                        if (DateTime.Compare(DateTime.Now, LastNonRadarEventTime.Add(TimeSpan.FromSeconds(RadarWaitTimeSec))) > 0)
+                            continue;
+
+                        RoadInfoTemp.CarSpeed = RoadInfo.CarSpeed;
+                        RoadInfoTemp.CarText = LastRoadData.CarText;
+                        RoadInfoTemp.Image_Base64 = LastRoadData.Image_Base64;
+                    }
+                    else
+                    {
+                        RoadInfoTemp = RoadInfo;
+                        LastNonRadarEventTime = DateTime.Now;
+                    }
 
                     if (IsWarningSpeed)
-                        FileDataInfo.FileDatas.Add(MakeEventImage(RoadInfo, 
+                        filedata = MakeEventImage(RoadInfoTemp,
                             File.ReadAllBytes(PathInfo.Root.Screen.Event.DFS.EventWarningScreenBackgroundImage(Screen.Name)),
-                            JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DFS.EventWarningScreenEventAreaJson(Screen.Name)))));
+                            JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DFS.EventWarningScreenEventAreaJson(Screen.Name))));
                     else
-                        FileDataInfo.FileDatas.Add(MakeEventImage(RoadInfo,
+                        filedata = MakeEventImage(RoadInfoTemp,
                              File.ReadAllBytes(PathInfo.Root.Screen.Event.DFS.EventScreenBackgroundImage(Screen.Name)),
-                             JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DFS.EventScreenEventAreaJson(Screen.Name)))));
+                             JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DFS.EventScreenEventAreaJson(Screen.Name))));
 
-                    FileDataInfo.Ftype = FileType.Image;
-                    FileDataInfo.UseOnce = true;
-                    FileDataInfo.ViewHoldingTimeSec = ViewHoldingTimeSec;
+                    File.WriteAllBytes(filepath, filedata);
 
-                    Files.Add(FileDataInfo);
+                    PCLED.SignInfo eventsign = new PCLED.SignInfo(filepath);
+                    eventsign.UseOnce = true;
+                    eventsign.ViewHoldingTimeSec = ViewHoldingTimeSec;
+                    Signs.Add(eventsign);
+
+
+                    if ((RoadInfo.CarText != null) &&
+                        (RoadInfo.Image_Base64 != null))
+                    {
+                        LastRoadData = RoadInfo;
+                    }
+                    
                 }
 
-
                 RestartRotation();
+            }
+
+            public void ModEventScreen(JObject JReq)
+            {
+                JObject AllJson = JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignAllJson] as JObject;
+                JObject EventJson = JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignEventJson] as JObject;
+                byte[] BackgroundImage = Convert.FromBase64String(JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignBackgroundImageBase64].ToString());
+
+                string AllJsonPath = PathInfo.Root.Screen.Event.DFS.EventScreenAllJson(Screen.Name);
+                string EventJsonPath = PathInfo.Root.Screen.Event.DFS.EventScreenEventAreaJson(Screen.Name);
+                string BackgroundImagePath = PathInfo.Root.Screen.Event.DFS.EventScreenBackgroundImage(Screen.Name);
+
+                File.WriteAllText(AllJsonPath, AllJson.ToString());
+                File.WriteAllText(EventJsonPath, EventJson.ToString());
+                File.WriteAllBytes(BackgroundImagePath, BackgroundImage);
+            }
+
+            public void ModWarningEventScreen(JObject JReq)
+            {
+                JObject AllJson = JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignAllJson] as JObject;
+                JObject EventJson = JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignEventJson] as JObject;
+                byte[] BackgroundImage = Convert.FromBase64String(JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignBackgroundImageBase64].ToString());
+
+                string AllJsonPath = PathInfo.Root.Screen.Event.DFS.EventWarningScreenAllJson(Screen.Name);
+                string EventJsonPath = PathInfo.Root.Screen.Event.DFS.EventWarningScreenEventAreaJson(Screen.Name);
+                string BackgroundImagePath = PathInfo.Root.Screen.Event.DFS.EventWarningScreenBackgroundImage(Screen.Name);
+
+                File.WriteAllText(AllJsonPath, AllJson.ToString());
+                File.WriteAllText(EventJsonPath, EventJson.ToString());
+                File.WriteAllBytes(BackgroundImagePath, BackgroundImage);
             }
 
             #endregion
@@ -1284,20 +1318,47 @@ namespace IctSKLEDDisplay.Model
 
                 StopRotation();
 
-                FileConfig FileDataInfo = new FileConfig();
+                //PCLED.SignInfo FileDataInfo = new PCLED.SignInfo();
 
-                FileDataInfo.FileDatas.Add(MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText,
+                //FileDataInfo.FileDatas.Add(MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText,
+                //        File.ReadAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(Screen.Name)),
+                //        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(Screen.Name)))));
+
+                //FileDataInfo.Ftype = PCLED.FileType.Image;
+                //FileDataInfo.UseOnce = true;
+                //FileDataInfo.ViewHoldingTimeSec = ViewHoldingTimeSec;
+
+                //Files.Add(FileDataInfo);
+
+                string filepath = $@"{PathInfo.Root.Screen.Event.IlligalParking.ResultFolder(Screen.Name)}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.png";
+
+                byte[] filedata = MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText,
                         File.ReadAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(Screen.Name)),
-                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(Screen.Name)))));
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(Screen.Name))));
 
-                FileDataInfo.Ftype = FileType.Image;
-                FileDataInfo.UseOnce = true;
-                FileDataInfo.ViewHoldingTimeSec = ViewHoldingTimeSec;
+                File.WriteAllBytes(filepath, filedata);
 
-                Files.Add(FileDataInfo);
-
+                PCLED.SignInfo eventsign = new PCLED.SignInfo(filepath);
+                eventsign.UseOnce = true;
+                eventsign.ViewHoldingTimeSec = ViewHoldingTimeSec;
+                Signs.Add(eventsign);
 
                 RestartRotation();
+            }
+
+            public void ModEventScreen(JObject JReq)
+            {
+                JObject AllJson = JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignAllJson] as JObject;
+                JObject EventJson = JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignEventJson] as JObject;
+                byte[] BackgroundImage = Convert.FromBase64String(JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignBackgroundImageBase64].ToString());
+
+                string AllJsonPath = PathInfo.Root.Screen.Event.IlligalParking.EventScreenAllJson(Screen.Name);
+                string EventJsonPath = PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(Screen.Name);
+                string BackgroundImagePath = PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(Screen.Name);
+
+                File.WriteAllText(AllJsonPath, AllJson.ToString());
+                File.WriteAllText(EventJsonPath, EventJson.ToString());
+                File.WriteAllBytes(BackgroundImagePath, BackgroundImage);
             }
 
             #endregion
@@ -1312,6 +1373,8 @@ namespace IctSKLEDDisplay.Model
         {
             #region [ Prop ]
 
+            VideoCapture VideoBuffer = null;
+
             public bool IsActivate = true;
 
             Data.RequestInfo.EventCodeType _EventType = Data.RequestInfo.EventCodeType.None;
@@ -1322,7 +1385,7 @@ namespace IctSKLEDDisplay.Model
             }
             
             [JsonIgnore]
-            public ConcurrentList<FileConfig> Files = new ConcurrentList<FileConfig>();
+            public ConcurrentList<PCLED.SignInfo> Signs = new ConcurrentList<PCLED.SignInfo>();
             bool IsRotate = true;
 
             //public EventScreen EScreen = new EventScreen();
@@ -1374,10 +1437,10 @@ namespace IctSKLEDDisplay.Model
                 get
                 {
 
-                    if (Files.Count == 0)
+                    if (Signs.Count == 0)
                         return -1;
 
-                    if (Files.Count <= _RotationIndex ||
+                    if (Signs.Count <= _RotationIndex ||
                         _RotationIndex < 0)
                         _RotationIndex = 0;
 
@@ -1394,6 +1457,7 @@ namespace IctSKLEDDisplay.Model
 
             public void StartRotation()
             {
+                _RotationIndex = 0;
                 IsRotate = true;
 
                 if (RotationThread == null)
@@ -1413,11 +1477,18 @@ namespace IctSKLEDDisplay.Model
                 {
                     if (RotationThread.IsAlive)
                     {
-                        try { RotationThread.Abort(); }
+                        try { RotationThread.Abort(); } // abort 사용 경고
                         catch { }
                     }
 
                     RotationThread = null;
+                }
+
+                if (VideoBuffer != null)
+                {
+                    try { VideoBuffer.Release(); }
+                    catch { }
+                    finally { VideoBuffer = null; }
                 }
 
                 IsShow = false;
@@ -1427,6 +1498,12 @@ namespace IctSKLEDDisplay.Model
             {
                 StopRotation();
                 StartRotation();
+            }
+
+            bool IsSkipFlag = false;
+            public void SkipRotation()
+            {
+                IsSkipFlag = true;
             }
 
             
@@ -1440,37 +1517,30 @@ namespace IctSKLEDDisplay.Model
                     if (index != -1)
                     {
                         IsShow = true;
-                        FileConfig file = Files[index];
+                        PCLED.SignInfo sign = Signs[index];
 
-                        if (file.UseOnce)
-                            Files.Remove(file);
+                        if (sign.UseOnce)
+                            Signs.Remove(sign);
 
-                        switch (file.Ftype)
+                        if (sign.IsImage)
                         {
-                            case FileType.Image:
-                                {
-
-                                    switch (file.Itype)
+                            switch (sign.Itype)
+                            {
+                                case PCLED.ImageType.Stop:
                                     {
-                                        case ImageType.Stop:
-                                            {
-                                                ShowImage(file);
-                                                break;
-                                            }
-                                        case ImageType.Slide:
-                                            {
-                                                ShowSlide(file);
-                                                break;
-                                            }
+                                        ShowImage(sign);
+                                        break;
                                     }
-                                    
-                                    break;
-                                }
-                            case FileType.Video:
-                                {
-                                    ShowVideo(file);
-                                    break;
-                                }
+                                case PCLED.ImageType.Slide:
+                                    {
+                                        ShowSlide(sign);
+                                        break;
+                                    }
+                            }
+                        }
+                        else
+                        {
+                            ShowVideo(sign);
                         }
                     }
                     else
@@ -1481,73 +1551,88 @@ namespace IctSKLEDDisplay.Model
                 }
             }
 
-            void ShowImage(FileConfig file)
+            void ShowImage(PCLED.SignInfo sign)
             {
-                ConcurrentList<byte[]> ImageData = file.FileDatas;
+                byte[] signfile = File.ReadAllBytes(sign.SignFile.FullName);
+                BitmapImage img = ImageUtils.Byte2ControlsImage(signfile);
 
                 View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
                 {
-                    View.Source = ImageUtils.Byte2ControlsImage(file.FileDatas[0]);
-
+                    View.Source = img;
                 }));
 
-                //View.Source.Dispatcher.Invoke(() => View.Source = ImageUtils.Byte2ControlsImage(file.FileDatas[0]));
-
-                //Mat mat = Mat.FromImageData(file.FileDatas[0]);
-
-                //App.Current.Dispatcher.BeginInvoke(new Action(() => {
-                //    View.Source = mat.ToWriteableBitmap();
-
-                //}), DispatcherPriority.Background, null);
-
-                WaitNextImage(TimeSpan.FromSeconds(file.ViewHoldingTimeSec));
-                //Thread.Sleep(TimeSpan.FromSeconds(file.ViewHoldingTimeSec));
+                WaitNextImage(TimeSpan.FromSeconds(sign.ViewHoldingTimeSec));
             }
 
-            void ShowVideo(FileConfig file)
+            void ShowSlide(PCLED.SignInfo sign)
             {
-                ConcurrentList<byte[]> ImageData = file.FileDatas;
-                double FrameWait = (1000 / file.VideoFPS) / CollectConverter.VideoSpeedRatio2Value(file.VideoSpeed);
+                Mat MatImage = new Mat(sign.SignFile.FullName);
+                Cv2.Resize(MatImage, MatImage, new OpenCvSharp.Size(Screen.ScreenRect.ScreenRect.Width, Screen.ScreenRect.ScreenRect.Height), 0, 0, InterpolationFlags.Linear);
+                Mat LR_Background = new Mat(new OpenCvSharp.Size(MatImage.Width, MatImage.Height), MatType.CV_8UC3, new Scalar(0));
+                Mat SlideImage = new Mat();
 
-                for (int i = 0; i < ImageData.Count; i++)
+                Cv2.HConcat(new Mat[] { LR_Background, MatImage, LR_Background }, SlideImage);
+
+                for (int i = 0; i < MatImage.Width * 2; i++)
                 {
+                    Mat ViewImage = SlideImage.SubMat(new OpenCvSharp.Rect(i, 0, MatImage.Width, MatImage.Height));
+                    BitmapImage img = ImageUtils.Byte2ControlsImage(ViewImage.ToBytes());
+
                     View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
                     {
-                        View.Source = ImageUtils.Byte2ControlsImage(file.FileDatas[i]);
+                        View.Source = img;
                     }));
 
+                    WaitNextImage(TimeSpan.FromMilliseconds((int)sign.ViewSlideSpeed));
+                }
+            }
+
+            void ShowVideo(PCLED.SignInfo sign)
+            {
+                VideoBuffer = new VideoCapture(sign.SignFile.FullName);
+                double FrameWait = (1000 / VideoBuffer.Fps) / PCLED.CollectConverter.VideoSpeedRatio2Value(sign.VideoSpeed);
+                Mat frame = new Mat();
+
+                while (VideoBuffer.PosFrames != VideoBuffer.FrameCount)
+                {
+                    VideoBuffer.Read(frame);
+                    BitmapImage img = ImageUtils.Byte2ControlsImage(frame.ToBytes());
+
+                    View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+                    {
+                        View.Source = img;
+                    }));
 
                     WaitNextImage(TimeSpan.FromMilliseconds(FrameWait));
                 }
 
+
+                //for (int i = 0; i < ImageData.Count; i++)
+                //{
+                //    View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+                //    {
+                //        View.Source = ImageUtils.Byte2ControlsImage(file.FileDatas[i]);
+                //    }));
+
+
+                //    WaitNextImage(TimeSpan.FromMilliseconds(FrameWait));
+                //}
+
             }
 
-            void ShowSlide(FileConfig file)
-            {
-                Mat Image = Mat.FromImageData(file.FileDatas[0]);
-                Cv2.Resize(Image, Image, new OpenCvSharp.Size(Screen.ScreenRect.ScreenRect.Width, Screen.ScreenRect.ScreenRect.Height), 0, 0, InterpolationFlags.Linear);
-                Mat LR_Background = new Mat(new OpenCvSharp.Size(Image.Width, Image.Height), MatType.CV_8UC3, new Scalar(0));
-                Mat SlideImage = new Mat();
-
-                Cv2.HConcat(new Mat[] { LR_Background, Image, LR_Background }, SlideImage);
-
-                for (int i = 0; i < Image.Width * 2; i++)
-                {
-                    Mat ViewImage = SlideImage.SubMat(new OpenCvSharp.Rect(i, 0, Image.Width, Image.Height));
-
-                    View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
-                    {
-                        View.Source = ImageUtils.Byte2ControlsImage(ViewImage.ToBytes());
-                    }));
-
-                    WaitNextImage(TimeSpan.FromMilliseconds((int)file.ViewSlideSpeed));
-                }
-            }
+            
 
             void WaitNextImage(TimeSpan time)
             {
                 DateTime EndTime = DateTime.Now.Add(time);
-                while (DateTime.Compare(DateTime.Now, EndTime) <= 0) ;
+                while (DateTime.Compare(DateTime.Now, EndTime) <= 0)
+                {
+                    if (IsSkipFlag)
+                    {
+                        IsSkipFlag = false;
+                        break;
+                    }
+                }
             }
 
             #endregion
@@ -1666,7 +1751,7 @@ namespace IctSKLEDDisplay.Model
             //            AddLicensePlate(BackgroundImage, LicensePlateArea, RoadInfo.CarText);
             //        }
 
-            //        FileConfig File = new FileConfig();
+            //        PCLED.SignInfo File = new PCLED.SignInfo();
             //        File.FileDatas.Add(BackgroundImage.ToBytes());
             //        File.Ftype = FileType.Image;
             //        File.UseOnce = true;
@@ -1717,7 +1802,18 @@ namespace IctSKLEDDisplay.Model
                 int Width = int.Parse(LicensePlateArea["Width"].ToString());
                 int Height = int.Parse(LicensePlateArea["Height"].ToString());
 
-                string LicensePlate = Encoding.Default.GetString(Convert.FromBase64String(LicensePlateBase64));
+                string LicensePlate = "";
+
+                try
+                {
+                    LicensePlate = Encoding.Default.GetString(Convert.FromBase64String(LicensePlateBase64));
+                }
+                catch
+                {
+                    try { LicensePlate = LicensePlateBase64; }
+                    catch { }
+                }
+
                 Mat Image = TextToMat(LicensePlate, LicensePlateArea);
                 Image = Image.Resize(new OpenCvSharp.Size(Width, Height));
 

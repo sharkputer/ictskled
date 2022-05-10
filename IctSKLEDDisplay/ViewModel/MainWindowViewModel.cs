@@ -12,6 +12,7 @@ using IctSKLEDDisplay.Model.EventInfo;
 using System.Windows;
 using IctSKLEDDisplay.Model.ScreenConfig;
 using System.IO;
+using IctSkCommon.LED;
 
 namespace IctSKLEDDisplay.ViewModel
 {
@@ -313,8 +314,9 @@ namespace IctSKLEDDisplay.ViewModel
                             }
                         }
 
-                        ServerInfos.Remove(SelectedServerInfo);
                         SelectedServerInfo.RemoveAll();
+                        ServerInfos.Remove(SelectedServerInfo);
+                        
                         break;
                     }
                 case 1:
@@ -490,21 +492,32 @@ namespace IctSKLEDDisplay.ViewModel
 
             #region [ 기본 문구 ]
 
-            SelectedScreenInfo.ViewBasicPicture.Files.Clear();
+            SelectedScreenInfo.ViewBasicPicture.Signs.Clear();
             for (int i = 0; i < win.vm.BasicPictureTiles.Count; i++)
             {
                 FileTile ftile = win.vm.BasicPictureTiles.FirstOrDefault(x => x.Position == i);
 
                 if (ftile != null)
                 {
-                    FileConfig fconfig = ftile.FileCfg;
-                    fconfig.FileTail = ftile.FileTail;
-                    fconfig.Itype = (ImageType)ftile.SelectedIndexImageType;
-                    fconfig.ViewHoldingTimeSec = ftile.ViewHoldingTimeSec;
-                    fconfig.ViewSlideSpeed = CollectConverter.Value2SlideTime(ftile.SlideSpeed);
-                    fconfig.VideoSpeed = CollectConverter.Value2VideoSpeedRatio(ftile.VideoSpeed);
+                    //PCLED.FileConfig fconfig = ftile.FileCfg;
+                    //fconfig.FileTail = ftile.FileTail;
+                    //fconfig.Itype = (PCLED.ImageType)ftile.SelectedIndexImageType;
+                    //fconfig.ViewHoldingTimeSec = ftile.ViewHoldingTimeSec;
+                    //fconfig.ViewSlideSpeed = PCLED.CollectConverter.Value2SlideTime(ftile.SlideSpeed);
+                    //fconfig.VideoSpeed = PCLED.CollectConverter.Value2VideoSpeedRatio(ftile.VideoSpeed);
+                    string filepath = $@"{PathInfo.Root.Screen.BasicPictureFolder(SelectedScreenInfo.Name)}\{i}{ftile.Sign.SignFile.Extension}";
+                    if (!ftile.Sign.SignFile.FullName.Contains(filepath))
+                    {
+                        File.Copy(ftile.Sign.SignFile.FullName, filepath, true);
+                    }
 
-                    SelectedScreenInfo.ViewBasicPicture.Files.Add(fconfig);
+                    PCLED.SignInfo sign = new PCLED.SignInfo(filepath);
+                    sign.Itype = (PCLED.ImageType)ftile.SelectedIndexImageType;
+                    sign.ViewHoldingTimeSec = ftile.ViewHoldingTimeSec;
+                    sign.ViewSlideSpeed = PCLED.CollectConverter.Value2SlideTime(ftile.SlideSpeed);
+                    sign.VideoSpeed = PCLED.CollectConverter.Value2VideoSpeedRatio(ftile.VideoSpeed);
+
+                    SelectedScreenInfo.ViewBasicPicture.Signs.Add(sign);
                 }
             }
 
@@ -553,21 +566,33 @@ namespace IctSKLEDDisplay.ViewModel
 
             SelectedScreenInfo.ViewStopLine.IsActivateStopSignPicture = win.vm.StopLine_IsActivateStopSignPicture;
 
-            SelectedScreenInfo.ViewStopLine.StopSignFiles.Clear();
+            SelectedScreenInfo.ViewStopLine.StopSignalSigns.Clear();
             for (int i = 0; i < win.vm.StopLine_StopSignPictureTiles.Count; i++)
             {
                 FileTile ftile = win.vm.StopLine_StopSignPictureTiles.FirstOrDefault(x => x.Position == i);
 
                 if (ftile != null)
                 {
-                    FileConfig fconfig = ftile.FileCfg;
-                    fconfig.FileTail = ftile.FileTail;
-                    fconfig.Itype = (ImageType)ftile.SelectedIndexImageType;
-                    fconfig.ViewHoldingTimeSec = ftile.ViewHoldingTimeSec;
-                    fconfig.ViewSlideSpeed = CollectConverter.Value2SlideTime(ftile.SlideSpeed);
-                    fconfig.VideoSpeed = CollectConverter.Value2VideoSpeedRatio(ftile.VideoSpeed);
+                    //PCLED.FileConfig fconfig = ftile.FileCfg;
+                    //fconfig.FileTail = ftile.FileTail;
+                    //fconfig.Itype = (PCLED.ImageType)ftile.SelectedIndexImageType;
+                    //fconfig.ViewHoldingTimeSec = ftile.ViewHoldingTimeSec;
+                    //fconfig.ViewSlideSpeed = PCLED.CollectConverter.Value2SlideTime(ftile.SlideSpeed);
+                    //fconfig.VideoSpeed = PCLED.CollectConverter.Value2VideoSpeedRatio(ftile.VideoSpeed);
 
-                    SelectedScreenInfo.ViewStopLine.StopSignFiles.Add(fconfig);
+                    string filepath = $@"{PathInfo.Root.Screen.Event.StopLine.StopSignPictureFolder(SelectedScreenInfo.Name)}\{i}{ftile.Sign.SignFile.Extension}";
+                    if (!ftile.Sign.SignFile.FullName.Contains(filepath))
+                    {
+                        File.Copy(ftile.Sign.SignFile.FullName, filepath, true);
+                    }
+
+                    PCLED.SignInfo sign = new PCLED.SignInfo(filepath);
+                    sign.Itype = (PCLED.ImageType)ftile.SelectedIndexImageType;
+                    sign.ViewHoldingTimeSec = ftile.ViewHoldingTimeSec;
+                    sign.ViewSlideSpeed = PCLED.CollectConverter.Value2SlideTime(ftile.SlideSpeed);
+                    sign.VideoSpeed = PCLED.CollectConverter.Value2VideoSpeedRatio(ftile.VideoSpeed);
+
+                    SelectedScreenInfo.ViewStopLine.StopSignalSigns.Add(sign);
                 }
             }
 

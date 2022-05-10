@@ -37,7 +37,12 @@ namespace IctSKLEDCommon.Model
             public GroupInfo Group
             {
                 get { return _Group; }
-                set { _Group = value; OnPropertyChanged("Group"); }
+                set
+                {
+                    _Group = value;
+                    GroupID = _Group.ID;
+                    OnPropertyChanged("Group");
+                }
             }
 
             SiteInfo _Site = null;
@@ -45,7 +50,12 @@ namespace IctSKLEDCommon.Model
             public SiteInfo Site
             {
                 get { return _Site; }
-                set { _Site = value; OnPropertyChanged("Site"); }
+                set
+                {
+                    _Site = value;
+                    SiteID = _Site.ID;
+                    OnPropertyChanged("Site");
+                }
             }
 
             string _ID = "";
@@ -93,7 +103,11 @@ namespace IctSKLEDCommon.Model
                 set { _ModDate = value; OnPropertyChanged("ModDate"); }
             }
 
-            public DBType DType = DBType.None;
+            [JsonIgnore]
+            public DBType DType
+            {
+                get { return Site.DType; }
+            }
 
             PingState _PingSt = PingState.None;
             [JsonIgnore]
@@ -111,6 +125,42 @@ namespace IctSKLEDCommon.Model
                 set { _ProgramSt = value; OnPropertyChanged("ProgramSt"); }
             }
 
+            List<string> _SignsName = new List<string>();
+            [JsonIgnore]
+            public List<string> SignsName
+            {
+                get { return _SignsName; }
+                set { _SignsName = value; OnPropertyChanged("SignsName"); }
+            }
+
+            [JsonIgnore]
+            public string SignsNameStr
+            {
+                get
+                {
+                    string Names = "";
+
+                    try
+                    {
+                        foreach (string name in SignsName)
+                        {
+                            Names += $"{name} -> ";
+                        }
+
+                        Names = Names.Substring(0, Names.Length - 4);
+                    }
+                    catch
+                    {
+                        Names = "";
+                    }
+
+                    
+
+                    return Names;
+                }
+                set { }
+            }
+
             #endregion
 
             #region [ Func ]
@@ -119,19 +169,19 @@ namespace IctSKLEDCommon.Model
 
             DateTime ThreadPingStateLastStart = DateTime.Now;
 
-            void StartCheckPing()
+            public void StartCheckPing()
             {
                 
                 Task t = Task.Run(() => CheckPing());
 
             }
 
-            void StopCheckPing()
+            public void StopCheckPing()
             {
                 ThreadPingStateLastStart = DateTime.Now;
             }
 
-            void RestartCheckPing()
+            public void RestartCheckPing()
             {
                 StopCheckPing();
                 StartCheckPing();
@@ -176,9 +226,19 @@ namespace IctSKLEDCommon.Model
 
             #endregion
 
-            void InitUI()
+            public void StartCheck()
             {
                 RestartCheckPing();
+            }
+
+            public void StopCheck()
+            {
+                StopCheckPing();
+            }
+
+            void InitUI()
+            {
+                StartCheck();
             }
 
             #endregion

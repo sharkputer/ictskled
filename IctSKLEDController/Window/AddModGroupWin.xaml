@@ -1,0 +1,72 @@
+﻿<telerik:RadWindow  x:Class="IctSKLEDController.Window.AddModGroupWin"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:local="clr-namespace:IctSKLEDController.Window"
+                    mc:Ignorable="d"
+                    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+                    xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+                    xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
+                    xmlns:MaterialControls="clr-namespace:Telerik.Windows.Controls.MaterialControls;assembly=Telerik.Windows.Controls"
+                    xmlns:conv="clr-namespace:IctSKLEDCommon.Converter;assembly=IctSKLEDCommon"
+                    navigation:RadWindowInteropHelper.ShowInTaskbar="True"
+                    Header="{Binding HeaderText}"
+                    Height="150" Width="500"
+                    ResizeMode="NoResize"
+                    x:Name="Win">
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0"
+              Margin="5">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150"/>
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="그룹 이름 : "
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Center"
+                       Grid.Column="0"/>
+
+            <TextBox Grid.Column="1"
+                     Text="{Binding Name}"/>
+
+        </Grid>    
+        
+        <Grid Grid.Row="1"
+              Margin="5">
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+
+                <telerik:RadButton Width="50"
+                                   Height="30"
+                                   Content="{Binding ActionCmdText}"
+                                   VerticalAlignment="Center"
+                                   Command="{Binding ActionCmd}"
+                                   CommandParameter="{Binding ElementName=Win}"
+                                   IsCancel="True"
+                                   Margin="10,0,0,0"/>
+
+                <telerik:RadButton Width="50"
+                                   Height="30"
+                                   Content="닫기"
+                                   VerticalAlignment="Center"
+                                   Command="{Binding CloseCmd}"
+                                   CommandParameter="{Binding ElementName=Win}"
+                                   IsCancel="True"
+                                   Margin="10,0,0,0"/>
+                
+            </StackPanel>
+
+        </Grid>
+
+    </Grid>
+</telerik:RadWindow>

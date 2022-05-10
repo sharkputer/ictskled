@@ -1,0 +1,198 @@
+﻿<telerik:RadWindow  x:Class="IctSKLEDController.Window.ModPCLEDSign"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:local="clr-namespace:IctSKLEDController.Window"
+                    mc:Ignorable="d"
+                    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+                    xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+                    xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
+                    xmlns:MaterialControls="clr-namespace:Telerik.Windows.Controls.MaterialControls;assembly=Telerik.Windows.Controls"
+                    xmlns:conv="clr-namespace:IctSKLEDCommon.Converter;assembly=IctSKLEDCommon"
+                    navigation:RadWindowInteropHelper.ShowInTaskbar="True"
+                    Header="PC 전광판 문구 수정"
+                    Height="800" Width="600"
+                    x:Name="Win">
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="50"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0"
+              Margin="5">
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+
+                <telerik:RadButton  VerticalAlignment="Center"
+                                    Width="30"
+                                    Height="30"
+                                    Margin="10,0,0,0"
+                                    ToolTip="문구 파일 첨부"
+                                    Command="{Binding ChangeSignCmd}">
+                    <iconPacks:PackIconRemixIcon Kind="Attachment2" />
+                </telerik:RadButton>
+
+            </StackPanel>
+
+        </Grid>
+
+        <Grid Grid.Row="1"
+              Margin="5">
+            <telerik:GroupBox Header="썸네일">
+                <Image Margin="5"
+                       Source="{Binding ThumbNail}"
+                       Stretch="Uniform"/>
+            </telerik:GroupBox>
+        </Grid>
+
+        <Grid Grid.Row="2"
+              Margin="5">
+            <telerik:RadPropertyGrid    AutoGeneratePropertyDefinitions="False"
+                                        IsGrouped="True"                                        
+                                        Item="{Binding VM}"                                       
+                                        SortAndGroupButtonsVisibility="Collapsed"
+                                        LabelColumnWidth="100">
+
+                <telerik:RadPropertyGrid.PropertyDefinitions>
+
+                    <!--Common-->
+
+                    <telerik:PropertyDefinition DisplayName="문구 이름"
+                                                Description="선택된 문구의 이름입니다.">
+                        <telerik:PropertyDefinition.EditorTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding FileName}"/>
+                            </DataTemplate>
+                        </telerik:PropertyDefinition.EditorTemplate>
+                    </telerik:PropertyDefinition>
+
+                    <telerik:PropertyDefinition DisplayName="문구 형태"
+                                                IsReadOnly="True"
+                                                Description="선택된 문구의 파일 형태 (이미지 or 영상) 입니다.">
+                        <telerik:PropertyDefinition.EditorTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding FileForm}"/>
+                            </DataTemplate>
+                        </telerik:PropertyDefinition.EditorTemplate>
+                    </telerik:PropertyDefinition>
+
+                    <telerik:PropertyDefinition DisplayName="문구 확장자"
+                                                Description="선택된 문구의 파일 확장자 문자열입니다."                                                                
+                                                IsReadOnly="True">
+                        <telerik:PropertyDefinition.EditorTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding FileTail}"/>
+                            </DataTemplate>
+                        </telerik:PropertyDefinition.EditorTemplate>
+                    </telerik:PropertyDefinition>
+
+                    <!--Image Common-->
+                    <telerik:PropertyDefinition DisplayName="입장 효과"
+                                                Description="선택된 문구의 입장 효과입니다."
+                                                GroupName="이미지"
+                                                OrderIndex="0"
+                                                x:Name="PG_ImageFormat">
+                        <telerik:PropertyDefinition.EditorTemplate>
+                            <DataTemplate>
+                                <telerik:RadComboBox SelectedIndex="{Binding SelectedIndexImageType}">
+                                    <telerik:RadComboBoxItem Content="효과 없음"/>
+                                    <telerik:RadComboBoxItem Content="왼쪽으로 슬라이드"/>
+                                </telerik:RadComboBox>
+                            </DataTemplate>
+                        </telerik:PropertyDefinition.EditorTemplate>
+                    </telerik:PropertyDefinition>
+
+                    <!--Image Stop-->
+                    <telerik:PropertyDefinition DisplayName="표출 시간 (초)"
+                                                Description="선택된 문구를 정지 표출을 할 경우 표출 시간입니다."
+                                                GroupName="이미지"
+                                                OrderIndex="1"
+                                                x:Name="PG_ImageStop_HoldingTime">
+                        <telerik:PropertyDefinition.EditorTemplate>
+                            <DataTemplate>
+                                <telerik:RadNumericUpDown   Minimum="1"
+                                                            SmallChange="1"
+                                                            NumberDecimalDigits="1"
+                                                            Value="{Binding ViewHoldingTimeSec}"/>
+                            </DataTemplate>
+                        </telerik:PropertyDefinition.EditorTemplate>
+                    </telerik:PropertyDefinition>
+
+                    <!--Image Slide-->
+                    <telerik:PropertyDefinition DisplayName="슬라이드 속도"
+                                                Description="선택된 문구를 슬라이드 할 경우 속도입니다.&#10;(1 ~ 5) 값을 가지며 높을 수록 빠르게 슬라이드 합니다."
+                                                GroupName="이미지"
+                                                OrderIndex="1"
+                                                x:Name="PG_ImageSlide_Speed">
+                        <telerik:PropertyDefinition.EditorTemplate>
+                            <DataTemplate>
+                                <telerik:RadNumericUpDown   Minimum="1"
+                                                            Maximum="5"
+                                                            SmallChange="1"
+                                                            NumberDecimalDigits="0"
+                                                            Value="{Binding SlideSpeed}"/>
+                            </DataTemplate>
+                        </telerik:PropertyDefinition.EditorTemplate>
+                    </telerik:PropertyDefinition>
+
+                    <!--Video Common-->
+                    <telerik:PropertyDefinition DisplayName="영상 속도 (배)"
+                                                Description="선택된 문구의 영상 속도 입니다."
+                                                GroupName="영상"
+                                                x:Name="PG_VideoSpeed">
+                        <telerik:PropertyDefinition.EditorTemplate>
+                            <DataTemplate>
+                                <telerik:RadComboBox SelectedIndex="{Binding SelectedIndexVideoSpeed}">
+                                    <telerik:RadComboBoxItem Content="0.25"/>
+                                    <telerik:RadComboBoxItem Content="0.50"/>
+                                    <telerik:RadComboBoxItem Content="0.75"/>
+                                    <telerik:RadComboBoxItem Content="1"/>
+                                    <telerik:RadComboBoxItem Content="1.25"/>
+                                    <telerik:RadComboBoxItem Content="1.50"/>
+                                    <telerik:RadComboBoxItem Content="1.75"/>
+                                    <telerik:RadComboBoxItem Content="2"/>
+                                </telerik:RadComboBox>
+                            </DataTemplate>
+                        </telerik:PropertyDefinition.EditorTemplate>
+                    </telerik:PropertyDefinition>
+
+                </telerik:RadPropertyGrid.PropertyDefinitions>
+
+            </telerik:RadPropertyGrid>
+        </Grid>
+        
+        <Grid Grid.Row="3"
+              Margin="5">
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+
+                <telerik:RadButton Width="50"
+                                   Height="30"
+                                   Content="저장"
+                                   VerticalAlignment="Center"
+                                   Command="{Binding ModCmd}"
+                                   CommandParameter="{Binding ElementName=Win}"
+                                   Margin="10,0,0,0"/>
+
+                <telerik:RadButton Width="50"
+                                   Height="30"
+                                   Content="닫기"
+                                   VerticalAlignment="Center"
+                                   Command="{Binding CloseCmd}"
+                                   CommandParameter="{Binding ElementName=Win}"
+                                   IsCancel="True"
+                                   Margin="10,0,0,0"/>
+
+            </StackPanel>
+
+        </Grid>
+
+    </Grid>
+</telerik:RadWindow>

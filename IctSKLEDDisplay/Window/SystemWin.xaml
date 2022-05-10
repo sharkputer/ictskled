@@ -11,8 +11,7 @@
                     Header="시스템 설정" 
                     Height="300" Width="500"
                     ResizeMode="NoResize"
-                    x:Name="Win"
-                    Style="{DynamicResource RadWindowStyleKR}">
+                    x:Name="Win">
     <Grid>
 
         <Grid.RowDefinitions>

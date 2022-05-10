@@ -16,7 +16,7 @@ namespace IctSKLEDServer.ViewModel
 
         ModUserWin OwnerWin = null;
 
-        UserInfo UInfo = null;
+        UserInfo_Server UInfo = null;
 
         string _ID = "";
         public string ID
@@ -62,7 +62,7 @@ namespace IctSKLEDServer.ViewModel
                 string content = "이름(별칭)을 입력하여 주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
 
                 return;
             }
@@ -73,7 +73,7 @@ namespace IctSKLEDServer.ViewModel
                 string content = "비밀번호를 입력하여 주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
 
                 return;
             }
@@ -84,7 +84,7 @@ namespace IctSKLEDServer.ViewModel
                 string content = "비밀번호와 비밀번호 확인을 일치하게 입력하여 주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
 
                 return;
             }
@@ -96,7 +96,7 @@ namespace IctSKLEDServer.ViewModel
                 string cancelbuttoncontent = "취소";
 
 
-                if (IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
+                if (IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent))
                 {
                     win.DialogResult = true;
                     win.Close();
@@ -135,7 +135,7 @@ namespace IctSKLEDServer.ViewModel
             InitUI();
         }
 
-        public ModUserWinViewModel(ModUserWin owner, UserInfo userinfo)
+        public ModUserWinViewModel(ModUserWin owner, UserInfo_Server userinfo)
         {
             OwnerWin = owner;
             UInfo = userinfo;

@@ -90,7 +90,7 @@ namespace IctSKLEDServer.ViewModel
                 string content = "메인 서버 IP를 선택하여 주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
 
                 return;
             }
@@ -101,7 +101,7 @@ namespace IctSKLEDServer.ViewModel
                 string content = "메인 서버에 입력하신 IP 및 Port가 이미 사용 중 입니다.\n변경하여 다시 시도해주시기 바랍니다.";
                 string okbuttoncontent = "확인";
 
-                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
 
                 return;
             }
@@ -116,7 +116,7 @@ namespace IctSKLEDServer.ViewModel
                     string content = "릴레이 서버 IP를 선택하여 주시기 바랍니다.";
                     string okbuttoncontent = "확인";
 
-                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
 
                     return;
                 }
@@ -127,7 +127,7 @@ namespace IctSKLEDServer.ViewModel
                     string content = "릴레이 서버에 입력하신 IP 및 Port가 이미 사용 중 입니다.\n변경하여 다시 시도해주시기 바랍니다.";
                     string okbuttoncontent = "확인";
 
-                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
 
                     return;
                 }
@@ -139,7 +139,7 @@ namespace IctSKLEDServer.ViewModel
                     string content = "메인 서버와 릴레이 서버의 IP 및 Port 정보가 동일합니다.\nIP 혹은 Port의 정보를 다르게 하시거나,\n메인 서버와 동일한 IP, Port를 체크해주시기 바랍니다.";
                     string okbuttoncontent = "확인";
 
-                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
 
                     return;
                 }
@@ -153,7 +153,7 @@ namespace IctSKLEDServer.ViewModel
                 string cancelbuttoncontent = "취소";
 
 
-                if (IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
+                if (IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent))
                 {
                     win.DialogResult = true;
                     win.Close();

@@ -17,8 +17,7 @@
                     navigation:RadWindowInteropHelper.ShowInTaskbar="True"
                     Header="화면 정보" 
                     Height="550" Width="550"
-                    x:Name="Win"
-                    Style="{DynamicResource RadWindowStyleKR}">
+                    x:Name="Win">
 
     <telerik:RadWindow.Resources>
 
@@ -1353,7 +1352,7 @@
 
                                                 <telerik:PropertyDefinition DisplayName="문구 형태"
                                                                             IsReadOnly="True"
-                                                                        Description="선택된 문구의 파일 형태 (이미지 or 영상) 입니다.&#10;파일 원본 보기 버튼을 클릭 할 경우 윈도우 기본프로그램으로 해당 파일을 실행합니다.">
+                                                                        Description="선택된 문구의 파일 형태 (이미지 or 영상) 입니다.">
                                                     <telerik:PropertyDefinition.EditorTemplate>
                                                         <DataTemplate>
                                                             <!--<Grid>

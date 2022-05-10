@@ -1,4 +1,5 @@
-﻿using IctSkCommon.Display;
+﻿using IctSkCommon;
+using IctSkCommon.Display;
 using IctSkCommon.Utils;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,13 @@ namespace IctSKLEDController
             bool isCreatedNew = false;
 
             LocalizationManager.Manager = new TelerikLocalization.KR();
+
+            int minThreads = 0;
+            try { minThreads = int.Parse(AppConfiguration.GetAppConfig("MinTaskCount") ?? "1000"); ThreadPool.SetMinThreads(minThreads, minThreads); }
+            catch { ThreadPool.SetMinThreads(1000, 1000); }
+
+             
+            
 
             // 프로그램 암호화 필요
             try

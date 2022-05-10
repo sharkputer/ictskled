@@ -1,5 +1,6 @@
 ﻿using IctSkCommon;
 using IctSkCommon.Dialog;
+using IctSkCommon.LED;
 using IctSkCommon.Utils;
 using IctSKLEDDisplay.Model;
 using IctSKLEDDisplay.Model.EventInfo;
@@ -26,7 +27,7 @@ namespace IctSKLEDDisplay.ViewModel
         #region [ Prop ]
 
         ModScreenWin OwnerWin = null;
-        public FileConfig FileCfg = null;
+        public PCLED.SignInfo Sign = null;
 
         #region [ Tile ]
 
@@ -70,7 +71,7 @@ namespace IctSKLEDDisplay.ViewModel
             {
                 _SelectedIndexImageType = value;
 
-                OwnerWin?.vm?.RefreshPropertyGrid(FileCfg.Ftype, (ImageType)value);
+                OwnerWin?.vm?.RefreshPropertyGrid(Sign.IsImage, (PCLED.ImageType)value);
 
                 OnPropertyChanged("SelectedIndexImageType");
             }
@@ -133,13 +134,13 @@ namespace IctSKLEDDisplay.ViewModel
 
         void InitUI()
         {
-            FileForm = CollectConverter.FileType2String(FileCfg.Ftype);
-            FileTail = FileCfg.FileTail;
-            SelectedIndexImageType = (int)FileCfg.Itype;
-            ViewHoldingTimeSec = FileCfg.ViewHoldingTimeSec;
-            SlideSpeed = CollectConverter.SlideTime2Value(FileCfg.ViewSlideSpeed);
-            VideoSpeed = CollectConverter.VideoSpeedRatio2Value(FileCfg.VideoSpeed);
-            ThumbNail = ImageUtils.Byte2ControlsImage(FileCfg.GetThumbNail());
+            FileForm = Sign.IsImage ? "이미지" : "영상";
+            FileTail = Sign.SignFile.Extension;
+            SelectedIndexImageType = (int)Sign.Itype;
+            ViewHoldingTimeSec = Sign.ViewHoldingTimeSec;
+            SlideSpeed = PCLED.CollectConverter.SlideTime2Value(Sign.ViewSlideSpeed);
+            VideoSpeed = PCLED.CollectConverter.VideoSpeedRatio2Value(Sign.VideoSpeed);
+            ThumbNail = ImageUtils.Byte2ControlsImage(Sign.ThumbNail);
         }
 
         #endregion
@@ -149,10 +150,10 @@ namespace IctSKLEDDisplay.ViewModel
             InitUI();
         }
 
-        public FileTile(int index, FileConfig FileCfg, ModScreenWin owner)
+        public FileTile(int index, PCLED.SignInfo sign, ModScreenWin owner)
         {
             OwnerWin = owner;
-            this.FileCfg = FileCfg;
+            this.Sign = sign;
 
             Position = index;
             Init();
@@ -401,7 +402,7 @@ namespace IctSKLEDDisplay.ViewModel
 
                 if (value != null)
                 {
-                    RefreshPropertyGrid(value.FileCfg.Ftype, (ImageType)value.SelectedIndexImageType);
+                    RefreshPropertyGrid(value.Sign.IsImage, (PCLED.ImageType)value.SelectedIndexImageType);
                 }
 
                 OnPropertyChanged("SelectedBasicPictureTile");
@@ -484,7 +485,7 @@ namespace IctSKLEDDisplay.ViewModel
 
                 if (value != null)
                 {
-                    RefreshPropertyGrid(value.FileCfg.Ftype, (ImageType)value.SelectedIndexImageType);
+                    RefreshPropertyGrid(value.Sign.IsImage, (PCLED.ImageType)value.SelectedIndexImageType);
                 }
 
                 OnPropertyChanged("StopLine_StopSignSelectedPictureTile");
@@ -598,10 +599,12 @@ namespace IctSKLEDDisplay.ViewModel
 
             if (Path != "")
             {
-                FileConfig filecfg = new FileConfig();
-                filecfg.LoadData(Path);
+                //PCLED.FileConfig filecfg = new PCLED.FileConfig();
+                //filecfg.LoadData(Path);
 
-                FileTile ftile = new FileTile(BasicPictureTiles.Count, filecfg, OwnerWin);
+                PCLED.SignInfo sign = new PCLED.SignInfo(Path);            
+
+                FileTile ftile = new FileTile(BasicPictureTiles.Count, sign, OwnerWin);
                 BasicPictureTiles.Add(ftile);
 
                 SelectedBasicPictureTile = ftile;
@@ -679,10 +682,12 @@ namespace IctSKLEDDisplay.ViewModel
 
             if (Path != "")
             {
-                FileConfig filecfg = new FileConfig();
-                filecfg.LoadData(Path);
+                //PCLED.FileConfig filecfg = new PCLED.FileConfig();
+                //filecfg.LoadData(Path);
 
-                FileTile ftile = new FileTile(StopLine_StopSignPictureTiles.Count, filecfg, OwnerWin);
+                PCLED.SignInfo sign = new PCLED.SignInfo(Path);
+
+                FileTile ftile = new FileTile(StopLine_StopSignPictureTiles.Count, sign, OwnerWin);
                 StopLine_StopSignPictureTiles.Add(ftile);
 
                 StopLine_StopSignSelectedPictureTile = ftile;
@@ -825,7 +830,7 @@ namespace IctSKLEDDisplay.ViewModel
 
         #region [ Func ]
 
-        public void RefreshPropertyGrid(FileType ftype, ImageType itype)
+        public void RefreshPropertyGrid(bool IsImage, PCLED.ImageType itype)
         {
             OwnerWin.PG_ImageFormat.Visibility = Visibility.Collapsed;
             OwnerWin.PG_ImageStop_HoldingTime.Visibility = Visibility.Collapsed;
@@ -836,37 +841,31 @@ namespace IctSKLEDDisplay.ViewModel
             OwnerWin.PG_ImageSlide_Speed_StopLine.Visibility = Visibility.Collapsed;
             OwnerWin.PG_VideoSpeed_StopLine.Visibility = Visibility.Collapsed;
 
-            switch (ftype)
+            if (IsImage)
             {
-                case FileType.Image:
-                    {
-                        OwnerWin.PG_ImageFormat.Visibility = Visibility.Visible;
-                        OwnerWin.PG_ImageFormat_StopLine.Visibility = Visibility.Visible;
+                OwnerWin.PG_ImageFormat.Visibility = Visibility.Visible;
+                OwnerWin.PG_ImageFormat_StopLine.Visibility = Visibility.Visible;
 
-                        switch (itype)
+                switch (itype)
+                {
+                    case PCLED.ImageType.Stop:
                         {
-                            case ImageType.Stop:
-                                {
-                                    OwnerWin.PG_ImageStop_HoldingTime.Visibility = Visibility.Visible;
-                                    OwnerWin.PG_ImageStop_HoldingTime_StopLine.Visibility = Visibility.Visible;
-                                    break;
-                                }
-                            case ImageType.Slide:
-                                {
-                                    OwnerWin.PG_ImageSlide_Speed.Visibility = Visibility.Visible;
-                                    OwnerWin.PG_ImageSlide_Speed_StopLine.Visibility = Visibility.Visible;
-                                    break;
-                                }
+                            OwnerWin.PG_ImageStop_HoldingTime.Visibility = Visibility.Visible;
+                            OwnerWin.PG_ImageStop_HoldingTime_StopLine.Visibility = Visibility.Visible;
+                            break;
                         }
-
-                        break;
-                    }
-                case FileType.Video:
-                    {
-                        OwnerWin.PG_VideoSpeed.Visibility = Visibility.Visible;
-                        OwnerWin.PG_VideoSpeed_StopLine.Visibility = Visibility.Visible;
-                        break;
-                    }
+                    case PCLED.ImageType.Slide:
+                        {
+                            OwnerWin.PG_ImageSlide_Speed.Visibility = Visibility.Visible;
+                            OwnerWin.PG_ImageSlide_Speed_StopLine.Visibility = Visibility.Visible;
+                            break;
+                        }
+                }
+            }
+            else
+            {
+                OwnerWin.PG_VideoSpeed.Visibility = Visibility.Visible;
+                OwnerWin.PG_VideoSpeed_StopLine.Visibility = Visibility.Visible;
             }
         }
 
@@ -900,9 +899,9 @@ namespace IctSKLEDDisplay.ViewModel
 
             #region [ 기본문구 ]
 
-            for (int i = 0; i < SelectedScreen.ViewBasicPicture.Files.Count; i++)
+            for (int i = 0; i < SelectedScreen.ViewBasicPicture.Signs.Count; i++)
             {
-                FileTile filetile = new FileTile(i, SelectedScreen.ViewBasicPicture.Files[i], OwnerWin);
+                FileTile filetile = new FileTile(i, SelectedScreen.ViewBasicPicture.Signs[i], OwnerWin);
                 BasicPictureTiles.Add(filetile);
             }
 
@@ -934,9 +933,9 @@ namespace IctSKLEDDisplay.ViewModel
 
             StopLine_IsActivateStopSignPicture = SelectedScreen.ViewStopLine.IsActivateStopSignPicture;
 
-            for (int i = 0; i < SelectedScreen.ViewStopLine.StopSignFiles.Count; i++)
+            for (int i = 0; i < SelectedScreen.ViewStopLine.StopSignalSigns.Count; i++)
             {
-                FileTile filetile = new FileTile(i, SelectedScreen.ViewStopLine.StopSignFiles[i], OwnerWin);
+                FileTile filetile = new FileTile(i, SelectedScreen.ViewStopLine.StopSignalSigns[i], OwnerWin);
                 StopLine_StopSignPictureTiles.Add(filetile);
             }
 

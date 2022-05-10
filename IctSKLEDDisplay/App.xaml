@@ -19,7 +19,6 @@
                 <ResourceDictionary Source="/Telerik.Windows.Themes.Fluent;component/Themes/Telerik.Windows.Controls.Diagrams.Extensions.xaml" />
                 <ResourceDictionary Source="/Telerik.Windows.Themes.Fluent;component/Themes/Telerik.Windows.Controls.RibbonView.xaml" />
 
-                <ResourceDictionary Source="/IctSKLEDCommon;component/Resource/WindowStyle.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <Style TargetType="{x:Type local:MainWindow}" BasedOn="{StaticResource RadWindowStyle}"/>

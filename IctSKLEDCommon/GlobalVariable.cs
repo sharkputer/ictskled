@@ -1,113 +1,73 @@
 ﻿using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace IctSKLEDCommon
 {
-    public static class RequestInfo
+    public static class PathInfo
     {
-        public static class ToLEDServer
+        public static class Resource
         {
-            public enum Code
+            public static JObject ExampleAllData
             {
-                NonMatch = 0,
-                GetIlligalParkingDevice = 1000,
-                GetIlligalParkingSite = 1001,
-                GetSmartPlatformDevice = 2000,
-                GetSmartPlatformSite = 2001,
-                GetGroup = 3000,
+                get
+                {
+                    return JObject.Parse(GetEmbeddedResource("ExampleData.json"));
+                }
             }
 
-            public static class JsonKey
+            public static string BaseAllJson
             {
-                public static readonly string Code = "code";
+                get
+                {
+                    return GetEmbeddedResource("BaseAllJson.json");
+                }
             }
 
-            public static Code GetCode(string code)
+            public static string BaseEventArea
             {
-                Code ret = Code.NonMatch;
-
-                try
+                get
                 {
-                    switch (int.Parse(code))
-                    {
-                        case (int)Code.GetIlligalParkingDevice:
-                            {
-                                ret = Code.GetIlligalParkingDevice;
-                                break;
-                            }
-                        case (int)Code.GetIlligalParkingSite:
-                            {
-                                ret = Code.GetIlligalParkingSite;
-                                break;
-                            }
-                        case (int)Code.GetSmartPlatformDevice:
-                            {
-                                ret = Code.GetSmartPlatformDevice;
-                                break;
-                            }
-                        case (int)Code.GetSmartPlatformSite:
-                            {
-                                ret = Code.GetSmartPlatformSite;
-                                break;
-                            }
-                        case (int)Code.GetGroup:
-                            {
-                                ret = Code.GetGroup;
-                                break;
-                            }
-                    }
+                    return GetEmbeddedResource("BaseEventArea.json");
                 }
-                catch
-                {
-                    ret = Code.NonMatch;
-                }
-
-                return ret;
             }
 
-            public static string BaseURL(string IP, int Port) { return $"http://{IP}:{Port}/"; }
-            public static string ContorlURL(string IP, int Port) { return $"{BaseURL(IP, Port)}ReqControl"; }
-        }
-    }
-
-    public static class ResponseInfo
-    {
-        public static class FromLEDServer
-        {
-            public static class ResControl
+            public static byte[] BaseBackground
             {
-                public enum Code
+                get
                 {
-                    Success = 0,
-                    RequestError = 1,
-                    NonMatchCode = 2,
+                    return GetEmbeddedResourceToBytes("BaseBackground.png");
                 }
+            }
 
-                public static class JsonKey
+            static byte[] GetEmbeddedResourceToBytes(/*string namespacename,*/ string filename)
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                var resourceName = "IctSKLEDCommon.Resource" + "." + filename;
+
+                using (Stream stream = assembly.GetManifestResourceStream(resourceName))
+                using (MemoryStream ms = new MemoryStream())
                 {
-                    public static readonly string DataArray = "data_array";
+                    stream.CopyTo(ms);
+                    return ms.ToArray();
                 }
+            }
 
-                public static JObject GetResult(Code code)
+            static string GetEmbeddedResource(/*string namespacename,*/ string filename)
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                var resourceName = "IctSKLEDCommon.Resource" + "." + filename;
+
+                using (Stream stream = assembly.GetManifestResourceStream(resourceName))
+                using (StreamReader reader = new StreamReader(stream))
                 {
-                    JObject Json = new JObject();
-                    Json["result_code"] = (int)code;
-                    Json["result_desc"] = code.ToString();
-
-                    return Json;
-                }
-
-                public static JObject GetResult(Code code, Exception ex)
-                {
-                    JObject Json = new JObject();
-                    Json["result_code"] = code.ToString();
-                    Json["result_desc"] = ex.Message;
-
-                    return Json;
+                    string result = reader.ReadToEnd();
+                    return result;
                 }
             }
         }

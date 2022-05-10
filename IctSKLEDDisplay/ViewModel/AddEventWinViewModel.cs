@@ -1,7 +1,5 @@
 ﻿using IctSkCommon;
 using IctSkCommon.Dialog;
-using IctSKLEDDisplay.EditShapeModel;
-using IctSKLEDDisplay.Window;
 using Microsoft.Win32;
 using Newtonsoft.Json.Linq;
 using System;
@@ -22,6 +20,8 @@ using Telerik.Windows.Controls.Diagrams.Extensions.ViewModels;
 using Telerik.Windows.Controls.Diagrams;
 using IctSKLEDDisplay.Model.EventInfo;
 using IctSKLEDCommon.Model;
+//using IctSKLEDDisplay.EditShapeModel;
+using IctSKLEDDisplay.Window;
 
 namespace IctSKLEDDisplay.ViewModel
 {
@@ -498,20 +498,22 @@ namespace IctSKLEDDisplay.ViewModel
         void OnAddShapeImage()
         {
             string base64str = SimpleFileDialog.ToBase64(new List<SimpleFileDialog.FileFilterList> { SimpleFileDialog.FileFilterList.SharkImageSet });
-            int Width = 0;
-            int Height = 0;
-
-            byte[] imagebytes = Convert.FromBase64String(base64str);
-            using (var ms = new MemoryStream(imagebytes))
-            {
-                Image img = Image.FromStream(ms);
-                Width = img.Width;
-                Height = img.Height;
-            }
+            
 
 
             if (base64str != "")
             {
+                int Width = 0;
+                int Height = 0;
+
+                byte[] imagebytes = Convert.FromBase64String(base64str);
+                using (var ms = new MemoryStream(imagebytes))
+                {
+                    Image img = Image.FromStream(ms);
+                    Width = img.Width;
+                    Height = img.Height;
+                }
+
                 ESImage image = new ESImage(AddDiagramUndoRedoService);
                 image.ImageBase64 = base64str;
                 image.Width = Width;

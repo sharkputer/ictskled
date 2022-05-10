@@ -1,4 +1,5 @@
-﻿using IctSKLEDServer.Model;
+﻿using IctSKLEDCommon.Model;
+using IctSKLEDServer.Model;
 using IctSKLEDServer.ViewModel;
 using System;
 using System.Collections.Generic;
@@ -24,7 +25,7 @@ namespace IctSKLEDServer.Window
     {
         public ModUserWinViewModel vm = null;
 
-        public ModUserWin(UserInfo uinfo)
+        public ModUserWin(UserInfo_Server uinfo)
         {
             InitializeComponent();
 

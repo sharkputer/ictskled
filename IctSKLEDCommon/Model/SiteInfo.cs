@@ -10,7 +10,6 @@ namespace IctSKLEDCommon.Model
     public enum DBType
     {
         None,
-        LED,
         IlligalParking,
         SmartPlatform,
     }

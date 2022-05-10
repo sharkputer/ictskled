@@ -11,8 +11,7 @@
                     navigation:RadWindowInteropHelper.ShowInTaskbar="True"
                     Header="서버 정보" 
                     Height="640" Width="480"
-                    x:Name="Win"
-                    Style="{DynamicResource RadWindowStyleKR}">
+                    x:Name="Win">
     
     
     <telerik:RadWindow.Resources>

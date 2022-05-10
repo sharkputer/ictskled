@@ -1,4 +1,6 @@
-﻿using IctSkCommon;
+﻿using HttpMultipartParser;
+using IctSkCommon;
+using IctSkCommon.LED;
 using IctSkCommon.Utils;
 using IctSKLEDDisplay.Model.EventInfo;
 using Newtonsoft.Json;
@@ -6,9 +8,11 @@ using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using WatsonWebserver;
 
@@ -161,13 +165,166 @@ namespace IctSKLEDDisplay.Model
 
         #region [ Evt ]
 
-        
+
 
         #endregion
 
         #region [ Web ]
 
         #region [ Req ] 
+
+        string ReqControl_ModBasicPicture(JObject ReqJson)
+        {
+            string signcount = ReqJson[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignCount].ToString();
+
+            if (signcount == null) { throw new Exception("No Sign Count"); }
+
+
+            JObject serializeinfos = new JObject();
+            serializeinfos["count"] = signcount;
+
+            Dictionary<string, byte[]> signs = new Dictionary<string, byte[]>();
+
+            for (int i = 0; i < int.Parse(signcount); i++)
+            {
+                JObject fileinfo = JObject.Parse(ReqJson[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignIndex(i)].ToString());
+
+                FileInfo fi = new FileInfo(fileinfo[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignFileName].ToString());
+                signs.Add($"{i}{fi.Extension}", Convert.FromBase64String(fileinfo[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignFileBase64].ToString()));
+
+                serializeinfos[i.ToString()] = JObject.Parse(fileinfo[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignSerialize].ToString());
+            }
+
+            Thread thread = new Thread(() =>
+            {
+                ModBasicPicture(serializeinfos.ToString(), signs);
+            });
+
+            thread.IsBackground = true;
+            thread.Start();
+
+            JObject Json = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.Success);
+            return Json.ToString();
+        }
+
+        string ReqControl_StopSignalPicture(JObject ReqJson)
+        {
+            string signcount = ReqJson[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignCount].ToString();
+
+            if (signcount == null) { throw new Exception("No Sign Count"); }
+
+
+            JObject serializeinfos = new JObject();
+            serializeinfos["count"] = signcount;
+
+            Dictionary<string, byte[]> signs = new Dictionary<string, byte[]>();
+
+            for (int i = 0; i < int.Parse(signcount); i++)
+            {
+                JObject fileinfo = JObject.Parse(ReqJson[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignIndex(i)].ToString());
+
+                FileInfo fi = new FileInfo(fileinfo[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignFileName].ToString());
+                signs.Add($"{i}{fi.Extension}", Convert.FromBase64String(fileinfo[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignFileBase64].ToString()));
+
+                serializeinfos[i.ToString()] = JObject.Parse(fileinfo[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignSerialize].ToString());
+            }
+
+            Thread thread = new Thread(() =>
+            {
+                ModStopSignalPicture(serializeinfos.ToString(), signs);
+            });
+
+            thread.IsBackground = true;
+            thread.Start();
+
+            JObject Json = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.Success);
+            return Json.ToString();
+        }
+
+        string ReqControl_EventSign(JObject ReqJson)
+        {
+            Thread thread = new Thread(() =>
+            {
+                ModEventSigne(ReqJson);
+            });
+
+            thread.IsBackground = true;
+            thread.Start();
+
+            JObject Json = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.Success);
+            return Json.ToString();
+        }
+
+        string ReqControl_Brightness(JObject ReqJson)
+        {
+            Thread thread = new Thread(() =>
+            {
+                ModBrightness(ReqJson);
+            });
+
+            thread.IsBackground = true;
+            thread.Start();
+
+            JObject Json = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.Success);
+            return Json.ToString();
+        }
+
+        string ReqControl_Event(JObject ReqJson)
+        {
+            Thread thread = new Thread(() =>
+            {
+                ModEvent(ReqJson);
+            });
+
+            thread.IsBackground = true;
+            thread.Start();
+
+            JObject Json = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.Success);
+            return Json.ToString();
+        }
+
+        string ReqControl_EventStopLine(JObject ReqJson)
+        {
+            Thread thread = new Thread(() =>
+            {
+                ModEventStopLine(ReqJson);
+            });
+
+            thread.IsBackground = true;
+            thread.Start();
+
+            JObject Json = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.Success);
+            return Json.ToString();
+        }
+
+        string ReqControl_EventDFS(JObject ReqJson)
+        {
+            Thread thread = new Thread(() =>
+            {
+                ModEventDFS(ReqJson);
+            });
+
+            thread.IsBackground = true;
+            thread.Start();
+
+            JObject Json = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.Success);
+            return Json.ToString();
+        }
+
+        string ReqControl_EventIlligalParking(JObject ReqJson)
+        {
+            Thread thread = new Thread(() =>
+            {
+                ModEventIlligalParking(ReqJson);
+            });
+
+            thread.IsBackground = true;
+            thread.Start();
+
+            JObject Json = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.Success);
+            return Json.ToString();
+        }
+
 
         static async Task HomeIndex(HttpContext ctx)
         {
@@ -211,12 +368,87 @@ namespace IctSKLEDDisplay.Model
             }
         }
 
+        async Task ReqControl(HttpContext ctx)
+        {
+            string Request = ctx.Request.DataAsString;
+            string Response = "ReqControl";
+            try
+            {
+                JObject JReq = JObject.Parse(Request);
+
+                switch (PCLED.RequestInfo.ToLEDDisplay.GetCode(JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.Code].ToString()))
+                {
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.ModBasicPicture:
+                        {
+                            Response = ReqControl_ModBasicPicture(JReq);
+                            break;
+                        }
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.ModStopSignalPicture:
+                        {
+                            Response = ReqControl_StopSignalPicture(JReq);
+                            break;
+                        }
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.ModStopLineEventSign:
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.ModDFSEventSign:
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.ModDFSWarningEventSign:
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.ModIlligalParkingEventSign:
+                        {
+                            Response = ReqControl_EventSign(JReq);
+                            break;
+                        }
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.ModBrightness:
+                        {
+                            Response = ReqControl_Brightness(JReq);
+                            break;
+                        }
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.ModEvent:
+                        {
+                            Response = ReqControl_Event(JReq);
+                            break;
+                        }
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.ModEventStopLine:
+                        {
+                            Response = ReqControl_EventStopLine(JReq);
+                            break;
+                        }
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.ModEventDFS:
+                        {
+                            Response = ReqControl_EventDFS(JReq);
+                            break;
+                        }
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.ModEventIlligalParking:
+                        {
+                            Response = ReqControl_EventIlligalParking(JReq);
+                            break;
+                        }
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                Response = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.RequestError, ex).ToString();
+
+                LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}\n(Request)\n{Request}");
+                return;
+            }
+            finally
+            {
+                ctx.Response.StatusCode = 200;
+                ctx.Response.StatusDescription = "OK";
+                await ctx.Response.Send(Response);
+            }
+        }
+
+        
+
         #endregion
 
         void CreateServer()
         {
             WebSvr = new Server(IP, Port, false, HomeIndex);
             WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/(.*)$"), ReqLED);
+            WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/ReqControl(.*)$"), ReqControl);
 
             WebSvr.Start();
 
@@ -243,6 +475,7 @@ namespace IctSKLEDDisplay.Model
         {
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Server.Folder(Name));
             PathInfo.ConfirmAndCreateFile(PathInfo.Root.Server.ServerInfoJson(Name));
+            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Server.TempFolder(Name));
 
             SaveInfoJson();
         }
@@ -263,6 +496,242 @@ namespace IctSKLEDDisplay.Model
             Deinit();
 
             PathInfo.ConfirmAndDeleteFolder(PathInfo.Root.Server.Folder(Name));
+        }
+
+        public void ModBasicPicture(/*JObject ReqJson*/string serializeinfos, Dictionary<string, byte[]> signs)
+        {     
+            foreach (var svrscreen in ServerScreenInfos)
+            {
+                if (svrscreen.IsActivate)
+                {
+                    try
+                    {
+                        ScreenInfo screen = svrscreen.Screen;
+                        bool IsActivate = screen.IsActivate;
+                        screen.IsActivate = false;
+
+                        screen.ClearBasicPictures();
+                        string BasicPictureFolder = PathInfo.Root.Screen.BasicPictureFolder(screen.Name);
+
+                        File.WriteAllText(PathInfo.Root.Screen.BasicPictureInfoJson(screen.Name), serializeinfos.ToString());
+
+                        foreach (var sign in signs)
+                        {
+                            File.WriteAllBytes($@"{BasicPictureFolder}\{sign.Key}", sign.Value);
+                        }
+
+                        screen.LoadBasicPictures();
+                        screen.IsActivate = IsActivate;
+                        
+                    }
+                    catch (Exception ex)
+                    {
+                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                    }
+                }            
+            }
+        }
+
+        public void ModStopSignalPicture(/*JObject ReqJson*/string serializeinfos, Dictionary<string, byte[]> signs)
+        {
+            foreach (var svrscreen in ServerScreenInfos)
+            {
+                if (svrscreen.IsActivate)
+                {
+                    try
+                    {
+                        ScreenInfo screen = svrscreen.Screen;
+                        bool IsActivate = screen.IsActivate;
+                        screen.IsActivate = false;
+
+                        screen.ClearStopSignalPictures();
+                        string StopSignalPictureFolder = PathInfo.Root.Screen.Event.StopLine.StopSignPictureFolder(screen.Name);
+
+                        File.WriteAllText(PathInfo.Root.Screen.Event.StopLine.StopSignPictureInfoJson(screen.Name), serializeinfos.ToString());
+
+                        foreach (var sign in signs)
+                        {
+                            File.WriteAllBytes($@"{StopSignalPictureFolder}\{sign.Key}", sign.Value);
+                        }
+
+                        screen.LoadStopSignPictures();
+                        screen.IsActivate = IsActivate;
+                        
+                    }
+                    catch (Exception ex)
+                    {
+                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                    }
+                }
+            }
+        }
+
+        public void ModEventSigne(JObject JReq)
+        {
+            foreach (var svrscreen in ServerScreenInfos)
+            {
+                if (svrscreen.IsActivate)
+                {
+                    try
+                    {
+                        ScreenInfo screen = svrscreen.Screen;
+                        bool IsActivate = screen.IsActivate;
+                        screen.IsActivate = false;
+                        
+                        switch(PCLED.RequestInfo.ToLEDDisplay.GetCode(JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.Code].ToString()))
+                        {
+                            case PCLED.RequestInfo.ToLEDDisplay.Code.ModStopLineEventSign:
+                                {
+                                    screen.ViewStopLine.ModEventScreen(JReq);
+                                    break;
+                                }
+                            case PCLED.RequestInfo.ToLEDDisplay.Code.ModDFSEventSign:
+                                {
+                                    screen.ViewDFS.ModEventScreen(JReq);
+                                    break;
+                                }
+                            case PCLED.RequestInfo.ToLEDDisplay.Code.ModDFSWarningEventSign:
+                                {
+                                    screen.ViewDFS.ModWarningEventScreen(JReq);
+                                    break;
+                                }
+                            case PCLED.RequestInfo.ToLEDDisplay.Code.ModIlligalParkingEventSign:
+                                {
+                                    screen.ViewIlligalParking.ModEventScreen(JReq);
+                                    break;
+                                }
+                        }
+
+                        //screen.LoadBasicPictures();
+                        screen.IsActivate = IsActivate;
+                        
+                    }
+                    catch (Exception ex)
+                    {
+                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                    }
+                }
+            }
+        }
+
+        void ModBrightness(JObject JReq)
+        {
+            foreach (var svrscreen in ServerScreenInfos)
+            {
+                if (svrscreen.IsActivate)
+                {
+                    try
+                    {
+                        ScreenInfo screen = svrscreen.Screen;
+                        bool IsActivate = screen.IsActivate;
+                        screen.IsActivate = false;
+
+                        screen.ModBrightness(JReq);
+
+                        screen.IsActivate = IsActivate;
+                    }
+                    catch (Exception ex)
+                    {
+                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                    }
+                }
+            }
+        }
+
+        void ModEvent(JObject JReq)
+        {
+            foreach (var svrscreen in ServerScreenInfos)
+            {
+                if (svrscreen.IsActivate)
+                {
+                    try
+                    {
+                        ScreenInfo screen = svrscreen.Screen;
+                        bool IsActivate = screen.IsActivate;
+                        screen.IsActivate = false;
+
+                        screen.ModEvent(JReq);
+
+                        screen.IsActivate = IsActivate;
+                    }
+                    catch (Exception ex)
+                    {
+                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                    }
+                }
+            }
+        }
+
+        void ModEventStopLine(JObject JReq)
+        {
+            foreach (var svrscreen in ServerScreenInfos)
+            {
+                if (svrscreen.IsActivate)
+                {
+                    try
+                    {
+                        ScreenInfo screen = svrscreen.Screen;
+                        bool IsActivate = screen.IsActivate;
+                        screen.IsActivate = false;
+
+                        screen.ModStopLine(JReq);
+
+                        screen.IsActivate = IsActivate;
+                    }
+                    catch (Exception ex)
+                    {
+                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                    }
+                }
+            }
+        }
+
+        void ModEventDFS(JObject JReq)
+        {
+            foreach (var svrscreen in ServerScreenInfos)
+            {
+                if (svrscreen.IsActivate)
+                {
+                    try
+                    {
+                        ScreenInfo screen = svrscreen.Screen;
+                        bool IsActivate = screen.IsActivate;
+                        screen.IsActivate = false;
+
+                        screen.ModDFS(JReq);
+
+                        screen.IsActivate = IsActivate;
+                    }
+                    catch (Exception ex)
+                    {
+                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                    }
+                }
+            }
+        }
+
+        void ModEventIlligalParking(JObject JReq)
+        {
+            foreach (var svrscreen in ServerScreenInfos)
+            {
+                if (svrscreen.IsActivate)
+                {
+                    try
+                    {
+                        ScreenInfo screen = svrscreen.Screen;
+                        bool IsActivate = screen.IsActivate;
+                        screen.IsActivate = false;
+
+                        screen.ModIlligalParking(JReq);
+
+                        screen.IsActivate = IsActivate;
+                    }
+                    catch (Exception ex)
+                    {
+                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                    }
+                }
+            }
         }
 
         #endregion

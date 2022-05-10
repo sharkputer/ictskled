@@ -8,6 +8,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:Win="clr-namespace:IctSKLEDServer.Window"
+             xmlns:CommonWin="clr-namespace:IctSKLEDCommon.Window;assembly=IctSKLEDCommon"
              mc:Ignorable="d">
     <Application.Resources>
         <ResourceDictionary>
@@ -26,6 +27,7 @@
             <Style TargetType="{x:Type Win:UserManageWin}" BasedOn="{StaticResource RadWindowStyle}"/>
             <Style TargetType="{x:Type Win:AddUserWin}" BasedOn="{StaticResource RadWindowStyle}"/>
             <Style TargetType="{x:Type Win:ModUserWin}" BasedOn="{StaticResource RadWindowStyle}"/>
+            <Style TargetType="{x:Type CommonWin:LoginWin}" BasedOn="{StaticResource RadWindowStyle}"/>
 
             <!--<Style x:Key="RadWindowStyleKR" TargetType="{x:Type telerik:RadWindow}" BasedOn="{StaticResource RadWindowStyle}">
                 <Setter Property="MaterialControls:ThemeEffectsHelper.IsAcrylic" Value="True"/>

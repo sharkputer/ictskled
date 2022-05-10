@@ -1,0 +1,104 @@
+﻿<telerik:RadWindow  x:Class="IctSKLEDController.Window.MultiSendResultWin"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:local="clr-namespace:IctSKLEDController.Window"
+                    mc:Ignorable="d"
+                    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+                    xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+                    xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
+                    xmlns:MaterialControls="clr-namespace:Telerik.Windows.Controls.MaterialControls;assembly=Telerik.Windows.Controls"
+                    xmlns:conv="clr-namespace:IctSKLEDCommon.Converter;assembly=IctSKLEDCommon"
+                    navigation:RadWindowInteropHelper.ShowInTaskbar="True"
+                    Header="전송 결과 리스트 (Timeout : 3 ~ 5초)"
+                    Height="800" Width="1000"
+                    x:Name="Win">
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0"
+              Margin="5">
+
+            <telerik:RadGridView    RowIndicatorVisibility="Collapsed"
+                                    ShowGroupPanel="False"
+                                    IsFilteringAllowed="False"
+                                    AutoGenerateColumns="False"
+                                    IsSynchronizedWithCurrentItem="True"
+                                    ItemsSource="{Binding SendResultInfos}"
+                                    SelectionMode="Extended"
+                                    IsReadOnly="True">
+
+                <telerik:RadGridView.Columns>
+
+                    <telerik:GridViewDataColumn Header="성공 여부"
+                                                DataMemberBinding="{Binding IsSuccessStr}"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Center"/>
+                    
+                    <telerik:GridViewDataColumn Header="그룹 명"
+                                                DataMemberBinding="{Binding Dinfo.Group.Name}"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Center"/>
+
+                    <telerik:GridViewDataColumn Header="사이트 명"
+                                                DataMemberBinding="{Binding Dinfo.Site.Name}"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Center"/>
+
+                    <telerik:GridViewDataColumn Header="장비 명"
+                                                DataMemberBinding="{Binding Dinfo.Name}"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Center"/>
+
+                    <telerik:GridViewDataColumn Header="IP"
+                                                DataMemberBinding="{Binding Dinfo.IP}"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Center"/>
+
+                    <telerik:GridViewDataColumn Header="Port"
+                                                DataMemberBinding="{Binding Dinfo.Port}"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Center"/>
+
+                    <telerik:GridViewDataColumn Header="응답 값"
+                                                DataMemberBinding="{Binding Msg}"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Left"/>
+
+                    <telerik:GridViewDataColumn Header="예외"
+                                                DataMemberBinding="{Binding ExMsg}"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Left"/>
+
+                </telerik:RadGridView.Columns>
+
+            </telerik:RadGridView>
+
+        </Grid>
+
+        <Grid Grid.Row="1"
+              Margin="5">
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+
+                <telerik:RadButton Width="50"
+                                   Height="30"
+                                   Content="닫기"
+                                   VerticalAlignment="Center"
+                                   Command="{Binding CloseCmd}"
+                                   CommandParameter="{Binding ElementName=Win}"
+                                   IsCancel="True"
+                                   Margin="10,0,0,0"/>
+
+            </StackPanel>
+
+        </Grid>
+        
+    </Grid>
+</telerik:RadWindow>

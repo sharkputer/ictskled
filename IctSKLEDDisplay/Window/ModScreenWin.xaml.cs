@@ -1,4 +1,5 @@
 ﻿using IctSKLEDDisplay.Model;
+using IctSkCommon;
 using IctSKLEDDisplay.ViewModel;
 using System;
 using System.Collections.Generic;

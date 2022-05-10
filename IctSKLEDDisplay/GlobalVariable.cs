@@ -120,12 +120,13 @@ namespace IctSKLEDDisplay
             public static class Server
             {
                 public static string Folder(string Name) { return $@"{RootServer.Folder}\{Name}"; }
+                public static string TempFolder(string Name) { return $@"{Folder(Name)}\Temp"; }
                 public static string ServerInfoJson(string Name) { return $@"{Folder(Name)}\ServerInfo.json"; }
             }
 
             public static class Screen
             {
-                public static string Folder(string Name) { return $@"{RootScreen.Folder}\{Name}"; }
+                public static string Folder(string Name) { return $@"{RootScreen.Folder}\{Name}"; }                
                 public static string ScreenInfoJson(string Name) { return $@"{Folder(Name)}\ScreenInfo.json"; }               
                 public static string BasicPictureFolder(string Name) { return $@"{Folder(Name)}\BasicPicture"; }
                 public static string BasicPictureInfoJson(string Name) { return $@"{BasicPictureFolder(Name)}\BasicPictureInfo.json"; }
@@ -139,6 +140,7 @@ namespace IctSKLEDDisplay
 
                     public static class StopLine
                     {
+                        public static string ResultFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.StopLine)}\Result"; }
                         public static string EventScreenFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.StopLine)}\EventScreen"; }
                         public static string EventScreenAllJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.AllJson}"; }
                         public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
@@ -149,6 +151,7 @@ namespace IctSKLEDDisplay
 
                     public static class DFS
                     {
+                        public static string ResultFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DFS)}\Result"; }
                         public static string EventScreenFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DFS)}\EventScreen"; }
                         public static string EventScreenAllJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.AllJson}"; }
                         public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
@@ -161,6 +164,7 @@ namespace IctSKLEDDisplay
 
                     public static class IlligalParking
                     {
+                        public static string ResultFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.Illigalparking)}\Result"; }
                         public static string EventScreenFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.Illigalparking)}\EventScreen"; }
                         public static string EventScreenAllJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.AllJson}"; }
                         public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }

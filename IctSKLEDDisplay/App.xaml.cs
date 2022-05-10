@@ -1,4 +1,5 @@
-﻿using IctSkCommon.Utils;
+﻿using IctSkCommon.Display;
+using IctSkCommon.Utils;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -23,6 +24,8 @@ namespace IctSKLEDDisplay
 
             string mutexName = System.Diagnostics.Process.GetCurrentProcess().ProcessName;
             bool isCreatedNew = false;
+
+            LocalizationManager.Manager = new TelerikLocalization.KR();
 
             // 프로그램 암호화 필요
             try

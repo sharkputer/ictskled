@@ -81,7 +81,17 @@
                                        Command="{Binding ModListCmd}">
                         <iconPacks:PackIconRemixIcon Kind="ListSettingsLine" />
                     </telerik:RadButton>
-                    
+
+                    <telerik:RadButton Width="30"
+                                       Height="30"
+                                       VerticalAlignment="Center"
+                                       ToolTip="전광판 설정"
+                                       Margin="10,0,0,0"
+                                       Visibility="{Binding IsLogin, Converter={StaticResource LogInOut2Visibility}}"
+                                       Command="{Binding SetDeviceCmd}">
+                        <iconPacks:PackIconMaterial Kind="ApplicationCog" />
+                    </telerik:RadButton>
+
                 </StackPanel>
                 
             </DockPanel>
@@ -98,9 +108,7 @@
                                     ItemsSource="{Binding DeviceInfos}"
                                     SelectedItem="{Binding SelectedDeviceInfo}"
                                     SelectionMode="Extended"
-                                    
-                                    IsReadOnly="True"
-                                    >
+                                    IsReadOnly="True">
 
                 <telerik:RadGridView.Columns>
 

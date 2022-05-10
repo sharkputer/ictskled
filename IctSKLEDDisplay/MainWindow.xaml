@@ -17,8 +17,7 @@
                     Height="300" Width="500"
                     WindowStartupLocation="CenterScreen"
                     x:Name="Win"
-                    Closed="Win_Closed"
-                    Style="{DynamicResource RadWindowStyleKR}">
+                    Closed="Win_Closed">
 
     <telerik:RadWindow.Resources>
 

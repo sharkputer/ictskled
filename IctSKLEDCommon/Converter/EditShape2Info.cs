@@ -7,9 +7,9 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Data;
 
-namespace IctSKLEDDisplay.Converter
+namespace IctSKLEDCommon.Converter
 {
-    public class IctSKLEDCommon : IValueConverter
+    public class EditShape2Info : IValueConverter
     {
         Point Position = new Point(0, 0);
 

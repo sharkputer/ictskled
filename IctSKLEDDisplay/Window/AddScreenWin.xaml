@@ -12,8 +12,7 @@
                     d:DesignHeight="150" d:DesignWidth="300"
                     Height="250" Width="300"
                     ResizeMode="NoResize"
-                    x:Name="Win"
-                    Style="{DynamicResource RadWindowStyleKR}">   
+                    x:Name="Win">   
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>

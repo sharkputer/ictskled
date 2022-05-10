@@ -57,7 +57,7 @@ namespace IctSKLEDServer.ViewModel
                     string content = "서버 프로그램 로그인은 관리자 계정만 로그인 됩니다.";
                     string okbuttoncontent = "확인";
 
-                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
                 }
 
                 Dictionary<string, string> AdminAccount = new Dictionary<string, string>();
@@ -89,7 +89,7 @@ namespace IctSKLEDServer.ViewModel
                 string cancelbuttoncontent = "취소";
 
 
-                if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
+                if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent))
                 {
                     return;
                 }
