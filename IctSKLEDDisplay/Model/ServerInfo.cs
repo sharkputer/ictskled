@@ -79,7 +79,7 @@ namespace IctSKLEDDisplay.Model
                 {
                     ServerScreenInfo ssinfo = new ServerScreenInfo();
                     ssinfo.Screen = screen;
-                    ssinfo.IsActivate = _ServerScreenInfos.FirstOrDefault(x => x.Screen == screen)?.IsActivate ?? false;
+                    ssinfo.IsActivate = _ServerScreenInfos.FirstOrDefault(x => x.Screen == screen)?.IsActivate ?? true;
                     Temp.Add(ssinfo);
                 }
 
@@ -108,7 +108,7 @@ namespace IctSKLEDDisplay.Model
                 set { Screen = GlobalVariable.Instance().ScreenInfos.First(x => x.Name == value); }
             }
 
-            bool _IsActivate = false;
+            bool _IsActivate = true;
             public bool IsActivate
             {
                 get { return _IsActivate; }
@@ -378,6 +378,11 @@ namespace IctSKLEDDisplay.Model
 
                 switch (PCLED.RequestInfo.ToLEDDisplay.GetCode(JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.Code].ToString()))
                 {
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.CheckProgram:
+                        {
+                            Response = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.Success).ToString();
+                            break;
+                        }
                     case PCLED.RequestInfo.ToLEDDisplay.Code.ModBasicPicture:
                         {
                             Response = ReqControl_ModBasicPicture(JReq);

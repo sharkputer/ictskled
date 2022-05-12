@@ -1,5 +1,8 @@
 ﻿using IctSkCommon;
+using IctSkCommon.Client;
+using IctSkCommon.LED;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -200,7 +203,7 @@ namespace IctSKLEDCommon.Model
 
                         //Console.WriteLine($"{IP}:{Port} Testting Start");
 
-                        bool IsSuccess = result.AsyncWaitHandle.WaitOne(TimeSpan.FromSeconds(2));
+                        bool IsSuccess = result.AsyncWaitHandle.WaitOne(TimeSpan.FromSeconds(5));
 
                         if (IsSuccess)
                             PingSt = PingState.Success;
@@ -213,7 +216,7 @@ namespace IctSKLEDCommon.Model
                         PingSt = PingState.Fail;
                     }
 
-                    await Task.Delay(TimeSpan.FromSeconds(2));
+                    await Task.Delay(TimeSpan.FromSeconds(5));
                     //Thread.Sleep(TimeSpan.FromSeconds(2));
                 }
             }
@@ -222,18 +225,82 @@ namespace IctSKLEDCommon.Model
 
             #region [ ProgramState Thread ]
 
+            DateTime ThreadProgramStateLastStart = DateTime.Now;
 
+            public void StartCheckProgram()
+            {
+
+                Task t = Task.Run(() => CheckProgram());
+
+            }
+
+            public void StopCheckProgram()
+            {
+                ThreadProgramStateLastStart = DateTime.Now;
+            }
+
+            public void RestartCheckProgram()
+            {
+                StopCheckProgram();
+                StartCheckProgram();
+            }
+
+            async void CheckProgram()
+            {
+                DateTime CurrentThreadStartTime = DateTime.Now;
+
+                while (DateTime.Compare(ThreadProgramStateLastStart, CurrentThreadStartTime) <= 0)
+                {
+                    try
+                    {
+                        JObject ReqJson = new JObject();
+                        ReqJson[PCLED.RequestInfo.ToLEDDisplay.JsonKey.Code] = $"{(int)PCLED.RequestInfo.ToLEDDisplay.Code.CheckProgram}";
+                        WebClientRequest.ResponseData Res = WebClientRequest.RequestPost(PCLED.RequestInfo.ToLEDDisplay.ControlURL(IP, Port), ReqJson);
+
+                        if (!Res.IsSuccess)
+                        {
+                            ProgramSt = ProgramState.Fail;
+                        }
+                        else
+                        {
+                            JObject ResJson = JObject.Parse(Res.Response);
+
+                            if (ResJson[PCLED.ResponseInfo.FromLEDDisplay.JsonKey.ResultCode].ToString() ==
+                                $"{(int)PCLED.ResponseInfo.FromLEDDisplay.Code.Success}")
+                            {
+                                ProgramSt = ProgramState.Success;
+                            }
+                            else
+                            {
+                                ProgramSt = ProgramState.Fail;
+                            }
+                        }
+
+                        
+
+                    }
+                    catch (Exception ex)
+                    {
+                        ProgramSt = ProgramState.Fail;
+                    }
+
+                    await Task.Delay(TimeSpan.FromSeconds(5));
+                    //Thread.Sleep(TimeSpan.FromSeconds(2));
+                }
+            }
 
             #endregion
 
             public void StartCheck()
             {
                 RestartCheckPing();
+                RestartCheckProgram();
             }
 
             public void StopCheck()
             {
                 StopCheckPing();
+                StopCheckProgram();
             }
 
             void InitUI()
@@ -251,6 +318,7 @@ namespace IctSKLEDCommon.Model
             public void Deinit()
             {
                 StopCheckPing();
+                StopCheckProgram();
             }
 
             public DeviceInfo()

@@ -47,7 +47,7 @@
 
         </Grid>
 
-        <Grid Grid.Row="2"
+        <!--<Grid Grid.Row="2"
               Margin="5">
 
             <TextBlock Text="위치 :"
@@ -73,9 +73,9 @@
 
             </StackPanel>
 
-        </Grid>
+        </Grid>-->
 
-        <Grid Grid.Row="3"
+        <!--<Grid Grid.Row="3"
               Margin="5">
 
             <TextBlock Text="크기 :"
@@ -100,6 +100,103 @@
                                              PreviewTextInput="TextBox_PreviewTextInput"/>
 
             </StackPanel>
+
+        </Grid>-->
+
+        
+
+        <Grid Grid.Row="2"
+                                        Margin="5">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="40"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock  Text="위치 : "
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Left"
+                                                Grid.Column="0"/>
+
+            <Grid Grid.Column="1">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+
+                <!--<telerik:RadWatermarkTextBox Text="{Binding PointX, Mode=OneWayToSource}"
+                                                                     WatermarkContent="X 좌표"
+                                                                     PreviewTextInput="TextBox_PreviewTextInput"
+                                                                     Grid.Column="0"/>-->
+                <telerik:RadNumericUpDown   Grid.Column="0"
+                                                                SmallChange="1"
+                                                                NullValue="X 좌표"
+                                                                NumberDecimalDigits="0"
+                                                                Value="{Binding PointX, Mode=TwoWay}"/>
+
+                <TextBlock Text=","
+                                                   VerticalAlignment="Bottom"
+                                                   Margin="10,0,10,0"
+                                                   Grid.Column="1"/>
+
+                <!--<telerik:RadWatermarkTextBox Text="{Binding PointY, Mode=OneWayToSource}"
+                                                                     WatermarkContent="Y 좌표"
+                                                                     PreviewTextInput="TextBox_PreviewTextInput"
+                                                                     Grid.Column="2"/>-->
+                <telerik:RadNumericUpDown   Grid.Column="2"
+                                                                SmallChange="1"
+                                                                NullValue="Y 좌표"
+                                                                NumberDecimalDigits="0"
+                                                                Value="{Binding PointY, Mode=TwoWay}"/>
+
+            </Grid>
+
+        </Grid>
+
+        <Grid Grid.Row="3"
+                                        Margin="5">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="40"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock  Text="크기 :"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Left"
+                                                Grid.Column="0"/>
+
+            <Grid Grid.Column="1">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+
+                <telerik:RadNumericUpDown   Grid.Column="0"
+                                                                Minimum="0"
+                                                                SmallChange="1"
+                                                                NullValue="가로 (px)"
+                                                                NumberDecimalDigits="0"
+                                                                Value="{Binding SizeWidth, Mode=TwoWay}"/>
+
+
+                <TextBlock Text=","
+                                                   VerticalAlignment="Bottom"
+                                                   Margin="10,0,10,0"
+                                                   Grid.Column="1"/>
+
+                <telerik:RadNumericUpDown   Grid.Column="2"
+                                                                Minimum="0"
+                                                                SmallChange="1"
+                                                                NullValue="세로 (px)"
+                                                                NumberDecimalDigits="0"
+                                                                Value="{Binding SizeHeight, Mode=TwoWay}"/>
+
+            </Grid>
 
         </Grid>
 
@@ -129,6 +226,6 @@
             </StackPanel>
 
         </Grid>
-
+        
     </Grid>
 </telerik:RadWindow>

@@ -42,7 +42,7 @@ namespace IctSKLEDDisplay.Model
 
         void InitCheckRestart()
         {
-            TimerCheckRestart.Interval = TimeSpan.FromSeconds(1);
+            TimerCheckRestart.Interval = TimeSpan.FromSeconds(10);
             TimerCheckRestart.Tick += TimerCheckRestart_Tick;
             TimerCheckRestart.Start();
         }
@@ -82,7 +82,7 @@ namespace IctSKLEDDisplay.Model
 
         void RunRestart()
         {
-            System.Diagnostics.Process.Start("shutdown.exe", "-r");
+            System.Diagnostics.Process.Start("shutdown.exe", "-r -f -t 00");
         }
 
         #endregion

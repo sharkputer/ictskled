@@ -166,6 +166,37 @@ namespace IctSKLEDDisplay.Model
 
         #region [ Func ]
 
+        #region [ Screen ]
+
+        DispatcherTimer MonitorRefreshTimer = new DispatcherTimer();
+
+        void InitMonitorRefreshTimer()
+        {
+            MonitorRefreshTimer.Interval = TimeSpan.FromSeconds(2);
+            MonitorRefreshTimer.Tick += MonitorTimer_Tick;
+            MonitorRefreshTimer.Start();
+        }
+
+        private void MonitorTimer_Tick(object sender, EventArgs e)
+        {
+            MonitorRefreshTimer.Stop();
+
+            try
+            {
+                ScreenRect.RefreshMonitor();
+            }
+            catch
+            {
+
+            }
+            finally
+            {
+                MonitorRefreshTimer.Start();
+            }
+        }
+
+        #endregion
+
         #region [ Req ]
 
         Thread CheckEventDataThread = null;
@@ -766,6 +797,8 @@ namespace IctSKLEDDisplay.Model
 
 
             StartCheckEventData();
+
+            InitMonitorRefreshTimer();
         }
 
         void Deinit()
@@ -792,9 +825,10 @@ namespace IctSKLEDDisplay.Model
 
         #region [ Prop ]
 
+        public int SetMonitorIndex = 0;
         public int MonitorIndex = 0;
         public Rectangle MonitorRect = new Rectangle();
-        public Rectangle ScreenRect = new Rectangle();
+        public Rectangle ScreenRect = new Rectangle();        
 
         #endregion
 
@@ -807,22 +841,41 @@ namespace IctSKLEDDisplay.Model
         {
             SetMonitor(monitorindex);
             SetScreen(x, y, width, height);
-        }
+        }        
 
         void SetMonitor(int monitorindex)
         {
+            SetMonitorIndex = monitorindex;
             int Mcount = IctSkCommon.Display.Screen.Count();
 
-            if (Mcount >= monitorindex)
+            if ((Mcount - 1) >= monitorindex)
             {
                 MonitorIndex = monitorindex;
                 MonitorRect = IctSkCommon.Display.Screen.Size(monitorindex);
             }
             else
             {
-                MonitorIndex = Mcount;
-                MonitorRect = IctSkCommon.Display.Screen.Size(Mcount);
+                MonitorIndex = Mcount - 1;
+                MonitorRect = IctSkCommon.Display.Screen.Size(Mcount - 1);
             }
+        }
+
+        public void RefreshMonitor()
+        {
+            SetMonitor(SetMonitorIndex);
+
+            //int Mcount = IctSkCommon.Display.Screen.Count();
+
+            //if (Mcount >= SetMonitorIndex)
+            //{
+            //    MonitorIndex = SetMonitorIndex;
+            //    MonitorRect = IctSkCommon.Display.Screen.Size(SetMonitorIndex);
+            //}
+            //else
+            //{
+            //    MonitorIndex = Mcount;
+            //    MonitorRect = IctSkCommon.Display.Screen.Size(Mcount);
+            //}
         }
 
         void SetScreen(int x, int y, int width, int height)

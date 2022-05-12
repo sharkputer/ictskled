@@ -19,7 +19,7 @@ namespace IctSKLEDDisplay.ViewModel
 
         RadWindow OwnerWin = null;
 
-        string _Name = "";
+        string _Name = "MainScreen";
         public string Name
         {
             get { return _Name; }
@@ -54,28 +54,28 @@ namespace IctSKLEDDisplay.ViewModel
             set { _SelectedMonitorInfoIndex = value; OnPropertyChanged("SelectedMonitorInfoIndex"); }
         }
 
-        int _PointX = -1;
+        int _PointX = 0;
         public int PointX
         {
             get { return _PointX; }
             set { _PointX = value; OnPropertyChanged("PointX"); }
         }
 
-        int _PointY = -1;
+        int _PointY = 0;
         public int PointY
         {
             get { return _PointY; }
             set { _PointY = value; OnPropertyChanged("PointY"); }
         }
 
-        int _SizeWidth = -1;
+        int _SizeWidth = 288;
         public int SizeWidth
         {
             get { return _SizeWidth; }
             set { _SizeWidth = value; OnPropertyChanged("SizeWidth"); }
         }
 
-        int _SizeHeight = -1;
+        int _SizeHeight = 96;
         public int SizeHeight
         {
             get { return _SizeHeight; }

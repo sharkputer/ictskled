@@ -17,7 +17,7 @@ namespace IctSKLEDDisplay.ViewModel
 
         RadWindow OwnerWin = null;
 
-        string _Name = "";
+        string _Name = "MainServer";
         public string Name
         {
             get { return _Name; }
@@ -38,7 +38,7 @@ namespace IctSKLEDDisplay.ViewModel
             set { _SelectedIP = value; OnPropertyChanged("SelectedIP"); }
         }
 
-        int _Port = 0;
+        int _Port = 4574;
         public int Port
         {
             get { return _Port; }

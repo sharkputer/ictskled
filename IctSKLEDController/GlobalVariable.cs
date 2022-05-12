@@ -234,7 +234,16 @@ namespace IctSKLEDController
                         throw new Exception($"Error GetGroup : {Res.Ex.Message}");
                     }
 
+
+
                     JObject ResJson = JObject.Parse(Res.Response);
+
+                    if (ResJson[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.ResultCode].ToString() !=
+                        $"{(int)PCLED.ResponseInfo.FromLEDServer.ResControl.Code.Success}")
+                    {
+                        throw new Exception($"Error GetGroup : {Res.Ex.Message}");
+                    }
+
                     foreach (JObject data in ResJson[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray])
                     {
                         GroupInfo ginfo = JsonConvert.DeserializeObject<GroupInfo>(data.ToString());
@@ -254,6 +263,13 @@ namespace IctSKLEDController
                     }
 
                     JObject ResJson = JObject.Parse(Res.Response);
+
+                    if (ResJson[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.ResultCode].ToString() !=
+                        $"{(int)PCLED.ResponseInfo.FromLEDServer.ResControl.Code.Success}")
+                    {
+                        throw new Exception($"Error GetIlligalParkingSite : {Res.Ex.Message}");
+                    }
+
                     foreach (JObject data in ResJson[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray])
                     {
                         SiteInfo sinfo = JsonConvert.DeserializeObject<SiteInfo>(data.ToString());
@@ -273,6 +289,13 @@ namespace IctSKLEDController
                     }
 
                     JObject ResJson = JObject.Parse(Res.Response);
+
+                    if (ResJson[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.ResultCode].ToString() !=
+                        $"{(int)PCLED.ResponseInfo.FromLEDServer.ResControl.Code.Success}")
+                    {
+                        throw new Exception($"Error GetSmartPlatformSite : {Res.Ex.Message}");
+                    }
+
                     foreach (JObject data in ResJson[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray])
                     {
                         SiteInfo sinfo = JsonConvert.DeserializeObject<SiteInfo>(data.ToString());
@@ -292,6 +315,13 @@ namespace IctSKLEDController
                     }
 
                     JObject ResJson = JObject.Parse(Res.Response);
+
+                    if (ResJson[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.ResultCode].ToString() !=
+                        $"{(int)PCLED.ResponseInfo.FromLEDServer.ResControl.Code.Success}")
+                    {
+                        throw new Exception($"Error GetIlligalParkingDevice : {Res.Ex.Message}");
+                    }
+
                     foreach (JObject data in ResJson[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray])
                     {
                         DeviceInfo dinfo = JsonConvert.DeserializeObject<DeviceInfo>(data.ToString());
@@ -315,6 +345,13 @@ namespace IctSKLEDController
                     }
 
                     JObject ResJson = JObject.Parse(Res.Response);
+
+                    if (ResJson[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.ResultCode].ToString() !=
+                        $"{(int)PCLED.ResponseInfo.FromLEDServer.ResControl.Code.Success}")
+                    {
+                        throw new Exception($"Error GetSmartPlatformDevice : {Res.Ex.Message}");
+                    }
+
                     foreach (JObject data in ResJson[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray])
                     {
                         DeviceInfo dinfo = JsonConvert.DeserializeObject<DeviceInfo>(data.ToString());

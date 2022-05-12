@@ -108,6 +108,7 @@
                                     ItemsSource="{Binding DeviceInfos}"
                                     SelectedItem="{Binding SelectedDeviceInfo}"
                                     SelectionMode="Extended"
+                                    SelectionUnit="Cell"
                                     IsReadOnly="True">
 
                 <telerik:RadGridView.Columns>

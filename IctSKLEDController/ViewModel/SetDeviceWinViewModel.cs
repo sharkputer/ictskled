@@ -57,6 +57,18 @@ namespace IctSKLEDController.ViewModel
                 {
                     if (value)
                     {
+                        if (Name == "문구 없음")
+                        {
+                            {
+                                string header = "경고";
+                                string content = $"문구가 저장되어 있지 않습니다.\n문구를 추가 후 전송 문구로 선택하여 주십시오.";
+                                string okbuttoncontent = "확인";
+
+                                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                                return;
+                            }
+                        }
+
                         int MaxCount = 5;
                         switch (VM.SelectedIndexProtocol)
                         {
@@ -125,21 +137,21 @@ namespace IctSKLEDController.ViewModel
                     {
                         string Path = SimpleFileDialog.ToPath(new List<SimpleFileDialog.FileFilterList> { SimpleFileDialog.FileFilterList.SharkImageSet, SimpleFileDialog.FileFilterList.SharkVideoSet });
 
-                        if (File.ReadAllBytes(Path).Length > GlobalVariable.Instance().MaxPCSignSizeBytes)
-                        {
-                            {
-                                string header = "경고";
-                                string content = $"문구 파일의 최대 크기는 50MB 입니다.";
-                                string okbuttoncontent = "닫기";
-
-                                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
-
-                                return;
-                            }
-                        }
-
                         if (Path != "")
                         {
+                            if (File.ReadAllBytes(Path).Length > GlobalVariable.Instance().MaxPCSignSizeBytes)
+                            {
+                                {
+                                    string header = "경고";
+                                    string content = $"문구 파일의 최대 크기는 50MB 입니다.";
+                                    string okbuttoncontent = "닫기";
+
+                                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+
+                                    return;
+                                }
+                            }
+
                             signtemp.Sign = new PCLED.SignInfo(Path);
                         }
                         else

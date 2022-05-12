@@ -297,8 +297,13 @@ namespace IctSKLEDServer
                 {
                     if (_LEDTypeCD_Default == null)
                     {
-                        string code = AppConfiguration.GetAppConfig("IlligalParking_DB_LEDTYPECD_Default") ?? "5";
-                        _LEDTypeCD_Default = string.Format("{0:D2}", int.Parse(code));
+                        try
+                        {
+                            string code = AppConfiguration.GetAppConfig("IlligalParking_DB_LEDTYPECD_Default") ?? "5";
+                            _LEDTypeCD_Default = string.Format("{0:D2}", int.Parse(code));
+                        }
+                        catch { _LEDTypeCD_Default = "None"; }
+                        
                     }
 
                     return _LEDTypeCD_Default;
@@ -310,7 +315,30 @@ namespace IctSKLEDServer
             {
                 get
                 {
-                    return $"{(LEDTypeCD_Default == "" ? "" : LEDTypeCD_Default)}";
+                    return $"\"{(LEDTypeCD_Default == "" ? "" : LEDTypeCD_Default)}\"";
+                }
+            }
+
+            static string _SiteIDCD = null;
+            public static string SiteIDCD
+            {
+                get
+                {
+                    if (_SiteIDCD == null)
+                    {
+                        string codes = AppConfiguration.GetAppConfig("IlligalParking_DB_SITE_ID") ?? "01";
+                        string[] codearray = codes.Split(',');
+                        string ret = "";
+
+                        foreach (string code in codearray)
+                        {
+                            ret += $"^{code}|";
+                        }
+
+                        _SiteIDCD = ret.Substring(0, ret.Length - 1);
+                    }
+
+                    return _SiteIDCD;
                 }
             }
 
@@ -333,9 +361,11 @@ namespace IctSKLEDServer
                 $"tb_site_info.REG_DATE AS {CommonColumnName.Reg_Date}, " +
                 $"tb_site_info.MOD_DATE AS {CommonColumnName.Mod_Date} " +
                 "FROM tb_site_info " +
-                "LEFT JOIN tb_equip_info " +
-                "ON tb_site_info.SITE_NO = tb_equip_info.SITE_NO " +
-                $"WHERE tb_equip_info.EQUIP_SE_CD IN ({LEDTypeCD});";
+                $"WHERE SITE_SE_CD REGEXP '{SiteIDCD}';";
+            //"FROM tb_site_info " +
+            //"LEFT JOIN tb_equip_info " +
+            //"ON tb_site_info.SITE_NO = tb_equip_info.SITE_NO " +
+            //$"WHERE tb_equip_info.EQUIP_SE_CD IN ({LEDTypeCD});";
 
             public static string AddDevice(DeviceInfo dinfo)
             {
@@ -399,8 +429,13 @@ namespace IctSKLEDServer
                 {
                     if (_LEDTypeCD_Default == null)
                     {
-                        string code = AppConfiguration.GetAppConfig("Smartplatform_DB_LEDTYPECD_Default") ?? "6";
-                        _LEDTypeCD_Default = string.Format("{0:D3}", int.Parse(code));
+                        try
+                        {
+                            string code = AppConfiguration.GetAppConfig("Smartplatform_DB_LEDTYPECD_Default") ?? "6";
+                            _LEDTypeCD_Default = string.Format("{0:D3}", int.Parse(code));
+                        }
+                        catch { _LEDTypeCD_Default = "None"; }
+                        
                     }
 
                     return _LEDTypeCD_Default;
@@ -414,8 +449,13 @@ namespace IctSKLEDServer
                 {
                     if (_LEDTypeCD_DFS == null)
                     {
-                        string code = AppConfiguration.GetAppConfig("Smartplatform_DB_LEDTYPECD_DFS") ?? "20";
-                        _LEDTypeCD_DFS = string.Format("{0:D3}", int.Parse(code));
+                        try
+                        {
+                            string code = AppConfiguration.GetAppConfig("Smartplatform_DB_LEDTYPECD_DFS") ?? "20";
+                            _LEDTypeCD_DFS = string.Format("{0:D3}", int.Parse(code));
+                        }
+                        catch { _LEDTypeCD_DFS = "None"; }
+                        
                     }
 
                     return _LEDTypeCD_DFS;
@@ -429,8 +469,13 @@ namespace IctSKLEDServer
                 {
                     if (_LEDTypeCD_PeopleCnt == null)
                     {
-                        string code = AppConfiguration.GetAppConfig("Smartplatform_DB_LEDTYPECD_PeopleCnt") ?? "25";
-                        _LEDTypeCD_PeopleCnt = string.Format("{0:D3}", int.Parse(code));
+                        try
+                        {
+                            string code = AppConfiguration.GetAppConfig("Smartplatform_DB_LEDTYPECD_PeopleCnt") ?? "25";
+                            _LEDTypeCD_PeopleCnt = string.Format("{0:D3}", int.Parse(code));
+                        }
+                        catch { _LEDTypeCD_PeopleCnt = "None"; }
+                        
                     }
 
                     return _LEDTypeCD_PeopleCnt;
@@ -439,9 +484,9 @@ namespace IctSKLEDServer
 
             public static string LEDTypeCD
             {
-                get { return $"{(LEDTypeCD_Default == "" ? "" : LEDTypeCD_Default + ", ")}" +
-                        $"{(LEDTypeCD_DFS == "" ? "" : LEDTypeCD_DFS + ", ")}" +
-                        $"{(LEDTypeCD_PeopleCnt == "" ? "" : LEDTypeCD_PeopleCnt)}"; }
+                get { return $"{(LEDTypeCD_Default == "" ? "" : $"\"{LEDTypeCD_Default}\", ")}" +
+                        $"{(LEDTypeCD_DFS == "" ? "" : $"\"{LEDTypeCD_DFS}\", ")}" +
+                        $"{(LEDTypeCD_PeopleCnt == "" ? "" : $"\"{LEDTypeCD_PeopleCnt}\"")}"; }
             }
 
             static string _SiteIDCD = null;
@@ -487,10 +532,13 @@ namespace IctSKLEDServer
                 $"tb_site_info.REG_DATE_TIME AS {CommonColumnName.Reg_Date}, " +
                 $"tb_site_info.MOD_DATE_TIME  AS {CommonColumnName.Mod_Date} " +
                 "FROM tb_site_info " +
-                "LEFT JOIN tb_device_info " +
-                "ON tb_device_info.SITE_ID = tb_site_info.SITE_ID " +
-                $"WHERE tb_device_info.DEVICE_TYPE_CD IN ({LEDTypeCD}) " +
-                $"AND tb_site_info.SITE_ID REGEXP '{SiteIDCD}';";
+                $"WHERE tb_site_info.SITE_ID REGEXP '{SiteIDCD}';";
+            //"FROM tb_site_info " +
+            //"LEFT JOIN tb_device_info " +
+            //"ON tb_device_info.SITE_ID = tb_site_info.SITE_ID " +
+            // $"WHERE tb_device_info.DEVICE_TYPE_CD IN ({LEDTypeCD}) " +
+            //$"AND tb_site_info.SITE_ID REGEXP '{SiteIDCD}';";
+
 
             public static string AddDevice(DeviceInfo dinfo)
             {

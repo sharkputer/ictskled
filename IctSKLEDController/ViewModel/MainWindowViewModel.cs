@@ -162,16 +162,16 @@ namespace IctSKLEDController.ViewModel
             DeviceInfos = GlobalVariable.Instance().DeviceInfos;
 
 #if DEBUG
-            UserInfo uinfo = new UserInfo();
-            uinfo.ID = "admin";
-            uinfo.PWD = "********";
-            uinfo.Name = "디버깅용 관리자";
+            //UserInfo uinfo = new UserInfo();
+            //uinfo.ID = "admin";
+            //uinfo.PWD = "********";
+            //uinfo.Name = "디버깅용 관리자";
 
-            GlobalVariable.Instance().CurrentUserInfo = uinfo;
+            //GlobalVariable.Instance().CurrentUserInfo = uinfo;
 
-            IsLogin = true;
+            //IsLogin = true;
 
-            //GlobalVariable.Instance().RefreshList(OwnerWin);
+            
 #endif
 
         }
