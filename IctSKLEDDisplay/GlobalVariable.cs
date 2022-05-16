@@ -120,13 +120,13 @@ namespace IctSKLEDDisplay
             public static class Server
             {
                 public static string Folder(string Name) { return $@"{RootServer.Folder}\{Name}"; }
-                public static string TempFolder(string Name) { return $@"{Folder(Name)}\Temp"; }
+                public static string TempFolder(string Name) { return $@"{Folder(Name)}\Temp"; }               
                 public static string ServerInfoJson(string Name) { return $@"{Folder(Name)}\ServerInfo.json"; }
             }
 
             public static class Screen
             {
-                public static string Folder(string Name) { return $@"{RootScreen.Folder}\{Name}"; }                
+                public static string Folder(string Name) { return $@"{RootScreen.Folder}\{Name}"; }
                 public static string ScreenInfoJson(string Name) { return $@"{Folder(Name)}\ScreenInfo.json"; }               
                 public static string BasicPictureFolder(string Name) { return $@"{Folder(Name)}\BasicPicture"; }
                 public static string BasicPictureInfoJson(string Name) { return $@"{BasicPictureFolder(Name)}\BasicPictureInfo.json"; }

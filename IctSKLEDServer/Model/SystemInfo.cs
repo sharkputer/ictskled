@@ -133,6 +133,15 @@ namespace IctSKLEDServer.Model
 
             static string ReqControl_GetIlligalParkingDevice()
             {
+                if (!QueryStr.IlligalParking_DB.IsUse)
+                {
+                    JArray DeviceArray_Empty = new JArray();
+                    JObject Json_Empty = PCLED.ResponseInfo.FromLEDServer.ResControl.GetResult(PCLED.ResponseInfo.FromLEDServer.ResControl.Code.Success);
+                    Json_Empty[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray] = DeviceArray_Empty;
+
+                    return Json_Empty.ToString();
+                }
+
                 DatabaseInfo.SqlData groupdata = GlobalVariable.Instance().DBInfo_LED.ExcuteQuery(QueryStr.LED_DB.GetIlligalParkingGroupIDs);
 
                 if (groupdata.Data == null)
@@ -179,6 +188,15 @@ namespace IctSKLEDServer.Model
 
             static string ReqControl_GetIlligalParkingSite()
             {
+                if (!QueryStr.IlligalParking_DB.IsUse)
+                {
+                    JArray DeviceArray_Empty = new JArray();
+                    JObject Json_Empty = PCLED.ResponseInfo.FromLEDServer.ResControl.GetResult(PCLED.ResponseInfo.FromLEDServer.ResControl.Code.Success);
+                    Json_Empty[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray] = DeviceArray_Empty;
+
+                    return Json_Empty.ToString();
+                }
+
                 DatabaseInfo.SqlData sqldata = GlobalVariable.Instance().DBInfo_IlligalParking.ExcuteQuery(QueryStr.IlligalParking_DB.GetSite);
 
                 if (sqldata.Data == null)
@@ -210,6 +228,15 @@ namespace IctSKLEDServer.Model
 
             static string ReqControl_GetSmartPlatformDevice()
             {
+                if (!QueryStr.Smartplatform_DB.IsUse)
+                {
+                    JArray DeviceArray_Empty = new JArray();
+                    JObject Json_Empty = PCLED.ResponseInfo.FromLEDServer.ResControl.GetResult(PCLED.ResponseInfo.FromLEDServer.ResControl.Code.Success);
+                    Json_Empty[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray] = DeviceArray_Empty;
+
+                    return Json_Empty.ToString();
+                }
+
                 DatabaseInfo.SqlData groupdata = GlobalVariable.Instance().DBInfo_LED.ExcuteQuery(QueryStr.LED_DB.GetSmartPlatformGroupIDs);
 
                 if (groupdata.Data == null)
@@ -256,6 +283,15 @@ namespace IctSKLEDServer.Model
 
             static string ReqControl_GetSmartPlatformSite()
             {
+                if (!QueryStr.Smartplatform_DB.IsUse)
+                {
+                    JArray DeviceArray_Empty = new JArray();
+                    JObject Json_Empty = PCLED.ResponseInfo.FromLEDServer.ResControl.GetResult(PCLED.ResponseInfo.FromLEDServer.ResControl.Code.Success);
+                    Json_Empty[PCLED.ResponseInfo.FromLEDServer.ResControl.JsonKey.DataArray] = DeviceArray_Empty;
+
+                    return Json_Empty.ToString();
+                }
+
                 DatabaseInfo.SqlData sqldata = GlobalVariable.Instance().DBInfo_Smartplatform.ExcuteQuery(QueryStr.Smartplatform_DB.GetSite);
 
                 if (sqldata.Data == null)
@@ -344,6 +380,12 @@ namespace IctSKLEDServer.Model
 
             static string ReqControl_AddIlligalParkingDevice(DeviceInfo dinfo)
             {
+                if (!QueryStr.IlligalParking_DB.IsUse)
+                {
+                    JObject Json_IsUse = PCLED.ResponseInfo.FromLEDServer.ResControl.GetResult(PCLED.ResponseInfo.FromLEDServer.ResControl.Code.NotUseDB);
+                    return Json_IsUse.ToString();
+                }
+
                 bool IsSuccess1 = GlobalVariable.Instance().DBInfo_IlligalParking.ExcuteNonQuery(QueryStr.IlligalParking_DB.AddDevice(dinfo));
 
                 DatabaseInfo.SqlData sqldata = GlobalVariable.Instance().DBInfo_IlligalParking.ExcuteQuery(QueryStr.IlligalParking_DB.GetDeviceID(dinfo));
@@ -369,6 +411,12 @@ namespace IctSKLEDServer.Model
 
             static string ReqControl_AddSmartPlatformDevice(DeviceInfo dinfo)
             {
+                if (!QueryStr.Smartplatform_DB.IsUse)
+                {
+                    JObject Json_IsUse = PCLED.ResponseInfo.FromLEDServer.ResControl.GetResult(PCLED.ResponseInfo.FromLEDServer.ResControl.Code.NotUseDB);
+                    return Json_IsUse.ToString();
+                }
+
                 bool IsSuccess1 = GlobalVariable.Instance().DBInfo_Smartplatform.ExcuteNonQuery(QueryStr.Smartplatform_DB.AddDevice(dinfo));
 
                 DatabaseInfo.SqlData sqldata = GlobalVariable.Instance().DBInfo_Smartplatform.ExcuteQuery(QueryStr.Smartplatform_DB.GetDeviceID(dinfo));
@@ -413,6 +461,12 @@ namespace IctSKLEDServer.Model
 
             static string ReqControl_DelIlligalParkingDevice(DeviceInfo dinfo)
             {
+                if (!QueryStr.IlligalParking_DB.IsUse)
+                {
+                    JObject Json_IsUse = PCLED.ResponseInfo.FromLEDServer.ResControl.GetResult(PCLED.ResponseInfo.FromLEDServer.ResControl.Code.NotUseDB);
+                    return Json_IsUse.ToString();
+                }
+
                 bool IsSuccess1 = GlobalVariable.Instance().DBInfo_IlligalParking.ExcuteNonQuery(QueryStr.IlligalParking_DB.DelDevice(dinfo));
                 bool IsSuccess2 = GlobalVariable.Instance().DBInfo_LED.ExcuteNonQuery(QueryStr.LED_DB.DelDeviceGroupIlligalParking(dinfo));
 
@@ -428,6 +482,12 @@ namespace IctSKLEDServer.Model
 
             static string ReqControl_DelSmartPlatformDevice(DeviceInfo dinfo)
             {
+                if (!QueryStr.Smartplatform_DB.IsUse)
+                {
+                    JObject Json_IsUse = PCLED.ResponseInfo.FromLEDServer.ResControl.GetResult(PCLED.ResponseInfo.FromLEDServer.ResControl.Code.NotUseDB);
+                    return Json_IsUse.ToString();
+                }
+
                 bool IsSuccess1 = GlobalVariable.Instance().DBInfo_Smartplatform.ExcuteNonQuery(QueryStr.Smartplatform_DB.DelDevice(dinfo));
                 bool IsSuccess2 = GlobalVariable.Instance().DBInfo_LED.ExcuteNonQuery(QueryStr.LED_DB.DelDeviceGroupSmartPlatform(dinfo));
 
@@ -460,6 +520,12 @@ namespace IctSKLEDServer.Model
 
             static string ReqControl_ModIlligalParkingDevice(DeviceInfo dinfo)
             {
+                if (!QueryStr.IlligalParking_DB.IsUse)
+                {
+                    JObject Json_IsUse = PCLED.ResponseInfo.FromLEDServer.ResControl.GetResult(PCLED.ResponseInfo.FromLEDServer.ResControl.Code.NotUseDB);
+                    return Json_IsUse.ToString();
+                }
+
                 bool IsSuccess1 = GlobalVariable.Instance().DBInfo_IlligalParking.ExcuteNonQuery(QueryStr.IlligalParking_DB.ModDevice(dinfo));
                 bool IsSuccess2 = GlobalVariable.Instance().DBInfo_LED.ExcuteNonQuery(QueryStr.LED_DB.ModDeviceGroupIlligalParking(dinfo));
 
@@ -475,6 +541,12 @@ namespace IctSKLEDServer.Model
 
             static string ReqControl_ModSmartPlatformDevice(DeviceInfo dinfo)
             {
+                if (!QueryStr.Smartplatform_DB.IsUse)
+                {
+                    JObject Json_IsUse = PCLED.ResponseInfo.FromLEDServer.ResControl.GetResult(PCLED.ResponseInfo.FromLEDServer.ResControl.Code.NotUseDB);
+                    return Json_IsUse.ToString();
+                }
+
                 bool IsSuccess1 = GlobalVariable.Instance().DBInfo_Smartplatform.ExcuteNonQuery(QueryStr.Smartplatform_DB.ModDevice(dinfo));
                 bool IsSuccess2 = GlobalVariable.Instance().DBInfo_LED.ExcuteNonQuery(QueryStr.LED_DB.ModDeviceGroupSmartPlatform(dinfo));
 

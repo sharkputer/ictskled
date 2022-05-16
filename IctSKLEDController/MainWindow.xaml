@@ -13,7 +13,7 @@
                     navigation:RadWindowInteropHelper.ShowInTaskbar="True"
                     Header="IctSKLEDController" 
                     MinHeight="300" MinWidth="500"
-                    Height="1000" Width="1080"
+                    Height="800" Width="1080"
                     WindowStartupLocation="CenterScreen"
                     x:Name="Win"
                     Closed="Win_Closed"

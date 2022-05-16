@@ -196,29 +196,75 @@ namespace IctSKLEDCommon.Model
 
                 while (DateTime.Compare(ThreadPingStateLastStart, CurrentThreadStartTime) <= 0)
                 {
-                    try
+                    //try
+                    //{
+                    //    TcpClient client = new TcpClient();
+                    //    IAsyncResult result = client.BeginConnect(IP, Port, null, null);
+
+                    //    //Console.WriteLine($"{IP}:{Port} Testting Start");
+
+                    //    bool IsSuccess = result.AsyncWaitHandle.WaitOne(TimeSpan.FromSeconds(5),);
+
+                    //    if (IsSuccess)
+                    //        PingSt = PingState.Success;
+                    //    else
+                    //        PingSt = PingState.Fail;
+
+                    //}
+                    //catch(Exception ex)
+                    //{
+                    //    PingSt = PingState.Fail;
+                    //}
+
+                    if (ConnectTest(IP, Port, TimeSpan.FromSeconds(5)))
                     {
-                        TcpClient client = new TcpClient();
-                        IAsyncResult result = client.BeginConnect(IP, Port, null, null);
-
-                        //Console.WriteLine($"{IP}:{Port} Testting Start");
-
-                        bool IsSuccess = result.AsyncWaitHandle.WaitOne(TimeSpan.FromSeconds(5));
-
-                        if (IsSuccess)
-                            PingSt = PingState.Success;
-                        else
-                            PingSt = PingState.Fail;
-                        
+                        PingSt = PingState.Success;
                     }
-                    catch(Exception ex)
+                    else
                     {
                         PingSt = PingState.Fail;
                     }
 
+                    
+
                     await Task.Delay(TimeSpan.FromSeconds(5));
                     //Thread.Sleep(TimeSpan.FromSeconds(2));
                 }
+            }
+
+            static bool ConnectTest(string ip, int port, TimeSpan Wait)
+            {
+                bool result = false;
+
+                Socket socket = null;
+
+                try
+                {
+                    socket = new Socket(
+                        AddressFamily.InterNetwork,
+                        SocketType.Stream,
+                        ProtocolType.Tcp
+                        );
+
+                    socket.SetSocketOption(
+                        SocketOptionLevel.Socket,
+                        SocketOptionName.DontLinger,
+                        false
+                        );
+
+                    IAsyncResult ret = socket.BeginConnect(ip, port, null, null);
+                    result = ret.AsyncWaitHandle.WaitOne(Wait, true);
+                }
+                catch { }
+                finally
+                {
+                    if (socket != null)
+                    {
+                        socket.Close();
+                    }
+                }
+
+                return result;
             }
 
             #endregion
@@ -284,7 +330,7 @@ namespace IctSKLEDCommon.Model
                         ProgramSt = ProgramState.Fail;
                     }
 
-                    await Task.Delay(TimeSpan.FromSeconds(5));
+                    await Task.Delay(TimeSpan.FromMinutes(1));
                     //Thread.Sleep(TimeSpan.FromSeconds(2));
                 }
             }

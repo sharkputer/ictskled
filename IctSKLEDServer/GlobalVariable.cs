@@ -290,6 +290,20 @@ namespace IctSKLEDServer
 
         public static class IlligalParking_DB
         {
+            static bool? _IsUse = null;
+            public static bool IsUse
+            {
+                get
+                {
+                    if (_IsUse == null)
+                    {
+                        _IsUse = bool.Parse(AppConfiguration.GetAppConfig("IlligalParking_DB_IsUse") ?? "False");
+                    }
+
+                    return (bool)_IsUse;
+                }
+            }
+
             static string _LEDTypeCD_Default = null;
             public static string LEDTypeCD_Default
             {
@@ -422,6 +436,20 @@ namespace IctSKLEDServer
 
         public static class Smartplatform_DB
         {
+            static bool? _IsUse = null;
+            public static bool IsUse
+            {
+                get
+                {
+                    if (_IsUse == null)
+                    {
+                        _IsUse = bool.Parse(AppConfiguration.GetAppConfig("Smartplatform_DB_IsUse") ?? "False");
+                    }
+
+                    return (bool)_IsUse;
+                }
+            }
+
             static string _LEDTypeCD_Default = null;
             public static string LEDTypeCD_Default
             {

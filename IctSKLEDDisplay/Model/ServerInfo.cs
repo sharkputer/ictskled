@@ -757,6 +757,12 @@ namespace IctSKLEDDisplay.Model
             IsActivate = false;
         }
 
+        public void Log(string msg)
+        {
+            string LogStr = $"\n< Server Log >\nServer Name : {Name}\nServer Default URL : {DefaultURL}\n< Message >\n{msg}";
+            LogFile.WriteLog(LogStr);
+        }
+
         public ServerInfo(string name, string ip, int port)
         {
             Name = name;
