@@ -53,11 +53,16 @@ namespace IctSKLEDDisplay.Model
             set { _Name = value; OnPropertyChanged("Name"); }
         }
 
-        ScreenRectangle _ScreenRect = new ScreenRectangle();
+        ScreenRectangle _ScreenRect = null;
         public ScreenRectangle ScreenRect
         {
             get { return _ScreenRect; }
             set { _ScreenRect = value; OnPropertyChanged("ScreenRect"); }
+        }
+
+        public void RefreshScreenRect()
+        {
+            OnPropertyChanged("ScreenRect");
         }
 
         bool _IsActivate = false;
@@ -73,7 +78,7 @@ namespace IctSKLEDDisplay.Model
                     ViewStopLine.RestartRotation();
                     ViewDFS.RestartRotation();
                     ViewIlligalParking.RestartRotation();
-                    ViewBasicPicture.RestartRotation();
+                    ViewBasicPicture.RestartRotation(0);
                     Msg = "표출 활성화 상태";
                 }
                 else
@@ -156,7 +161,12 @@ namespace IctSKLEDDisplay.Model
         public string Msg
         {
             get { return _Msg; }
-            set { _Msg = value; OnPropertyChanged("Msg"); }
+            set
+            {
+                _Msg = value;
+                //Log($"(Msg)\n{value}");
+                OnPropertyChanged("Msg");
+            }
         }
 
         [JsonIgnore]
@@ -183,7 +193,7 @@ namespace IctSKLEDDisplay.Model
 
             try
             {
-                ScreenRect.RefreshMonitor();
+                ScreenRect.RefreshMonitor(this);
             }
             catch(Exception ex)
             {
@@ -221,7 +231,7 @@ namespace IctSKLEDDisplay.Model
 
             if (CheckEventDataThread.IsAlive)
             {
-                try { CheckEventDataThread.Abort(); } // Abort() 사용 금지
+                try { CheckEventDataThread.Join(); } // Abort() 사용 금지
                 catch { }
             }
         }
@@ -247,9 +257,9 @@ namespace IctSKLEDDisplay.Model
                                 DoSendForm(ReqData);
                         }
                     }
-                    catch
+                    catch(Exception ex)
                     {
-                        
+                        Log($"DoCheckEventData (Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }                 
                 }
                 else
@@ -274,7 +284,7 @@ namespace IctSKLEDDisplay.Model
                 {
                     case Data.RequestInfo.EventCodeType.Illigalparking:
                         {
-                            Log($"(Illigalparking Event)\nCar Text : {ReqData.Request.EC_CarText}");
+                            Log($"(Illigalparking Event)\nCar Text : {GlobalVariable.GetCarTextString(ReqData.Request.EC_CarText)}");
                             ViewIlligalParking.AddEvent(ReqData);
                             break;
                         }
@@ -302,9 +312,9 @@ namespace IctSKLEDDisplay.Model
                 {
                     Log($"(LedMode(Car Go Sign) Event)\nLedMode : {ReqData.Request.LedMode}");
                     ViewStopLine.IsStopSign = false;
-                    ViewStopLine.Signs.Clear();
-                    ViewStopLine.StopRotation();
-                    ViewBasicPicture.SetRotationIndex(0);
+                    ViewBasicPicture.RestartRotation(0);
+                    ViewStopLine.Signs.Clear();              
+                    ViewStopLine.StopRotation();                    
                 }
             }
             catch(Exception ex)
@@ -333,7 +343,7 @@ namespace IctSKLEDDisplay.Model
                             string RoadStr = "";
                             foreach (var roaddata in ReqData.Request.Roads)
                             {
-                                RoadStr += $"Car Text : {roaddata.CarText}\n";
+                                RoadStr += $"Car Text : {GlobalVariable.GetCarTextString(roaddata.CarText)}\n";
                             }
                             RoadStr = RoadStr.Substring(0, RoadStr.Length);
 
@@ -348,7 +358,7 @@ namespace IctSKLEDDisplay.Model
                             string RoadStr = "";
                             foreach (var roaddata in ReqData.Request.Roads)
                             {
-                                RoadStr += $"Car Text : {roaddata.CarText ?? ("Radar")}, Car Speed : {roaddata.CarSpeed}\n";
+                                RoadStr += $"Car Text : {GlobalVariable.GetCarTextString(roaddata.CarText ?? ("Radar"))}, Car Speed : {roaddata.CarSpeed}\n";
                             }
                             RoadStr = RoadStr.Substring(0, RoadStr.Length);
 
@@ -488,7 +498,7 @@ namespace IctSKLEDDisplay.Model
 
         public void ModEvent(JObject Jreq)
         {
-            JArray EventArray = Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventArray] as JArray;
+            JArray EventArray = Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventArray] as JArray;          
 
             foreach (JObject eventinfo in EventArray)
             {
@@ -500,6 +510,7 @@ namespace IctSKLEDDisplay.Model
                 {
                     ViewStopLine.IsActivate = isactivate;
                     ViewStopLine.ZIndex = position;
+
                 }
                 else if (typename == PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventType_DFS)
                 {
@@ -512,6 +523,14 @@ namespace IctSKLEDDisplay.Model
                     ViewIlligalParking.ZIndex = position;
                 }
             }
+
+            string log = "(Event Setting : Default)\n";
+            log += $"(StopLine) -> IsActivate : {ViewStopLine.IsActivate}, ZIndex : {ViewStopLine.ZIndex}";
+            log += $"(DFS) -> IsActivate : {ViewDFS.IsActivate}, ZIndex : {ViewDFS.ZIndex}";
+            log += $"(IlligalParking) -> IsActivate : {ViewIlligalParking.IsActivate}, ZIndex : {ViewIlligalParking.ZIndex}";
+
+            Log(log);
+
         }
 
         public void ModStopLine(JObject Jreq)
@@ -519,6 +538,13 @@ namespace IctSKLEDDisplay.Model
             ViewStopLine.ViewHoldingTimeSec = double.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.StopLine_HoldingTimeSec].ToString());
             ViewStopLine.SignalDataCheckTimeSec = double.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.StopLine_SignalDataCheckTimeSec].ToString());
             ViewStopLine.IsActivateStopSignPicture = bool.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.StopLine_IsActivateStopSignalPicture].ToString());
+
+            string log = "(Event Setting : StopLine)\n";
+            log += $"ViewHoldingTimeSec : {ViewStopLine.ViewHoldingTimeSec}";
+            log += $"SignalDataCheckTimeSec : {ViewStopLine.SignalDataCheckTimeSec}";
+            log += $"IsActivateStopSignPicture : {ViewStopLine.IsActivateStopSignPicture}";
+
+            Log(log);
         }
 
         public void ModDFS(JObject Jreq)
@@ -527,11 +553,24 @@ namespace IctSKLEDDisplay.Model
             ViewDFS.RadarWaitTimeSec = double.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.DFS_RadarWaitTimeSec].ToString());
             ViewDFS.EventViewMinimum = int.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.DFS_EventMinSpeed].ToString());
             ViewDFS.EventWarningViewMinimum = int.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.DFS_WarningEventMinSpeed].ToString());
+
+            string log = "(Event Setting : DFS)\n";
+            log += $"ViewHoldingTimeSec : {ViewDFS.ViewHoldingTimeSec}";
+            log += $"RadarWaitTimeSec : {ViewDFS.RadarWaitTimeSec}";
+            log += $"EventViewMinimum : {ViewDFS.EventViewMinimum}";
+            log += $"EventWarningViewMinimum : {ViewDFS.EventWarningViewMinimum}";
+
+            Log(log);
         }
 
         public void ModIlligalParking(JObject Jreq)
         {
             ViewIlligalParking.ViewHoldingTimeSec = double.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.IlligalParking_HoldingTImeSec].ToString());
+
+            string log = "(Event Setting : IlligalParking)\n";
+            log += $"ViewHoldingTimeSec : {ViewIlligalParking.ViewHoldingTimeSec}";
+
+            Log(log);
         }
 
         #region [ 단속 데이터 삭제 ]
@@ -587,6 +626,7 @@ namespace IctSKLEDDisplay.Model
         void ConfirmStopLineResult()
         {
             string ResultFolder = $@"{PathInfo.Root.Screen.Event.StopLine.ResultFolder(Name)}";
+            //Log($"Debug : {ResultFolder}");
             ConfirmResult(ResultFolder);
         }
 
@@ -612,6 +652,7 @@ namespace IctSKLEDDisplay.Model
 
                 if (DateTime.Compare(DateTime.Now.Add(SaveResultTimeSpan), FolderDate) > 0)
                 {
+                    Log($"Delete Result Date : {in_di.FullName}");
                     in_di.Delete(true);
                 }
             }
@@ -662,12 +703,18 @@ namespace IctSKLEDDisplay.Model
             SaveStopSignPictures();
         }
 
+        public void SaveJson()
+        {
+            SaveInfoJson();
+        }
+
         public void LoadFiles(JObject Json)
         {
             Init();
             Deserialize(Json);
             LoadBasicPictures();
             LoadStopSignPictures();
+            RestartDeleteResult();
         }
 
         void SaveInfoJson()
@@ -906,8 +953,6 @@ namespace IctSKLEDDisplay.Model
             StartCheckEventData();
 
             InitMonitorRefreshTimer();
-
-            RestartDeleteResult();
         }
         
         void Deinit()
@@ -933,6 +978,7 @@ namespace IctSKLEDDisplay.Model
             ScreenRect = screenrect;
 
             Init();
+            RestartDeleteResult();
         }
 
     }
@@ -945,14 +991,9 @@ namespace IctSKLEDDisplay.Model
         public int SetMonitorIndex = 0;
         public int MonitorIndex = 0;
         public Rectangle MonitorRect = new Rectangle();
-        public Rectangle ScreenRect = new Rectangle();        
+        public Rectangle ScreenRect = new Rectangle();
 
         #endregion
-
-        public ScreenRectangle()
-        {
-
-        }
 
         public ScreenRectangle(int monitorindex, int x, int y, int width, int height)
         {
@@ -969,17 +1010,21 @@ namespace IctSKLEDDisplay.Model
             {
                 MonitorIndex = monitorindex;
                 MonitorRect = IctSkCommon.Display.Screen.Size(monitorindex);
+                
             }
             else
             {
                 MonitorIndex = Mcount - 1;
                 MonitorRect = IctSkCommon.Display.Screen.Size(Mcount - 1);
             }
+
+            
         }
 
-        public void RefreshMonitor()
+        public void RefreshMonitor(ScreenInfo screen)
         {
             SetMonitor(SetMonitorIndex);
+            screen.RefreshScreenRect();
         }
 
         void SetScreen(int x, int y, int width, int height)
@@ -1197,7 +1242,7 @@ namespace IctSKLEDDisplay.Model
                     {
                         Screen.ViewStopLine.Signs.Clear();
                         Screen.ViewStopLine.StopRotation();
-                        Screen.ViewBasicPicture.SetRotationIndex(0);
+                        Screen.ViewBasicPicture.RestartRotation(0);
                         IsStopSign = false;
                         ClearTemp();
                     }
@@ -1266,7 +1311,7 @@ namespace IctSKLEDDisplay.Model
                     Signs.Add(StopSignalSigns[i]);
                 }
 
-                RestartRotation();
+                RestartRotation(0);
 
             }
 
@@ -1278,8 +1323,8 @@ namespace IctSKLEDDisplay.Model
                 bool RestartRotationFlag = false;
                 if (IsRunStopSign)
                 {
-                    StopRotation();
-                    Signs.Clear();
+                    //StopRotation();
+                    //Signs.Clear();
                     RestartRotationFlag = true;
                 }
                 else if ((!IsRunStopSign) &&
@@ -1288,6 +1333,8 @@ namespace IctSKLEDDisplay.Model
                     RestartRotationFlag = true;
                 }
 
+
+                ConcurrentList<PCLED.SignInfo> SignsTemp = new ConcurrentList<PCLED.SignInfo>();
                 foreach (Data.RequestInfo.Road RoadInfo in ReqData.Request.Roads)
                 {
 
@@ -1307,30 +1354,50 @@ namespace IctSKLEDDisplay.Model
 
                     PathInfo.ConfirmAndCreateFolder(SaveFolder);
 
+
                     byte[] filedata = MakeEventImage(RoadInfo,
                             File.ReadAllBytes(PathInfo.Root.Screen.Event.StopLine.EventScreenBackgroundImage(Screen.Name)),
                             JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenEventAreaJson(Screen.Name))));
 
+
                     File.WriteAllBytes(LastTempPath, filedata);
+
 
                     // 암호화 데이터 저장
                     string Base64Str = Convert.ToBase64String(filedata);
-                    AESEncrypt aes = new AESEncrypt();
-                    string AESEnc = aes.Enc(Base64Str);
-                    File.WriteAllText(SaveFilePath, AESEnc);
+                    //AESEncrypt aes = new AESEncrypt();
+                    //string AESEnc = aes.Enc(Base64Str); // 현장 전광판 PC 에서는 암호화 시 5초 소요
+                    File.WriteAllText(SaveFilePath, Base64Str);
+
+                    
 
                     PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                     eventsign.UseOnce = false;
                     eventsign.ViewHoldingTimeSec = ViewHoldingTimeSec;
-                    Signs.Add(eventsign);
-                }
 
-                
+                    
+                    SignsTemp.Add(eventsign);
+
+                    
+                }
 
                 if (RestartRotationFlag)
                 {
+                    Signs.Clear();
+
+                    for (int i = 0; i < SignsTemp.Count; i++)
+                    {
+                        Signs.Add(SignsTemp[i]);
+                    }
                     RestartRotation();
                     IsRunStopSign = false;
+                }
+                else
+                {
+                    for (int i = 0; i < SignsTemp.Count; i++)
+                    {
+                        Signs.Add(SignsTemp[i]);
+                    }
                 }
             }
 
@@ -1393,6 +1460,8 @@ namespace IctSKLEDDisplay.Model
                     return;
 
                 //StopRotation();
+
+                bool RestartRotationFlag = false;
 
                 foreach (Data.RequestInfo.Road RoadInfo in ReqData.Request.Roads)
                 {
@@ -1458,9 +1527,9 @@ namespace IctSKLEDDisplay.Model
 
                     // 암호화 데이터 저장
                     string Base64Str = Convert.ToBase64String(filedata);
-                    AESEncrypt aes = new AESEncrypt();
-                    string AESEnc = aes.Enc(Base64Str);
-                    File.WriteAllText(SaveFilePath, AESEnc);
+                    //AESEncrypt aes = new AESEncrypt();
+                    //string AESEnc = aes.Enc(Base64Str); // 표출 지연 5초
+                    File.WriteAllText(SaveFilePath, Base64Str);
 
                     PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                     eventsign.UseOnce = true;
@@ -1473,10 +1542,14 @@ namespace IctSKLEDDisplay.Model
                     {
                         LastRoadData = RoadInfo;
                     }
-                    
+
+                    RestartRotationFlag = true;
+
+
                 }
 
-                RestartRotation();
+                if (RestartRotationFlag) 
+                    RestartRotation();
             }
 
             public void ModEventScreen(JObject JReq)
@@ -1534,32 +1607,12 @@ namespace IctSKLEDDisplay.Model
                 if (!IsActivate)
                     return;
 
-                StopRotation();
+                //StopRotation();
 
-                //PCLED.SignInfo FileDataInfo = new PCLED.SignInfo();
-
-                //FileDataInfo.FileDatas.Add(MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText,
-                //        File.ReadAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(Screen.Name)),
-                //        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(Screen.Name)))));
-
-                //FileDataInfo.Ftype = PCLED.FileType.Image;
-                //FileDataInfo.UseOnce = true;
-                //FileDataInfo.ViewHoldingTimeSec = ViewHoldingTimeSec;
-
-                //Files.Add(FileDataInfo);
-
-                //string filepath = $@"{PathInfo.Root.Screen.Event.IlligalParking.ResultFolder(Screen.Name)}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.png";
-
-                //byte[] filedata = MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText,
-                //        File.ReadAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(Screen.Name)),
-                //        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(Screen.Name))));
-
-                //File.WriteAllBytes(filepath, filedata);
-
-                string LastTempPath = $@"{PathInfo.Root.Screen.Event.StopLine.ResultFolder(Screen.Name)}\LastTemp.png";
+                string LastTempPath = $@"{PathInfo.Root.Screen.Event.IlligalParking.ResultFolder(Screen.Name)}\LastTemp.png";
 
                 DateTime Now = DateTime.Now;
-                string SaveFolder = $@"{PathInfo.Root.Screen.Event.StopLine.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
+                string SaveFolder = $@"{PathInfo.Root.Screen.Event.IlligalParking.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
                 string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
 
                 PathInfo.ConfirmAndCreateFolder(SaveFolder);
@@ -1572,9 +1625,9 @@ namespace IctSKLEDDisplay.Model
 
                 // 암호화 데이터 저장
                 string Base64Str = Convert.ToBase64String(filedata);
-                AESEncrypt aes = new AESEncrypt();
-                string AESEnc = aes.Enc(Base64Str);
-                File.WriteAllText(SaveFilePath, AESEnc);
+                //AESEncrypt aes = new AESEncrypt();
+                //string AESEnc = aes.Enc(Base64Str); // 표출 지연
+                File.WriteAllText(SaveFilePath, Base64Str);
 
                 PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                 eventsign.UseOnce = true;
@@ -1692,11 +1745,13 @@ namespace IctSKLEDDisplay.Model
             public void SetRotationIndex(int index) { _RotationIndex = index; }
 
             Thread RotationThread = null;
+            bool IsRotationThreadContinue = false;
 
             public void StartRotation()
             {
                 _RotationIndex = 0;
                 IsRotate = true;
+                IsRotationThreadContinue = true;
 
                 if (RotationThread == null)
                 {
@@ -1710,12 +1765,13 @@ namespace IctSKLEDDisplay.Model
             public void StopRotation()
             {
                 IsRotate = false;
+                IsRotationThreadContinue = false;
 
                 if (RotationThread != null)
                 {
                     if (RotationThread.IsAlive)
                     {
-                        try { RotationThread.Abort(); } // abort 사용 경고
+                        try { RotationThread.Join(); } // abort 사용 경고
                         catch { }
                     }
 
@@ -1738,6 +1794,13 @@ namespace IctSKLEDDisplay.Model
                 StartRotation();
             }
 
+            public void RestartRotation(int StartIdx)
+            {
+                StopRotation();
+                _RotationIndex = StartIdx;
+                StartRotation();
+            }
+
             bool IsSkipFlag = false;
             public void SkipRotation()
             {
@@ -1748,44 +1811,51 @@ namespace IctSKLEDDisplay.Model
 
             void DoRotation()
             {
-                while (IsRotate)
+                while (IsRotate && IsRotationThreadContinue)
                 {
-                    int index = RotationIndex;
-
-                    if (index != -1)
+                    try
                     {
-                        IsShow = true;
-                        PCLED.SignInfo sign = Signs[index];
+                        int index = RotationIndex;
 
-                        if (sign.UseOnce)
-                            Signs.Remove(sign);
-
-                        if (sign.IsImage)
+                        if (index != -1)
                         {
-                            switch (sign.Itype)
+                            IsShow = true;
+                            PCLED.SignInfo sign = Signs[index];
+
+                            if (sign.UseOnce)
+                                Signs.Remove(sign);
+
+                            if (sign.IsImage)
                             {
-                                case PCLED.ImageType.Stop:
-                                    {
-                                        ShowImage(sign);
-                                        break;
-                                    }
-                                case PCLED.ImageType.Slide:
-                                    {
-                                        ShowSlide(sign);
-                                        break;
-                                    }
+                                switch (sign.Itype)
+                                {
+                                    case PCLED.ImageType.Stop:
+                                        {
+                                            ShowImage(sign);
+                                            break;
+                                        }
+                                    case PCLED.ImageType.Slide:
+                                        {
+                                            ShowSlide(sign);
+                                            break;
+                                        }
+                                }
+                            }
+                            else
+                            {
+                                ShowVideo(sign);
                             }
                         }
                         else
                         {
-                            ShowVideo(sign);
+                            IsShow = false;
+                            break;
                         }
                     }
-                    else
+                    catch(Exception ex)
                     {
-                        IsShow = false;
-                        break;
-                    }
+                        Screen.Log($"DoRotation (Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                    }                   
                 }
             }
 
@@ -1870,6 +1940,9 @@ namespace IctSKLEDDisplay.Model
                         IsSkipFlag = false;
                         break;
                     }
+
+                    if (!IsRotationThreadContinue)
+                        break;
                 }
             }
 
@@ -2040,17 +2113,17 @@ namespace IctSKLEDDisplay.Model
                 int Width = int.Parse(LicensePlateArea["Width"].ToString());
                 int Height = int.Parse(LicensePlateArea["Height"].ToString());
 
-                string LicensePlate = "";
+                string LicensePlate = GlobalVariable.GetCarTextString(LicensePlateBase64);
 
-                try
-                {
-                    LicensePlate = Encoding.Default.GetString(Convert.FromBase64String(LicensePlateBase64));
-                }
-                catch
-                {
-                    try { LicensePlate = LicensePlateBase64; }
-                    catch { }
-                }
+                //try
+                //{
+                //    LicensePlate = Encoding.Default.GetString(Convert.FromBase64String(LicensePlateBase64));
+                //}
+                //catch(Exception ex1)
+                //{
+                //    try { LicensePlate = LicensePlateBase64; }
+                //    catch(Exception ex2) { }
+                //}
 
                 Mat Image = TextToMat(LicensePlate, LicensePlateArea);
                 Image = Image.Resize(new OpenCvSharp.Size(Width, Height));

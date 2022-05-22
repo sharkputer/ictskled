@@ -36,7 +36,7 @@ namespace IctSKLEDDisplay
                 {
 
 
-                    LogFile.WriteLog("프로그램 시작");
+                    LogFile.WriteLog("=========================== 프로그램 시작 ===========================");
                     GlobalVariable.Instance().Init();
                     new MainWindow().Show();
                     base.OnStartup(e);

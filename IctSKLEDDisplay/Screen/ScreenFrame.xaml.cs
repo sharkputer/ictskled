@@ -37,23 +37,24 @@ namespace IctSKLEDDisplay.Screen
 
         }
 
-        //DispatcherTimer dt = new DispatcherTimer();
+        DispatcherTimer dt = new DispatcherTimer();
 
-        //public void Init()
-        //{
-        //    dt.Interval = TimeSpan.FromSeconds(5);
-        //    dt.Tick += Dt_Tick;
-        //    dt.Start();
-        //}
+        public void Init()
+        {
+            dt.Interval = TimeSpan.FromSeconds(5);
+            dt.Tick += Dt_Tick;
+            dt.Start();
+        }
 
-        //private void Dt_Tick(object sender, EventArgs e)
-        //{
-        //    dt.Stop();
+        private void Dt_Tick(object sender, EventArgs e)
+        {
+            dt.Stop();
 
-        //    SavePNGFile(((BaseViewConfig)Test.Items[0]).View.Source as BitmapImage, "Test.png", PngInterlaceOption.Default);
+            string msg = $"X : {Left}, Y : {Top}, W : {Width}, H : {Height}";
+            Console.WriteLine(msg);
 
-        //    dt.Start();
-        //}
+            dt.Start();
+        }
 
         //public void SavePNGFile(BitmapSource bitmapSource, string filePath, PngInterlaceOption pngInterlaceOption)
         //{

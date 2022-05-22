@@ -443,7 +443,24 @@ namespace IctSKLEDDisplay
             }
         }
 
-        
+        public static string GetCarTextString(string cartext)
+        {
+            string ret = "";
+
+            try
+            {
+                ret = Encoding.Default.GetString(Convert.FromBase64String(cartext));
+            }
+            catch (Exception ex1)
+            {
+                try { ret = cartext; }
+                catch (Exception ex2) { }
+            }
+
+            return ret;
+        }
+
+
     }
 
 

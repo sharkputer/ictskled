@@ -348,13 +348,13 @@ namespace IctSKLEDServer.Model
                 {
                     JObject eventsigninfo = val.Value as JObject;
 
-                    string alljsonpath = $@"{PathInfo.Root.Sign.Event.Folder}\{PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignAllJson}";
+                    string alljsonpath = $@"{PathInfo.Root.Sign.Event.Folder}\{val.Key}_{PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignAllJson}";
                     eventsigninfo[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignAllJson] = JObject.Parse(File.ReadAllText(alljsonpath));
 
-                    string eventjsonpath = $@"{PathInfo.Root.Sign.Event.Folder}\{PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignEventJson}";
+                    string eventjsonpath = $@"{PathInfo.Root.Sign.Event.Folder}\{val.Key}_{PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignEventJson}";
                     eventsigninfo[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignEventJson] = JObject.Parse(File.ReadAllText(eventjsonpath));
 
-                    string backgroundimagebase64 = $@"{PathInfo.Root.Sign.Event.Folder}\{PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignBackgroundImageBase64}";
+                    string backgroundimagebase64 = $@"{PathInfo.Root.Sign.Event.Folder}\{val.Key}_{PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignBackgroundImageBase64}";
                     eventsigninfo[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignBackgroundImageBase64] = File.ReadAllText(backgroundimagebase64);
                 }
 
@@ -625,17 +625,17 @@ namespace IctSKLEDServer.Model
                         {
                             if (eventsigninfo.Key == PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignAllJson)
                             {
-                                string filepath = $@"{PathInfo.Root.Sign.Event.Folder}\{eventsigninfo.Key}";
+                                string filepath = $@"{PathInfo.Root.Sign.Event.Folder}\{val.Key}_{eventsigninfo.Key}";
                                 File.WriteAllText(filepath, (eventsigninfo.Value as JObject).ToString());
                             }
                             else if (eventsigninfo.Key == PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignEventJson)
                             {
-                                string filepath = $@"{PathInfo.Root.Sign.Event.Folder}\{eventsigninfo.Key}";
+                                string filepath = $@"{PathInfo.Root.Sign.Event.Folder}\{val.Key}_{eventsigninfo.Key}";
                                 File.WriteAllText(filepath, eventsigninfo.Value.ToString());
                             }
                             else if (eventsigninfo.Key == PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignBackgroundImageBase64)
                             {
-                                string filepath = $@"{PathInfo.Root.Sign.Event.Folder}\{eventsigninfo.Key}";
+                                string filepath = $@"{PathInfo.Root.Sign.Event.Folder}\{val.Key}_{eventsigninfo.Key}";
                                 File.WriteAllText(filepath, eventsigninfo.Value.ToString());
                             }
                             else

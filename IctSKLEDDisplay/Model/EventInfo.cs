@@ -439,6 +439,8 @@ namespace IctSKLEDDisplay.Model
                         return ServerEventStates.Find(x => x.EventCode == ConfirmEvent)?.IsActivate ?? false;
                 }
 
+                
+
                 #endregion
 
                 public RequestInfo(string request)

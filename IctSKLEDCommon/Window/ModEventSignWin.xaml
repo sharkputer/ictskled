@@ -14,7 +14,7 @@
                             xmlns:conv="clr-namespace:IctSKLEDCommon.Converter"
                             xmlns:fonts="clr-namespace:IctSkCommon.Display;assembly=IctSkCommon"
                             xmlns:primitives="clr-namespace:Telerik.Windows.Controls.Diagrams.Primitives;assembly=Telerik.Windows.Controls.Diagrams"
-                            Height="1080" Width="1920"
+                            Height="768" Width="1280"
                             Name="Win">
 
     <telerik:RadRibbonWindow.Resources>
@@ -2555,6 +2555,7 @@
                                            VerticalAlignment="Center"/>
                                 <telerik:RadPropertyGrid AutoGeneratePropertyDefinitions="False"
                                                          IsGrouped="True"
+                                                         LabelColumnWidth="100"
                                                          Item="{Binding ElementName=RootDiagram, Path=SelectedItem}"
                                                          SortAndGroupButtonsVisibility="Collapsed">
                                     <telerik:RadPropertyGrid.PropertyDefinitions >

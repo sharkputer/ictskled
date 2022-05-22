@@ -65,7 +65,12 @@ namespace IctSKLEDDisplay.Model
         public string Msg
         {
             get { return _Msg; }
-            set { _Msg = value; OnPropertyChanged("Msg"); }
+            set
+            {
+                _Msg = value;
+                //Log($"(Msg)\n{value}");
+                OnPropertyChanged("Msg");
+            }
         }
 
         ObservableCollection<ServerScreenInfo> _ServerScreenInfos = new ObservableCollection<ServerScreenInfo>();
@@ -326,9 +331,9 @@ namespace IctSKLEDDisplay.Model
         }
 
 
-        static async Task HomeIndex(HttpContext ctx)
+        async Task HomeIndex(HttpContext ctx)
         {
-            LogFile.WriteLog($"Request to {ctx.Request.Url} Default", $"Request");
+            Log($"(Request Default)\nRequest from {ctx.Request.Source.IpAddress}:{ctx.Request.Source.Port}");
             ctx.Response.StatusCode = 200;
             ctx.Response.StatusDescription = "OK";
 
@@ -345,6 +350,8 @@ namespace IctSKLEDDisplay.Model
                 EventInfo.Data data = new EventInfo.Data(Request, EventStates.ToList());
                 Response = data.Response.ToString();
 
+                Log($"(ReqLED Push Event)\nRequest from {ctx.Request.Source.IpAddress}:{ctx.Request.Source.Port}");
+
                 if (data.ReqConfirm == EventInfo.Data.RequestConfirmType.Success)
                 {
                     foreach (ServerScreenInfo SSInfo in ServerScreenInfos)
@@ -357,7 +364,7 @@ namespace IctSKLEDDisplay.Model
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog($"ReqLED\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}\n(Request)\n{Request}", $"WebServer({IP}:{Port})");
+                Log($"ReqLED\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}\n(Request)\n{Request}");
                 return;
             }
             finally
@@ -375,6 +382,9 @@ namespace IctSKLEDDisplay.Model
             try
             {
                 JObject JReq = JObject.Parse(Request);
+
+                Log($"(ReqControl Push)\nRequest from {ctx.Request.Source.IpAddress}:{ctx.Request.Source.Port}\nEvent Code : {JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.Code].ToString()}");
+
 
                 switch (PCLED.RequestInfo.ToLEDDisplay.GetCode(JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.Code].ToString()))
                 {
@@ -434,7 +444,7 @@ namespace IctSKLEDDisplay.Model
             {
                 Response = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.RequestError, ex).ToString();
 
-                LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}\n(Request)\n{Request}");
+                Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}\n(Request)\n{Request}");
                 return;
             }
             finally
@@ -531,7 +541,7 @@ namespace IctSKLEDDisplay.Model
                     }
                     catch (Exception ex)
                     {
-                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                        Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }
                 }            
             }
@@ -565,7 +575,7 @@ namespace IctSKLEDDisplay.Model
                     }
                     catch (Exception ex)
                     {
-                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                        Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }
                 }
             }
@@ -613,7 +623,7 @@ namespace IctSKLEDDisplay.Model
                     }
                     catch (Exception ex)
                     {
-                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                        Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }
                 }
             }
@@ -634,10 +644,12 @@ namespace IctSKLEDDisplay.Model
                         screen.ModBrightness(JReq);
 
                         screen.IsActivate = IsActivate;
+
+                        screen.SaveJson();
                     }
                     catch (Exception ex)
                     {
-                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                        Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }
                 }
             }
@@ -658,10 +670,11 @@ namespace IctSKLEDDisplay.Model
                         screen.ModEvent(JReq);
 
                         screen.IsActivate = IsActivate;
+                        screen.SaveJson();
                     }
                     catch (Exception ex)
                     {
-                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                        Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }
                 }
             }
@@ -682,10 +695,11 @@ namespace IctSKLEDDisplay.Model
                         screen.ModStopLine(JReq);
 
                         screen.IsActivate = IsActivate;
+                        screen.SaveJson();
                     }
                     catch (Exception ex)
                     {
-                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                        Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }
                 }
             }
@@ -705,11 +719,13 @@ namespace IctSKLEDDisplay.Model
 
                         screen.ModDFS(JReq);
 
+
                         screen.IsActivate = IsActivate;
+                        screen.SaveJson();
                     }
                     catch (Exception ex)
                     {
-                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                        Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }
                 }
             }
@@ -727,13 +743,15 @@ namespace IctSKLEDDisplay.Model
                         bool IsActivate = screen.IsActivate;
                         screen.IsActivate = false;
 
-                        screen.ModIlligalParking(JReq);
+                        screen.ModIlligalParking(JReq);                        
+
 
                         screen.IsActivate = IsActivate;
+                        screen.SaveJson();
                     }
                     catch (Exception ex)
                     {
-                        LogFile.WriteLog($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                        Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }
                 }
             }

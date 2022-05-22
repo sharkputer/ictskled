@@ -484,9 +484,15 @@ namespace IctSKLEDController.ViewModel
                     ModEventSignPropertyWin win_prop = new ModEventSignPropertyWin(this);
                     win_prop.Owner = OwnerWin;
                     win_prop.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
-                    win.ShowDialog();
+                    win_prop.ShowDialog();
 
-                    ModEventSign();
+                    if (win_prop.DialogResult == true)
+                    {
+                        Name = win_prop.VM.Name;
+                        ModEventSign();
+                    }
+
+                    
                 }
             }
 
@@ -1222,7 +1228,7 @@ namespace IctSKLEDController.ViewModel
                     if (JsonEventSignInfos.ContainsKey(eventsignindex))
                     {
                         JObject JsonEventSign = JsonEventSignInfos[eventsignindex] as JObject;
-                        LEDEventSign EventSign = LEDEventSigns[i - 1];
+                        //LEDEventSign EventSign = LEDEventSigns[i - 1];
 
                         string name = JsonEventSign[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignName].ToString();
                         JObject alljson = JsonEventSign[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignAllJson] as JObject;
@@ -1237,8 +1243,8 @@ namespace IctSKLEDController.ViewModel
                         File.WriteAllText(eventjsonpath, eventjson.ToString());
                         File.WriteAllBytes(backgroundimagebase64path, Convert.FromBase64String(backgroundimagebase64));
 
-                        EventSign = new LEDEventSign(OwnerWin, new EventSignInfo(alljsonpath, eventjsonpath, backgroundimagebase64path));
-                        EventSign.Name = name;
+                        LEDEventSigns[i - 1] = new LEDEventSign(OwnerWin, new EventSignInfo(alljsonpath, eventjsonpath, backgroundimagebase64path)) { Index = i };
+                        LEDEventSigns[i - 1].Name = name;
                     }
                 }
             }
