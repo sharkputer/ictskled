@@ -1350,10 +1350,28 @@ namespace IctSKLEDController.ViewModel
                 MultiSendResultWinViewModel.SendResult SendInfo = new MultiSendResultWinViewModel.SendResult();
                 SendInfo.Dinfo = dinfo;
 
-                SendInfo.DoSend = new Action(() =>
+                SendInfo.DoSend = new Action(async () =>
                 {
+                    TcpCommon clientClear = NonPCLED.LEDCommon.ClearText(
+                            maker,
+                            dinfo.IP,
+                            dinfo.Port);
+
+                    SendInfo.IsSuccess = clientClear.IsSuccess;
+                    if (clientClear.IsSuccess)
+                    {
+                        SendInfo.Msg = clientClear.ResponseText;
+                    }
+                    else
+                    {
+                        SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
+                        SendInfo.Ex = clientClear.Ex;
+                    }
+
                     for (int i = 0; i < SendSignsOrder.Count; i++)
                     {
+                        await Task.Delay(TimeSpan.FromMilliseconds(5000));
+
                         TcpCommon client = NonPCLED.LEDCommon.Send(
                             maker,
                             NonPCLED.LEDCommon.Command.SendSign,
@@ -1376,7 +1394,7 @@ namespace IctSKLEDController.ViewModel
                             SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
                             SendInfo.Ex = client.Ex;
                         }
-                        client.Disconnect();
+                        //client.Disconnect();
                     }
                                        
                 });
