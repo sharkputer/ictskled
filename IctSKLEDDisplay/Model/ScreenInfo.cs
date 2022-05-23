@@ -1869,6 +1869,8 @@ namespace IctSKLEDDisplay.Model
                     View.Source = img;
                 }));
 
+                img = null;
+
                 WaitNextImage(TimeSpan.FromSeconds(sign.ViewHoldingTimeSec));
             }
 
@@ -1891,6 +1893,8 @@ namespace IctSKLEDDisplay.Model
                         View.Source = img;
                     }));
 
+                    img = null;
+
                     WaitNextImage(TimeSpan.FromMilliseconds((int)sign.ViewSlideSpeed));
                 }
             }
@@ -1910,6 +1914,8 @@ namespace IctSKLEDDisplay.Model
                     {
                         View.Source = img;
                     }));
+
+                    img = null;
 
                     WaitNextImage(TimeSpan.FromMilliseconds(FrameWait));
                 }
