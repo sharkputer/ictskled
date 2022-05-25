@@ -1867,9 +1867,10 @@ namespace IctSKLEDDisplay.Model
                 View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
                 {
                     View.Source = img;
+                    img = null;
                 }));
 
-                img = null;
+                
 
                 WaitNextImage(TimeSpan.FromSeconds(sign.ViewHoldingTimeSec));
             }
@@ -1891,9 +1892,10 @@ namespace IctSKLEDDisplay.Model
                     View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
                     {
                         View.Source = img;
+                        img = null;
                     }));
 
-                    img = null;
+                    
 
                     WaitNextImage(TimeSpan.FromMilliseconds((int)sign.ViewSlideSpeed));
                 }
@@ -1913,9 +1915,10 @@ namespace IctSKLEDDisplay.Model
                     View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
                     {
                         View.Source = img;
+                        img = null;
                     }));
 
-                    img = null;
+                    
 
                     WaitNextImage(TimeSpan.FromMilliseconds(FrameWait));
                 }
