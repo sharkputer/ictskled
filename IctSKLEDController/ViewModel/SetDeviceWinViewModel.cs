@@ -83,7 +83,7 @@ namespace IctSKLEDController.ViewModel
                             case 4:
                             case 5:
                                 {
-                                    MaxCount = 5;
+                                    MaxCount = 1;
                                     break;
                                 }
                         }
@@ -174,15 +174,23 @@ namespace IctSKLEDController.ViewModel
                 }
                 else if (GetType() == typeof(NonPCLEDSign)) 
                 {
-                    ModNonPCLEDSign win = new ModNonPCLEDSign((NonPCLEDSign)this);
-                    win.Owner = OwnerWin;
-                    win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
-                    win.ShowDialog();
-
-                    if (win.DialogResult == true)
+                    try
                     {
-                        ((NonPCLEDSign)this).ModSign(win);
+                        ModNonPCLEDSign win = new ModNonPCLEDSign((NonPCLEDSign)this);
+                        win.Owner = OwnerWin;
+                        win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
+                        win.ShowDialog();
+
+                        if (win.DialogResult == true)
+                        {
+                            ((NonPCLEDSign)this).ModSign(win);
+                        }
                     }
+                    catch(Exception ex)
+                    {
+
+                    }
+                    
                 }
             }
 
@@ -635,12 +643,46 @@ namespace IctSKLEDController.ViewModel
 
         #region [ 일반 문구 ]
 
+        bool _IsPCSign = true;
+        public bool IsPCSign
+        {
+            get { return _IsPCSign; }
+            set { _IsPCSign = value; OnPropertyChanged("IsPCSign"); }
+        }
+
+        bool _IsNonPCSign = false;
+        public bool IsNonPCSign
+        {
+            get { return _IsNonPCSign; }
+            set { _IsNonPCSign = value; OnPropertyChanged("IsNonPCSign"); }
+        }
+
         int _SelectedIndexProtocol = 0;
         public int SelectedIndexProtocol
         {
             get { return _SelectedIndexProtocol; }
             set
             {
+                switch (value)
+                {
+                    case 0:
+                    case 1:
+                        {
+                            IsPCSign = true;
+                            IsNonPCSign = false;
+                            break;
+                        }
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                        {
+                            IsPCSign = false;
+                            IsNonPCSign = true;
+                            break;
+                        }
+                }
+
                 LEDSigns.ToList().ForEach(x => x.IsContain = false);
                 _SelectedIndexProtocol = value;
                 SendSignsOrder.Clear();
@@ -687,6 +729,13 @@ namespace IctSKLEDController.ViewModel
         {
             get { return _SendSignsOrder; }
             set { _SendSignsOrder = value; OnPropertyChanged("SendSignsOrder"); }
+        }
+
+        int _SendSignIndex = 1;
+        public int SendSignIndex
+        {
+            get { return _SendSignIndex; }
+            set { _SendSignIndex = value; OnPropertyChanged("SendSignIndex"); }
         }
 
         #endregion
@@ -868,7 +917,20 @@ namespace IctSKLEDController.ViewModel
 
         #endregion
 
+        #region [ 문자열 전광판 설정 ]
 
+        #region [ 다빛 전광판 ]
+
+        int _Dabit_RoomSize = 1;
+        public int Dabit_RoomSize
+        {
+            get { return _Dabit_RoomSize; }
+            set { _Dabit_RoomSize = value; OnPropertyChanged("Dabit_RoomSize"); }
+        }
+
+        #endregion
+
+        #endregion
 
         #endregion
 
@@ -943,6 +1005,101 @@ namespace IctSKLEDController.ViewModel
                         break;
                     }
             }
+        }
+
+        RelayCommand _SendNonPCSignClear = null;
+        public RelayCommand SendNonPCSignClear
+        {
+            get { return _SendNonPCSignClear ?? (_SendNonPCSignClear = new RelayCommand(OnNonPCSignClear)); }
+        }
+
+        void OnNonPCSignClear()
+        {
+            NonPCLED.LEDMaker maker = NonPCLED.LEDMaker.Adtronic;
+
+            switch (SelectedIndexProtocol)
+            {
+                case 2:
+                    {
+                        maker = NonPCLED.LEDMaker.Adtronic;
+                        break;
+                    }
+                case 3:
+                    {
+                        maker = NonPCLED.LEDMaker.Dabit;
+                        break;
+                    }
+                case 4:
+                    {
+                        //maker = NonPCLED.LEDMaker.Dreamtech;
+                        {
+                            string header = "경고";
+                            string content = "해당 전광판은 지원하지 않는 기능입니다.";
+                            string okbuttoncontent = "확인";
+
+                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                            return;
+                        }
+                        break;
+                    }
+                case 5:
+                    {
+                        maker = NonPCLED.LEDMaker.CFSystem;
+                        break;
+                    }
+            }
+
+            ObservableCollection<MultiSendResultWinViewModel.SendResult> SendInfos = new ObservableCollection<MultiSendResultWinViewModel.SendResult>();
+
+            foreach (DeviceInfo dinfo in SelectedDeviceInfos)
+            {
+                MultiSendResultWinViewModel.SendResult SendInfo = new MultiSendResultWinViewModel.SendResult();
+                SendInfo.Dinfo = dinfo;
+
+                SendInfo.DoSend = new Action(async () =>
+                {
+                    TcpCommon clientClear = NonPCLED.LEDCommon.ClearText(
+                            maker,
+                            dinfo.IP,
+                            dinfo.Port);
+
+                    SendInfo.IsSuccess = clientClear.IsSuccess;
+                    if (clientClear.IsSuccess)
+                    {
+                        SendInfo.Msg = clientClear.ResponseText;
+                    }
+                    else
+                    {
+                        SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
+                        SendInfo.Ex = clientClear.Ex;
+                    }
+
+                    TcpCommon client = NonPCLED.LEDCommon.ClearText(
+                            maker,
+                            dinfo.IP,
+                            dinfo.Port);
+
+                    SendInfo.IsSuccess = client.IsSuccess;
+                    if (client.IsSuccess)
+                    {
+                        SendInfo.Msg = client.ResponseText;
+                    }
+                    else
+                    {
+                        SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
+                        SendInfo.Ex = client.Ex;
+                    }
+
+                });
+
+                SendInfos.Add(SendInfo);
+
+            }
+
+            MultiSendResultWin win = new MultiSendResultWin(SendInfos);
+            win.Owner = OwnerWin;
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
+            win.ShowDialog();
         }
 
         #endregion
@@ -1044,6 +1201,55 @@ namespace IctSKLEDController.ViewModel
         }
 
         #endregion
+
+        #endregion
+
+        #endregion
+
+        #region [ 문자열 전광판 설정 ]
+
+        #region [ 다빛 전광판 ]
+
+        RelayCommand _SendDabit_RoomSizeCmd = null;
+        public RelayCommand SendDabit_RoomSizeCmd
+        {
+            get { return _SendDabit_RoomSizeCmd ?? (_SendDabit_RoomSizeCmd = new RelayCommand(OnSendDabit_RoomSize)); }
+        }
+
+        void OnSendDabit_RoomSize()
+        {
+            ObservableCollection<MultiSendResultWinViewModel.SendResult> SendInfos = new ObservableCollection<MultiSendResultWinViewModel.SendResult>();
+
+            foreach (DeviceInfo dinfo in SelectedDeviceInfos)
+            {
+                MultiSendResultWinViewModel.SendResult SendInfo = new MultiSendResultWinViewModel.SendResult();
+                SendInfo.Dinfo = dinfo;
+
+                SendInfo.DoSend = new Action(async () =>
+                {
+                    TcpCommon client = Dabit.SetRoomSize(dinfo.IP, dinfo.Port, Dabit_RoomSize);
+
+                    SendInfo.IsSuccess = client.IsSuccess;
+                    if (client.IsSuccess)
+                    {
+                        SendInfo.Msg = client.ResponseText;
+                    }
+                    else
+                    {
+                        SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
+                        SendInfo.Ex = client.Ex;
+                    }                  
+                });
+
+                SendInfos.Add(SendInfo);
+
+            }
+
+            MultiSendResultWin win = new MultiSendResultWin(SendInfos);
+            win.Owner = OwnerWin;
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
+            win.ShowDialog();
+        }
 
         #endregion
 
@@ -1352,51 +1558,75 @@ namespace IctSKLEDController.ViewModel
 
                 SendInfo.DoSend = new Action(async () =>
                 {
-                    TcpCommon clientClear = NonPCLED.LEDCommon.ClearText(
-                            maker,
-                            dinfo.IP,
-                            dinfo.Port);
+                    //TcpCommon clientClear = NonPCLED.LEDCommon.ClearText(
+                    //        maker,
+                    //        dinfo.IP,
+                    //        dinfo.Port);
 
-                    SendInfo.IsSuccess = clientClear.IsSuccess;
-                    if (clientClear.IsSuccess)
-                    {
-                        SendInfo.Msg = clientClear.ResponseText;
-                    }
-                    else
-                    {
-                        SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
-                        SendInfo.Ex = clientClear.Ex;
-                    }
+                    //SendInfo.IsSuccess = clientClear.IsSuccess;
+                    //if (clientClear.IsSuccess)
+                    //{
+                    //    SendInfo.Msg = clientClear.ResponseText;
+                    //}
+                    //else
+                    //{
+                    //    SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
+                    //    SendInfo.Ex = clientClear.Ex;
+                    //}
 
-                    for (int i = 0; i < SendSignsOrder.Count; i++)
-                    {
-                        await Task.Delay(TimeSpan.FromMilliseconds(5000));
-
-                        TcpCommon client = NonPCLED.LEDCommon.Send(
+                    TcpCommon client = NonPCLED.LEDCommon.Send(
                             maker,
                             NonPCLED.LEDCommon.Command.SendSign,
                             dinfo.IP,
                             dinfo.Port,
-                            (NonPCLED.LEDCommon.Room)i,
-                            (SendSignsOrder[i] as NonPCLEDSign).Text,
-                            (SendSignsOrder[i] as NonPCLEDSign).TextColors,
-                            (SendSignsOrder[i] as NonPCLEDSign).STime,
-                            (SendSignsOrder[i] as NonPCLEDSign).Eff,
-                            (SendSignsOrder[i] as NonPCLEDSign).EffSpeed);
+                            (NonPCLED.LEDCommon.Room)(SendSignIndex - 1),
+                            (SendSignsOrder[0] as NonPCLEDSign).Text,
+                            (SendSignsOrder[0] as NonPCLEDSign).TextColors,
+                            (SendSignsOrder[0] as NonPCLEDSign).STime,
+                            (SendSignsOrder[0] as NonPCLEDSign).Eff,
+                            (SendSignsOrder[0] as NonPCLEDSign).EffSpeed);
 
-                        SendInfo.IsSuccess = client.IsSuccess;
-                        if (client.IsSuccess) 
-                        {
-                            SendInfo.Msg = client.ResponseText;
-                        }
-                        else
-                        {
-                            SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
-                            SendInfo.Ex = client.Ex;
-                        }
-                        //client.Disconnect();
+                    SendInfo.IsSuccess = client.IsSuccess;
+                    if (client.IsSuccess)
+                    {
+                        SendInfo.Msg = client.ResponseText;
                     }
-                                       
+                    else
+                    {
+                        SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
+                        SendInfo.Ex = client.Ex;
+                    }
+                    //client.Disconnect();
+
+                    //for (int i = 0; i < SendSignsOrder.Count; i++)
+                    //{
+                    //    //await Task.Delay(TimeSpan.FromMilliseconds(5000));
+
+                    //    TcpCommon client = NonPCLED.LEDCommon.Send(
+                    //        maker,
+                    //        NonPCLED.LEDCommon.Command.SendSign,
+                    //        dinfo.IP,
+                    //        dinfo.Port,
+                    //        (NonPCLED.LEDCommon.Room)i,
+                    //        (SendSignsOrder[i] as NonPCLEDSign).Text,
+                    //        (SendSignsOrder[i] as NonPCLEDSign).TextColors,
+                    //        (SendSignsOrder[i] as NonPCLEDSign).STime,
+                    //        (SendSignsOrder[i] as NonPCLEDSign).Eff,
+                    //        (SendSignsOrder[i] as NonPCLEDSign).EffSpeed);
+
+                    //    SendInfo.IsSuccess = client.IsSuccess;
+                    //    if (client.IsSuccess) 
+                    //    {
+                    //        SendInfo.Msg = client.ResponseText;
+                    //    }
+                    //    else
+                    //    {
+                    //        SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
+                    //        SendInfo.Ex = client.Ex;
+                    //    }
+                    //    //client.Disconnect();
+                    //}
+
                 });
 
                 SendInfos.Add(SendInfo);
@@ -1787,7 +2017,7 @@ namespace IctSKLEDController.ViewModel
                     return;
                 }
             }
-        }
+        }        
 
         #endregion
 

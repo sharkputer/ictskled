@@ -99,6 +99,7 @@
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
     </Reference>
+    <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.Data" />
     <Reference Include="System.Memory, Version=4.0.1.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Memory.4.5.4\lib\net461\System.Memory.dll</HintPath>
@@ -151,6 +152,16 @@
     </Reference>
     <Reference Include="Telerik.Windows.Diagrams.Core">
       <HintPath>C:\Program Files (x86)\Progress\Telerik UI for WPF R2 2019\Binaries.NoXaml\WPF45\Telerik.Windows.Diagrams.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Windows.Documents, Version=2019.2.618.45, Culture=neutral, PublicKeyToken=5803cfa389c90ce7, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>C:\Program Files (x86)\Progress\Telerik UI for WPF R2 2019\Binaries.NoXaml\WPF45\Telerik.Windows.Documents.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Windows.Documents.Core">
+      <HintPath>C:\Program Files (x86)\Progress\Telerik UI for WPF R2 2019\Binaries.NoXaml\WPF45\Telerik.Windows.Documents.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Windows.Documents.FormatProviders.Xaml">
+      <HintPath>C:\Program Files (x86)\Progress\Telerik UI for WPF R2 2019\Binaries.NoXaml\WPF45\Telerik.Windows.Documents.FormatProviders.Xaml.dll</HintPath>
     </Reference>
     <Reference Include="Telerik.Windows.Themes.Fluent">
       <HintPath>C:\Program Files (x86)\Progress\Telerik UI for WPF R2 2019\Binaries.NoXaml\WPF45\Telerik.Windows.Themes.Fluent.dll</HintPath>
@@ -283,7 +294,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\ictskcommon\IctSkCommon\IctSkCommon.csproj">
-      <Project>{5590FF79-4B5B-4805-BD3C-5FA1CF784EFB}</Project>
+      <Project>{5590ff79-4b5b-4805-bd3c-5fa1cf784efb}</Project>
       <Name>IctSkCommon</Name>
     </ProjectReference>
     <ProjectReference Include="..\IctSKLEDCommon\IctSKLEDCommon.csproj">

@@ -9,7 +9,6 @@
                     xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
                     xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
                     xmlns:MaterialControls="clr-namespace:Telerik.Windows.Controls.MaterialControls;assembly=Telerik.Windows.Controls"
-                    xmlns:conv="clr-namespace:IctSKLEDCommon.Converter;assembly=IctSKLEDCommon"
                     navigation:RadWindowInteropHelper.ShowInTaskbar="True"
                     Header="문자열 전광판 문구 수정"
                     Height="400" Width="700"
@@ -27,7 +26,8 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0"
-              Margin="5">
+              Grid.RowSpan="2"
+              Margin="5,20,5,20">
 
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="100"/>
@@ -39,10 +39,67 @@
                        HorizontalAlignment="Left"
                        Grid.Column="0"/>
 
-            <telerik:RadWatermarkTextBox Grid.Column="1" 
+            <!--<telerik:RadWatermarkTextBox Grid.Column="1" 
                                          Text="{Binding Text}"
                                          WatermarkContent="문구를 입력해주십시오. (최대 100글자)"
-                                         MaxLength="100"/>
+                                         MaxLength="100"/>-->
+
+            <!--<telerik:XamlDataProvider  RichTextBox="{Binding ElementName=RTB_Sign}" Xaml="{Binding Path=XamlSign, Mode=TwoWay}"/>-->
+
+
+            <RichTextBox Name="RTB_Sign"
+                         Grid.Column="1"
+                         Foreground="#FF0000"
+                         FontFamily="맑은 고딕"
+                         FontWeight="Black"
+                         FontSize="25"
+                         AcceptsReturn="False"
+                         ContextMenu="{x:Null}"
+                         Background="Black"
+                         CaretBrush="White"
+                         Loaded="RTB_Sign_Loaded"
+                         Height="45"
+                         
+                         VerticalScrollBarVisibility="Auto"/>
+
+            <!--<ScrollViewer Grid.Column="1"
+                          VerticalScrollBarVisibility="Hidden"
+                          HorizontalScrollBarVisibility="Auto"
+                          MaxHeight="588">
+                <RichTextBox Name="RTB_Sign"
+                         Foreground="#FF0000"
+                         FontFamily="맑은 고딕"
+                         FontWeight="Black"
+                         FontSize="25"
+                             AcceptsReturn="False"
+                             ContextMenu="{x:Null}"
+                             Background="Black"
+                             CaretBrush="White"
+                             Loaded="RTB_Sign_Loaded"
+                             />
+            </ScrollViewer>-->
+            <!--<telerik:RadRichTextBox Name="RTB_Sign" 
+                                    Grid.Column="1"
+                                        VerticalScrollBarVisibility="Hidden" 
+                                        IsContextMenuEnabled="False" 
+                                        IsSpellCheckingEnabled="False" 
+                                        IsSelectionMiniToolBarEnabled="False" 
+                                        AcceptsReturn="False"  
+                                        Background="Black"
+                                        CaretColor="White"
+                                        
+                                        />-->
+            
+            
+            <!--<telerik:RadDocument>
+                    <telerik:Section>
+                        <telerik:Paragraph>
+                            <telerik:Span ForeColor="#FFFF0000" Text="abc" />
+                        </telerik:Paragraph>
+                    </telerik:Section>
+                </telerik:RadDocument>-->
+
+
 
         </Grid>
 
@@ -54,10 +111,10 @@
                 <ColumnDefinition/>
             </Grid.ColumnDefinitions>
 
-            <TextBlock Text="(빨강 : R / 노랑 : Y / 초록: G / 파랑 : B / 해당없을 경우 : R)"
+            <!--<TextBlock Text="(빨강 : R / 노랑 : Y / 초록: G / 파랑 : B / 해당없을 경우 : R)"
                        VerticalAlignment="Bottom"
                        HorizontalAlignment="Right"
-                       Grid.Column="1"/>
+                       Grid.Column="1"/>-->
 
 
         </Grid>
@@ -75,10 +132,18 @@
                        HorizontalAlignment="Left"
                        Grid.Column="0"/>
 
-            <telerik:RadWatermarkTextBox Grid.Column="1" 
+            <!--<telerik:RadWatermarkTextBox Grid.Column="1" 
                                          Text="{Binding TextColor}"
                                          WatermarkContent="각 글자와 1:1 매치 (띄어쓰기 포함)"
-                                         MaxLength="100"/>
+                                         MaxLength="100"/>-->
+
+            <telerik:RadComboBox Grid.Column="1"
+                                 SelectedIndex="{Binding SignColorIndex}">
+                <telerik:RadComboBoxItem Content="빨간색"/>
+                <telerik:RadComboBoxItem Content="노란색"/>
+                <telerik:RadComboBoxItem Content="초록색"/>
+                <telerik:RadComboBoxItem Content="파란색"/>
+            </telerik:RadComboBox>
 
         </Grid>
 

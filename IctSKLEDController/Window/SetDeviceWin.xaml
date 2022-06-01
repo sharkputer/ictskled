@@ -23,6 +23,7 @@
 
         <!--Converter-->
         <conv:LEDSignList2String x:Key="LEDSignList2String"/>
+        <telerik:BooleanToVisibilityConverter x:Key="BooleanToVisibility"/>
 
         <Style TargetType="{x:Type telerik:RadTimeSpanPicker}" >
             <Setter Property="MaterialControls:MaterialAssist.ShadowDepth" Value="Depth1"/>
@@ -1197,17 +1198,29 @@
 
                                                     <Grid Grid.Column="0"
                                                           Margin="5">
+
                                                         <TextBlock Text="표출 순서 : "
                                                                    VerticalAlignment="Center"
                                                                    HorizontalAlignment="Left"/>
                                                     </Grid>
 
                                                     <Grid Grid.Column="1"
-                                                          Margin="5">
+                                                          Margin="5"
+                                                          Visibility="{Binding IsPCSign, Converter={StaticResource BooleanToVisibility}}">
                                                         <TextBox IsReadOnly="True"
                                                                  Text="{Binding SendSignsOrder, Converter={StaticResource LEDSignList2String}, ConverterParameter=->}"/>
                                                     </Grid>
-                                                    
+
+                                                    <Grid Grid.Column="1"
+                                                          Margin="5"
+                                                          Visibility="{Binding IsNonPCSign, Converter={StaticResource BooleanToVisibility}}">
+                                                        <telerik:RadNumericUpDown SmallChange="1"
+                                                                                  NumberDecimalDigits="0"
+                                                                                  Minimum="1"
+                                                                                  Maximum="5"
+                                                                                  Value="{Binding SendSignIndex}"/>
+                                                    </Grid>
+
                                                 </Grid>
 
                                                 <Grid Grid.Row="3"
@@ -1221,6 +1234,18 @@
                                                                            Content="전송"
                                                                            VerticalAlignment="Center"
                                                                            Command="{Binding SendSignCmd}"/>
+
+                                                    </StackPanel>
+
+                                                    <StackPanel Orientation="Horizontal"
+                                                                HorizontalAlignment="Left"
+                                                                Visibility="{Binding IsNonPCSign, Converter={StaticResource BooleanToVisibility}}">
+
+                                                        <telerik:RadButton Width="150"
+                                                                           Height="30"
+                                                                           Content="전체 문구 지우기"
+                                                                           VerticalAlignment="Center"
+                                                                           Command="{Binding SendNonPCSignClear}"/>
 
                                                     </StackPanel>
 
@@ -2162,6 +2187,51 @@
                                             </telerik:RadTabControl>
                                         </telerik:RadTabItem>
 
+                                        <telerik:RadTabItem Header="문자열 전광판 설정">
+                                            <telerik:RadTabControl>
+
+                                                <telerik:RadTabItem Header="다빛 전광판">
+                                                    <Grid>
+
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="50"/>
+                                                        </Grid.RowDefinitions>
+
+                                                        <Grid Grid.Row="0">
+
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="150"/>
+                                                                <ColumnDefinition Width="100"/>
+                                                            </Grid.ColumnDefinitions>
+
+                                                            <Grid Grid.Column="0"
+                                                                  Margin="5">
+                                                                <telerik:RadNumericUpDown Minimum="1"
+                                                                                          Maximum="10"
+                                                                                          SmallChange="1"
+                                                                                          NumberDecimalDigits="0"
+                                                                                          Value="{Binding Dabit_RoomSize}"/>
+                                                            </Grid>
+
+                                                            <Grid Grid.Column="1"
+                                                                  Margin="5">
+
+                                                                <telerik:RadButton Width="50"
+                                                                           Height="30"
+                                                                           Content="전송"
+                                                                           VerticalAlignment="Center"
+                                                                           Command="{Binding SendDabit_RoomSizeCmd}"/>
+
+                                                            </Grid>
+                                                            
+                                                        </Grid>
+                                                        
+                                                    </Grid>
+                                                </telerik:RadTabItem>
+
+                                            </telerik:RadTabControl>
+                                        </telerik:RadTabItem>
+                                            
                                     </telerik:RadTabControl>
                                 </Grid>
 

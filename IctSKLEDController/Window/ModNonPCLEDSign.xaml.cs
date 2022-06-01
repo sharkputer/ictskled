@@ -1,6 +1,8 @@
-﻿using IctSKLEDController.ViewModel;
+﻿using IctSkCommon.Display;
+using IctSKLEDController.ViewModel;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -31,5 +33,22 @@ namespace IctSKLEDController.Window
             vm = new ModNonPCLEDSignViewModel(this, sign);
             this.DataContext = vm;
         }
+
+
+        private void RTB_Sign_Loaded(object sender, RoutedEventArgs e)
+        {
+            // RTB_Sign.CaretFactory = new RadRichTextBoxCaretFactory();
+            vm.InitRichTextBox();
+            vm.LoadSign();
+            //RTB_Sign.Document.PageWidth = 1000;
+            //XamlFormatProvider xml = new XamlFormatProvider();
+            //using (FileStream op = new FileStream(@"C:\Users\shark\Downloads\Ttest.txt", FileMode.OpenOrCreate))
+            //{
+            //    RTB_Sign.Document = xml.Import(op);
+
+            //}
+            //vm.LoadSign();
+        }
+
     }
 }

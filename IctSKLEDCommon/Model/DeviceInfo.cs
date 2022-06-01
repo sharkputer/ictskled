@@ -193,6 +193,7 @@ namespace IctSKLEDCommon.Model
             async void CheckPing()
             {
                 DateTime CurrentThreadStartTime = DateTime.Now;
+                await Task.Delay(TimeSpan.FromSeconds(5));
 
                 while (DateTime.Compare(ThreadPingStateLastStart, CurrentThreadStartTime) <= 0)
                 {
@@ -294,6 +295,7 @@ namespace IctSKLEDCommon.Model
             async void CheckProgram()
             {
                 DateTime CurrentThreadStartTime = DateTime.Now;
+                await Task.Delay(TimeSpan.FromMinutes(1));
 
                 while (DateTime.Compare(ThreadProgramStateLastStart, CurrentThreadStartTime) <= 0)
                 {
