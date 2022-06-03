@@ -11,7 +11,7 @@
                     xmlns:MaterialControls="clr-namespace:Telerik.Windows.Controls.MaterialControls;assembly=Telerik.Windows.Controls"
                     xmlns:conv="clr-namespace:IctSKLEDCommon.Converter;assembly=IctSKLEDCommon"
                     navigation:RadWindowInteropHelper.ShowInTaskbar="True"
-                    Header="전송 결과 리스트 (Timeout : 3 ~ 5초)"
+                    Header="전송 결과 리스트 (Timeout : 3 ~ 10초)"
                     Height="800" Width="1000"
                     x:Name="Win">
     <Grid>

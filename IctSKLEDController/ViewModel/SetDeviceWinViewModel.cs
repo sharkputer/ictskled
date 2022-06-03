@@ -1074,22 +1074,6 @@ namespace IctSKLEDController.ViewModel
                         SendInfo.Ex = clientClear.Ex;
                     }
 
-                    TcpCommon client = NonPCLED.LEDCommon.ClearText(
-                            maker,
-                            dinfo.IP,
-                            dinfo.Port);
-
-                    SendInfo.IsSuccess = client.IsSuccess;
-                    if (client.IsSuccess)
-                    {
-                        SendInfo.Msg = client.ResponseText;
-                    }
-                    else
-                    {
-                        SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
-                        SendInfo.Ex = client.Ex;
-                    }
-
                 });
 
                 SendInfos.Add(SendInfo);
