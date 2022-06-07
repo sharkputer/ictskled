@@ -1084,6 +1084,58 @@ namespace IctSKLEDController.ViewModel
             win.Owner = OwnerWin;
             win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
             win.ShowDialog();
+
+            ////////////////////////////////////////////////
+            /// 20220603 DB에 문구 저장 기능 추가
+
+            JObject Json = new JObject();
+            Json[RequestInfo.ToLEDServer.JsonKey.Code] = ((int)RequestInfo.ToLEDServer.Code.SendNonPCLEDSignClear).ToString();
+
+            JArray SmartPlatformDevice = new JArray();
+            JArray IlligalParkingDevice = new JArray();
+
+            foreach (var SendInfo in SendInfos)
+            {
+                if (SendInfo.IsSuccess == true)
+                {
+                    JObject SendNonPCLEDInfo = new JObject();
+                    SendNonPCLEDInfo[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_DeviceID] = SendInfo.Dinfo.ID;
+
+                    if (SendInfo.Dinfo.DType == DBType.IlligalParking)
+                        IlligalParkingDevice.Add(SendNonPCLEDInfo);
+                    else if (SendInfo.Dinfo.DType == DBType.SmartPlatform)
+                        SmartPlatformDevice.Add(SendNonPCLEDInfo);
+                }
+            }
+
+            Json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SmartPlatForm] = SmartPlatformDevice.ToString();
+            Json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_IlligalParking] = IlligalParkingDevice.ToString();
+
+            string url = PCLED.RequestInfo.ToLEDServer.ContorlURL(GlobalVariable.Instance().SysInfo.LEDServer_IP, GlobalVariable.Instance().SysInfo.LEDServer_Port);
+            WebClientRequest.ResponseData Res = WebClientRequest.RequestPost(url, Json);
+
+            if (Res.IsSuccess)
+            {
+                {
+                    string header = "확인";
+                    string content = $"전송 결과를 서버에 성공적으로 저장하였습니다.";
+                    string okbuttoncontent = "닫기";
+
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                }
+            }
+            else
+            {
+                {
+                    string header = "경고";
+                    string content = $"전송 결과를 서버에 저장하지 못하였습니다.";
+                    string okbuttoncontent = "닫기";
+
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+
+                    return;
+                }
+            }
         }
 
         #endregion
@@ -1542,22 +1594,6 @@ namespace IctSKLEDController.ViewModel
 
                 SendInfo.DoSend = new Action(async () =>
                 {
-                    //TcpCommon clientClear = NonPCLED.LEDCommon.ClearText(
-                    //        maker,
-                    //        dinfo.IP,
-                    //        dinfo.Port);
-
-                    //SendInfo.IsSuccess = clientClear.IsSuccess;
-                    //if (clientClear.IsSuccess)
-                    //{
-                    //    SendInfo.Msg = clientClear.ResponseText;
-                    //}
-                    //else
-                    //{
-                    //    SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
-                    //    SendInfo.Ex = clientClear.Ex;
-                    //}
-
                     TcpCommon client = NonPCLED.LEDCommon.Send(
                             maker,
                             NonPCLED.LEDCommon.Command.SendSign,
@@ -1580,36 +1616,6 @@ namespace IctSKLEDController.ViewModel
                         SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
                         SendInfo.Ex = client.Ex;
                     }
-                    //client.Disconnect();
-
-                    //for (int i = 0; i < SendSignsOrder.Count; i++)
-                    //{
-                    //    //await Task.Delay(TimeSpan.FromMilliseconds(5000));
-
-                    //    TcpCommon client = NonPCLED.LEDCommon.Send(
-                    //        maker,
-                    //        NonPCLED.LEDCommon.Command.SendSign,
-                    //        dinfo.IP,
-                    //        dinfo.Port,
-                    //        (NonPCLED.LEDCommon.Room)i,
-                    //        (SendSignsOrder[i] as NonPCLEDSign).Text,
-                    //        (SendSignsOrder[i] as NonPCLEDSign).TextColors,
-                    //        (SendSignsOrder[i] as NonPCLEDSign).STime,
-                    //        (SendSignsOrder[i] as NonPCLEDSign).Eff,
-                    //        (SendSignsOrder[i] as NonPCLEDSign).EffSpeed);
-
-                    //    SendInfo.IsSuccess = client.IsSuccess;
-                    //    if (client.IsSuccess) 
-                    //    {
-                    //        SendInfo.Msg = client.ResponseText;
-                    //    }
-                    //    else
-                    //    {
-                    //        SendInfo.Msg = "응답 값을 받아오지 못하였습니다.";
-                    //        SendInfo.Ex = client.Ex;
-                    //    }
-                    //    //client.Disconnect();
-                    //}
 
                 });
 
@@ -1621,6 +1627,70 @@ namespace IctSKLEDController.ViewModel
             win.Owner = OwnerWin;
             win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
             win.ShowDialog();
+
+            ////////////////////////////////////////////////
+            /// 20220603 DB에 문구 저장 기능 추가
+
+            JObject Json = new JObject();
+            Json[RequestInfo.ToLEDServer.JsonKey.Code] = ((int)RequestInfo.ToLEDServer.Code.SendNonPCLEDSign).ToString();
+
+            JArray SmartPlatformDevice = new JArray();
+            JArray IlligalParkingDevice = new JArray();
+
+            foreach (var SendInfo in SendInfos)
+            {
+                if (SendInfo.IsSuccess == true)
+                {
+                    JObject SendNonPCLEDInfo = new JObject();
+                    SendNonPCLEDInfo[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_DeviceID] = SendInfo.Dinfo.ID;
+                    SendNonPCLEDInfo[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignRoom] = (SendSignIndex - 1).ToString();
+                    SendNonPCLEDInfo[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignText] = (SendSignsOrder[0] as NonPCLEDSign).Text;
+
+                    string textcolors = "";
+                    foreach (NonPCLED.LEDCommon.TextColor txtcolors in (SendSignsOrder[0] as NonPCLEDSign).TextColors)
+                    {
+                        textcolors += NonPCLED.LEDCommon.Converter.TextColor2String(txtcolors);
+                    }
+                    SendNonPCLEDInfo[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignTextColor] = textcolors;
+                    SendNonPCLEDInfo[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignStayTime] = ((int)(SendSignsOrder[0] as NonPCLEDSign).STime).ToString();
+                    SendNonPCLEDInfo[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignEffect] = ((int)(SendSignsOrder[0] as NonPCLEDSign).Eff).ToString();
+                    SendNonPCLEDInfo[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignEffectSpeed] = ((int)(SendSignsOrder[0] as NonPCLEDSign).EffSpeed).ToString();
+
+                    if (SendInfo.Dinfo.DType == DBType.IlligalParking)
+                        IlligalParkingDevice.Add(SendNonPCLEDInfo);
+                    else if (SendInfo.Dinfo.DType == DBType.SmartPlatform)
+                        SmartPlatformDevice.Add(SendNonPCLEDInfo);
+                }
+            }
+
+            Json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SmartPlatForm] = SmartPlatformDevice.ToString();
+            Json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_IlligalParking] = IlligalParkingDevice.ToString();
+
+            string url = PCLED.RequestInfo.ToLEDServer.ContorlURL(GlobalVariable.Instance().SysInfo.LEDServer_IP, GlobalVariable.Instance().SysInfo.LEDServer_Port);
+            WebClientRequest.ResponseData Res = WebClientRequest.RequestPost(url, Json);
+
+            if (Res.IsSuccess)
+            {
+                {
+                    string header = "확인";
+                    string content = $"전송 결과를 서버에 성공적으로 저장하였습니다.";
+                    string okbuttoncontent = "닫기";
+
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                }
+            }
+            else
+            {
+                {
+                    string header = "경고";
+                    string content = $"전송 결과를 서버에 저장하지 못하였습니다.";
+                    string okbuttoncontent = "닫기";
+
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+
+                    return;
+                }
+            }
         }
 
         void SendEventSign()

@@ -13,6 +13,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using Telerik.Windows.Controls;
+using static IctSkCommon.LED.PCLED;
 
 namespace IctSKLEDServer
 {
@@ -285,6 +286,74 @@ namespace IctSKLEDServer
                     $"(GROUP_ID, DEVICE_ID) " +
                     $"VALUES ('{dinfo.GroupID}', 'I_{dinfo.ID}') " +
                     $"ON DUPLICATE KEY UPDATE GROUP_ID = '{dinfo.GroupID}';";
+            }
+
+            public static string SendNonPCLEDSign(JObject Jreq)
+            {
+                JArray SmartPlatform = JArray.Parse(Jreq[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SmartPlatForm].ToString());
+                JArray IlligalParking = JArray.Parse(Jreq[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_IlligalParking].ToString());
+
+                string query = "";
+
+                query += "INSERT INTO tb_nonpcled_sign_info (DEVICE_ID, ROOM, TEXT, TEXTCOLOR, STAYTIME, EFFECT, EFFECTSPEED) ";
+
+                foreach (JObject json in SmartPlatform)
+                {
+                    query += $"SELECT 'S_{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_DeviceID].ToString()}', " +
+                        $"'{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignRoom].ToString()}', " +
+                        $"'{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignText].ToString()}', " +
+                        $"'{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignTextColor].ToString()}', " +
+                        $"'{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignStayTime].ToString()}', " +
+                        $"'{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignEffect].ToString()}', " +
+                        $"'{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignEffectSpeed].ToString()}' UNION ALL ";
+                }
+
+                foreach (JObject json in IlligalParking)
+                {
+                    query += $"SELECT 'I_{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_DeviceID].ToString()}', " +
+                        $"'{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignRoom].ToString()}', " +
+                        $"'{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignText].ToString()}', " +
+                        $"'{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignTextColor].ToString()}', " +
+                        $"'{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignStayTime].ToString()}', " +
+                        $"'{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignEffect].ToString()}', " +
+                        $"'{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SignEffectSpeed].ToString()}' UNION ALL ";
+                }
+
+                query = query.Substring(0, query.Length - 10);
+
+                query += "ON DUPLICATE KEY UPDATE " +
+                    "TEXT = VALUES(TEXT), " +
+                    "TEXTCOLOR = VALUES(TEXTCOLOR), " +
+                    "STAYTIME = VALUES(STAYTIME), " +
+                    "EFFECT = VALUES(EFFECT), " +
+                    "EFFECTSPEED = VALUES(EFFECTSPEED); ";
+
+                return query;
+            }
+
+            public static string SendNonPCLEDSignClear(JObject Jreq)
+            {
+                JArray SmartPlatform = JArray.Parse(Jreq[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_SmartPlatForm].ToString());
+                JArray IlligalParking = JArray.Parse(Jreq[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_IlligalParking].ToString());
+
+                string query = "";
+
+                query += "DELETE FROM tb_nonpcled_sign_info WHERE DEVICE_ID IN (";
+
+                foreach (JObject json in SmartPlatform)
+                {
+                    query += $"'S_{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_DeviceID].ToString()}', ";
+                }
+
+                foreach (JObject json in IlligalParking)
+                {
+                    query += $"'I_{json[RequestInfo.ToLEDServer.JsonKey.SendNonPCLEDSign_DeviceID].ToString()}', ";
+                }
+
+                query = query.Substring(0, query.Length - 2);
+                query += ");";
+
+                return query;
             }
         }
 

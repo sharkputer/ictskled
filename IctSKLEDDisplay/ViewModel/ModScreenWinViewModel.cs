@@ -563,18 +563,83 @@ namespace IctSKLEDDisplay.ViewModel
             set { _IlligalParking_EventViewHoldingTimeSec = value; OnPropertyChanged("IlligalParking_EventViewHoldingTimeSec"); }
         }
 
-        //BitmapImage _IlligalParking_EventWarningViewThumbNail = null;
-        //public BitmapImage IlligalParking_EventWarningViewThumbNail
-        //{
-        //    get { return _IlligalParking_EventWarningViewThumbNail; }
-        //    set { _IlligalParking_EventWarningViewThumbNail = value; OnPropertyChanged("IlligalParking_EventWarningViewThumbNail"); }
-        //}
-
         EventScreenCopy _IlligalParking_EventScreen = null;
         public EventScreenCopy IlligalParking_EventScreen
         {
             get { return _IlligalParking_EventScreen; }
             set { _IlligalParking_EventScreen = value; OnPropertyChanged("IlligalParking_EventScreen"); }
+        }
+
+        #endregion
+
+        #region [ 무단횡단 검지 ]
+
+        double _DetectJayWalk_EventViewHoldingTimeSec = 0;
+        public double DetectJayWalk_EventViewHoldingTimeSec
+        {
+            get { return _DetectJayWalk_EventViewHoldingTimeSec; }
+            set { _DetectJayWalk_EventViewHoldingTimeSec = value; OnPropertyChanged("DetectJayWalk_EventViewHoldingTimeSec"); }
+        }
+
+        EventScreenCopy _DetectJayWalk_EventScreen = null;
+        public EventScreenCopy DetectJayWalk_EventScreen
+        {
+            get { return _DetectJayWalk_EventScreen; }
+            set { _DetectJayWalk_EventScreen = value; OnPropertyChanged("DetectJayWalk_EventScreen"); }
+        }
+
+        #endregion
+
+        #region [ 운전자 검지 ]
+
+        double _DetectCar_EventViewHoldingTimeSec = 0;
+        public double DetectCar_EventViewHoldingTimeSec
+        {
+            get { return _DetectCar_EventViewHoldingTimeSec; }
+            set { _DetectCar_EventViewHoldingTimeSec = value; OnPropertyChanged("DetectCar_EventViewHoldingTimeSec"); }
+        }
+
+        EventScreenCopy _DetectCar_EventScreen = null;
+        public EventScreenCopy DetectCar_EventScreen
+        {
+            get { return _DetectCar_EventScreen; }
+            set { _DetectCar_EventScreen = value; OnPropertyChanged("DetectCar_EventScreen"); }
+        }
+
+        #endregion
+
+        #region [ 보행자 검지 ]
+
+        double _DetectPerson_EventViewHoldingTimeSec = 0;
+        public double DetectPerson_EventViewHoldingTimeSec
+        {
+            get { return _DetectPerson_EventViewHoldingTimeSec; }
+            set { _DetectPerson_EventViewHoldingTimeSec = value; OnPropertyChanged("DetectPerson_EventViewHoldingTimeSec"); }
+        }
+
+        EventScreenCopy _DetectPerson_EventScreen = null;
+        public EventScreenCopy DetectPerson_EventScreen
+        {
+            get { return _DetectPerson_EventScreen; }
+            set { _DetectPerson_EventScreen = value; OnPropertyChanged("DetectPerson_EventScreen"); }
+        }
+
+        #endregion
+
+        #region [ 이륜차 검지 ]
+
+        double _DetectMotorBike_EventViewHoldingTimeSec = 0;
+        public double DetectMotorBike_EventViewHoldingTimeSec
+        {
+            get { return _DetectMotorBike_EventViewHoldingTimeSec; }
+            set { _DetectMotorBike_EventViewHoldingTimeSec = value; OnPropertyChanged("DetectMotorBike_EventViewHoldingTimeSec"); }
+        }
+
+        EventScreenCopy _DetectMotorBike_EventScreen = null;
+        public EventScreenCopy DetectMotorBike_EventScreen
+        {
+            get { return _DetectMotorBike_EventScreen; }
+            set { _DetectMotorBike_EventScreen = value; OnPropertyChanged("DetectMotorBike_EventScreen"); }
         }
 
         #endregion
@@ -777,6 +842,74 @@ namespace IctSKLEDDisplay.ViewModel
 
         #endregion
 
+        #region [ 무단횡단 단속 ]
+
+        RelayCommand _DetectJayWalk_SetEventScreen = null;
+        public RelayCommand DetectJayWalk_SetEventScreen
+        {
+            get { return _DetectJayWalk_SetEventScreen ?? (_DetectJayWalk_SetEventScreen = new RelayCommand(OnDetectJayWalk_SetEventScreen)); }
+        }
+
+        void OnDetectJayWalk_SetEventScreen()
+        {
+            AddEventWin win = new AddEventWin(DetectJayWalk_EventScreen);
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+            win.ShowDialog();
+        }
+
+        #endregion
+
+        #region [ 운전자 단속 ]
+
+        RelayCommand _DetectCar_SetEventScreen = null;
+        public RelayCommand DetectCar_SetEventScreen
+        {
+            get { return _DetectCar_SetEventScreen ?? (_DetectCar_SetEventScreen = new RelayCommand(OnDetectCar_SetEventScreen)); }
+        }
+
+        void OnDetectCar_SetEventScreen()
+        {
+            AddEventWin win = new AddEventWin(DetectCar_EventScreen);
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+            win.ShowDialog();
+        }
+
+        #endregion
+
+        #region [ 보행자 단속 ]
+
+        RelayCommand _DetectPerson_SetEventScreen = null;
+        public RelayCommand DetectPerson_SetEventScreen
+        {
+            get { return _DetectPerson_SetEventScreen ?? (_DetectPerson_SetEventScreen = new RelayCommand(OnDetectPerson_SetEventScreen)); }
+        }
+
+        void OnDetectPerson_SetEventScreen()
+        {
+            AddEventWin win = new AddEventWin(DetectPerson_EventScreen);
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+            win.ShowDialog();
+        }
+
+        #endregion
+
+        #region [ 이륜차 단속 ]
+
+        RelayCommand _DetectMotorBike_SetEventScreen = null;
+        public RelayCommand DetectMotorBike_SetEventScreen
+        {
+            get { return _DetectMotorBike_SetEventScreen ?? (_DetectMotorBike_SetEventScreen = new RelayCommand(OnDetectMotorBike_SetEventScreen)); }
+        }
+
+        void OnDetectMotorBike_SetEventScreen()
+        {
+            AddEventWin win = new AddEventWin(DetectMotorBike_EventScreen);
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+            win.ShowDialog();
+        }
+
+        #endregion
+
         #endregion
 
         RelayCommand<ModScreenWin> _ModCmd;
@@ -920,6 +1053,18 @@ namespace IctSKLEDDisplay.ViewModel
             EventTile IllgalParkingTile = new EventTile(SelectedScreen.ViewIlligalParking);
             EventTiles.Add(IllgalParkingTile);
 
+            EventTile DetectJayWalkTile = new EventTile(SelectedScreen.ViewDetectJayWalk);
+            EventTiles.Add(DetectJayWalkTile);
+
+            EventTile DetectCarTile = new EventTile(SelectedScreen.ViewDetectCar);
+            EventTiles.Add(DetectCarTile);
+
+            EventTile DetectPersonTile = new EventTile(SelectedScreen.ViewDetectPerson);
+            EventTiles.Add(DetectPersonTile);
+
+            EventTile DetectMotorBikeTile = new EventTile(SelectedScreen.ViewDetectMotorBike);
+            EventTiles.Add(DetectMotorBikeTile);
+
             #endregion
 
             #region [ 정지선 위반 단속 ]
@@ -962,10 +1107,50 @@ namespace IctSKLEDDisplay.ViewModel
             #region [ 불법주정차 ]
 
             IlligalParking_EventViewHoldingTimeSec = SelectedScreen.ViewIlligalParking.ViewHoldingTimeSec;
-            IlligalParking_EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.StopLine),
+            IlligalParking_EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.Illigalparking),
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenAllJson(SelectedScreen.Name))),
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(SelectedScreen.Name))),
                 File.ReadAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(SelectedScreen.Name)));
+
+            #endregion
+
+            #region [ 무단횡단 검지 ]
+
+            DetectJayWalk_EventViewHoldingTimeSec = SelectedScreen.ViewDetectJayWalk.ViewHoldingTimeSec;
+            DetectJayWalk_EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectJayWalk),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventScreenAllJson(SelectedScreen.Name))),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventScreenEventAreaJson(SelectedScreen.Name))),
+                File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectJayWalk  .EventScreenBackgroundImage(SelectedScreen.Name)));
+
+            #endregion
+
+            #region [ 운전자 검지 ]
+
+            DetectCar_EventViewHoldingTimeSec = SelectedScreen.ViewDetectCar.ViewHoldingTimeSec;
+            DetectCar_EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectCar),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectCar.EventScreenAllJson(SelectedScreen.Name))),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectCar.EventScreenEventAreaJson(SelectedScreen.Name))),
+                File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectCar.EventScreenBackgroundImage(SelectedScreen.Name)));
+
+            #endregion
+
+            #region [ 보행자 검지 ]
+
+            DetectPerson_EventViewHoldingTimeSec = SelectedScreen.ViewDetectPerson.ViewHoldingTimeSec;
+            DetectPerson_EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectPerson),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenAllJson(SelectedScreen.Name))),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenEventAreaJson(SelectedScreen.Name))),
+                File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBackgroundImage(SelectedScreen.Name)));
+
+            #endregion
+
+            #region [ 이륜차 검지 ]
+
+            DetectMotorBike_EventViewHoldingTimeSec = SelectedScreen.ViewDetectMotorBike.ViewHoldingTimeSec;
+            DetectMotorBike_EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectMotorBike),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenAllJson(SelectedScreen.Name))),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenEventAreaJson(SelectedScreen.Name))),
+                File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBackgroundImage(SelectedScreen.Name)));
 
             #endregion
 

@@ -656,6 +656,36 @@ namespace IctSKLEDServer.Model
 
             #endregion
 
+            #region [ Send ]
+
+            static string ReqControl_SendNonPCLEDSign(JObject JsonReq)
+            {
+                bool IsSuccess = GlobalVariable.Instance().DBInfo_LED.ExcuteNonQuery(QueryStr.LED_DB.SendNonPCLEDSign(JsonReq));
+
+                if (!IsSuccess)
+                {
+                    throw new Exception("DB Exception");
+                }
+
+                JObject Json = PCLED.ResponseInfo.FromLEDServer.ResControl.GetResult(PCLED.ResponseInfo.FromLEDServer.ResControl.Code.Success);
+                return Json.ToString();
+            }
+
+            static string ReqControl_SendNonPCLEDSignClear (JObject JsonReq)
+            {
+                bool IsSuccess = GlobalVariable.Instance().DBInfo_LED.ExcuteNonQuery(QueryStr.LED_DB.SendNonPCLEDSignClear(JsonReq));
+
+                if (!IsSuccess)
+                {
+                    throw new Exception("DB Exception");
+                }
+
+                JObject Json = PCLED.ResponseInfo.FromLEDServer.ResControl.GetResult(PCLED.ResponseInfo.FromLEDServer.ResControl.Code.Success);
+                return Json.ToString();
+            }
+
+            #endregion
+
             static async Task HomeIndex(HttpContext ctx)
             {
                 LogFile.WriteLog($"Request to {ctx.Request.Url} Default", $"Request");
@@ -810,6 +840,16 @@ namespace IctSKLEDServer.Model
 
 
 
+                                break;
+                            }
+                        case PCLED.RequestInfo.ToLEDServer.Code.SendNonPCLEDSign:
+                            {
+                                Response = ReqControl_SendNonPCLEDSign(JReq);
+                                break;
+                            }
+                        case PCLED.RequestInfo.ToLEDServer.Code.SendNonPCLEDSignClear:
+                            {
+                                Response = ReqControl_SendNonPCLEDSignClear(JReq);
                                 break;
                             }
                         case PCLED.RequestInfo.ToLEDServer.Code.NonMatch:

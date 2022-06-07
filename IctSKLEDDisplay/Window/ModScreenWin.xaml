@@ -2080,6 +2080,306 @@
                             </telerik:RadTabControl>
                         </telerik:RadTabItem>
 
+                        <telerik:RadTabItem Header="무단횡단 검지">
+                            <telerik:RadTabControl>
+
+                                <telerik:RadTabItem Header="일반">
+
+                                    <ScrollViewer>
+
+                                        <Grid>
+
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="50"/>
+                                            </Grid.RowDefinitions>
+
+                                            <Grid   Grid.Row="0"
+                                            Margin="5">
+
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="200"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock  Text="이벤트 표출 유지 시간 (초) :"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Left"
+                                                Grid.Column="0"/>
+
+                                                <telerik:RadNumericUpDown   Grid.Column="1"
+                                                                            Minimum="0"
+                                                                            SmallChange="1"
+                                                                            NumberDecimalDigits="1"
+                                                                            Value="{Binding DetectJayWalk_EventViewHoldingTimeSec}"/>
+
+                                            </Grid>
+
+                                        </Grid>
+
+
+                                    </ScrollViewer>
+
+                                </telerik:RadTabItem>
+
+                                <telerik:RadTabItem Header="이벤트 화면">
+
+                                    <Grid>
+
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/>
+                                            <RowDefinition Height="50"/>
+                                        </Grid.RowDefinitions>
+
+                                        <telerik:GroupBox Grid.Row="0"
+                                                          Margin="5"
+                                                          Header="표출 예시">
+
+                                            <Image Margin="5"
+                                               Source="{Binding Path=DetectJayWalk_EventScreen.EventScreenThumbNail}"/>
+
+                                        </telerik:GroupBox>
+
+
+
+                                        <telerik:RadButton Width="70"
+                                                           Height="30"
+                                                           Content="편집하기"
+                                                           VerticalAlignment="Center"
+                                                           Grid.Row="1"
+                                                           Command="{Binding DetectJayWalk_SetEventScreen}"/>
+
+                                    </Grid>
+
+                                </telerik:RadTabItem>
+
+                            </telerik:RadTabControl>
+                        </telerik:RadTabItem>
+
+                        <telerik:RadTabItem Header="운전자 검지">
+                            <telerik:RadTabControl>
+
+                                <telerik:RadTabItem Header="일반">
+
+                                    <ScrollViewer>
+
+                                        <Grid>
+
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="50"/>
+                                            </Grid.RowDefinitions>
+
+                                            <Grid   Grid.Row="0"
+                                            Margin="5">
+
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="200"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock  Text="이벤트 표출 유지 시간 (초) :"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Left"
+                                                Grid.Column="0"/>
+
+                                                <telerik:RadNumericUpDown   Grid.Column="1"
+                                                                            Minimum="0"
+                                                                            SmallChange="1"
+                                                                            NumberDecimalDigits="1"
+                                                                            Value="{Binding DetectCar_EventViewHoldingTimeSec}"/>
+
+                                            </Grid>
+
+                                        </Grid>
+
+
+                                    </ScrollViewer>
+
+                                </telerik:RadTabItem>
+
+                                <telerik:RadTabItem Header="이벤트 화면">
+
+                                    <Grid>
+
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/>
+                                            <RowDefinition Height="50"/>
+                                        </Grid.RowDefinitions>
+
+                                        <telerik:GroupBox Grid.Row="0"
+                                                          Margin="5"
+                                                          Header="표출 예시">
+
+                                            <Image Margin="5"
+                                               Source="{Binding Path=DetectCar_EventScreen.EventScreenThumbNail}"/>
+
+                                        </telerik:GroupBox>
+
+
+
+                                        <telerik:RadButton Width="70"
+                                                           Height="30"
+                                                           Content="편집하기"
+                                                           VerticalAlignment="Center"
+                                                           Grid.Row="1"
+                                                           Command="{Binding DetectCar_SetEventScreen}"/>
+
+                                    </Grid>
+
+                                </telerik:RadTabItem>
+
+                            </telerik:RadTabControl>
+                        </telerik:RadTabItem>
+
+                        <telerik:RadTabItem Header="보행자 검지">
+                            <telerik:RadTabControl>
+
+                                <telerik:RadTabItem Header="일반">
+
+                                    <ScrollViewer>
+
+                                        <Grid>
+
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="50"/>
+                                            </Grid.RowDefinitions>
+
+                                            <Grid   Grid.Row="0"
+                                            Margin="5">
+
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="200"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock  Text="이벤트 표출 유지 시간 (초) :"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Left"
+                                                Grid.Column="0"/>
+
+                                                <telerik:RadNumericUpDown   Grid.Column="1"
+                                                                            Minimum="0"
+                                                                            SmallChange="1"
+                                                                            NumberDecimalDigits="1"
+                                                                            Value="{Binding DetectPerson_EventViewHoldingTimeSec}"/>
+
+                                            </Grid>
+
+                                        </Grid>
+
+
+                                    </ScrollViewer>
+
+                                </telerik:RadTabItem>
+
+                                <telerik:RadTabItem Header="이벤트 화면">
+
+                                    <Grid>
+
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/>
+                                            <RowDefinition Height="50"/>
+                                        </Grid.RowDefinitions>
+
+                                        <telerik:GroupBox Grid.Row="0"
+                                                          Margin="5"
+                                                          Header="표출 예시">
+
+                                            <Image Margin="5"
+                                               Source="{Binding Path=DetectPerson_EventScreen.EventScreenThumbNail}"/>
+
+                                        </telerik:GroupBox>
+
+
+
+                                        <telerik:RadButton Width="70"
+                                                           Height="30"
+                                                           Content="편집하기"
+                                                           VerticalAlignment="Center"
+                                                           Grid.Row="1"
+                                                           Command="{Binding DetectPerson_SetEventScreen}"/>
+
+                                    </Grid>
+
+                                </telerik:RadTabItem>
+
+                            </telerik:RadTabControl>
+                        </telerik:RadTabItem>
+
+                        <telerik:RadTabItem Header="이륜차 검지">
+                            <telerik:RadTabControl>
+
+                                <telerik:RadTabItem Header="일반">
+
+                                    <ScrollViewer>
+
+                                        <Grid>
+
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="50"/>
+                                            </Grid.RowDefinitions>
+
+                                            <Grid   Grid.Row="0"
+                                            Margin="5">
+
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="200"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock  Text="이벤트 표출 유지 시간 (초) :"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Left"
+                                                Grid.Column="0"/>
+
+                                                <telerik:RadNumericUpDown   Grid.Column="1"
+                                                                            Minimum="0"
+                                                                            SmallChange="1"
+                                                                            NumberDecimalDigits="1"
+                                                                            Value="{Binding DetectMotorBike_EventViewHoldingTimeSec}"/>
+
+                                            </Grid>
+
+                                        </Grid>
+
+
+                                    </ScrollViewer>
+
+                                </telerik:RadTabItem>
+
+                                <telerik:RadTabItem Header="이벤트 화면">
+
+                                    <Grid>
+
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/>
+                                            <RowDefinition Height="50"/>
+                                        </Grid.RowDefinitions>
+
+                                        <telerik:GroupBox Grid.Row="0"
+                                                          Margin="5"
+                                                          Header="표출 예시">
+
+                                            <Image Margin="5"
+                                               Source="{Binding Path=DetectMotorBike_EventScreen.EventScreenThumbNail}"/>
+
+                                        </telerik:GroupBox>
+
+
+
+                                        <telerik:RadButton Width="70"
+                                                           Height="30"
+                                                           Content="편집하기"
+                                                           VerticalAlignment="Center"
+                                                           Grid.Row="1"
+                                                           Command="{Binding DetectMotorBike_SetEventScreen}"/>
+
+                                    </Grid>
+
+                                </telerik:RadTabItem>
+
+                            </telerik:RadTabControl>
+                        </telerik:RadTabItem>
+
                     </telerik:RadTabControl>
 
                 </telerik:RadTabItem>
