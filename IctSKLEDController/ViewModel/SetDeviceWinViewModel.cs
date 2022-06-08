@@ -1972,7 +1972,7 @@ namespace IctSKLEDController.ViewModel
             JObject Json = new JObject();
 
             Json[PCLED.RequestInfo.ToLEDDisplay.JsonKey.Code] = ((int)RequestInfo.ToLEDDisplay.Code.ModEventIlligalParking).ToString();
-            Json[PCLED.RequestInfo.ToLEDDisplay.JsonKey.IlligalParking_HoldingTImeSec] = IlligalParking_EventViewHoldingTimeSec.ToString();
+            Json[PCLED.RequestInfo.ToLEDDisplay.JsonKey.IlligalParking_HoldingTimeSec] = IlligalParking_EventViewHoldingTimeSec.ToString();
 
             foreach (DeviceInfo dinfo in SelectedDeviceInfos)
             {

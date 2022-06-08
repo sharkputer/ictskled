@@ -74,12 +74,12 @@ namespace IctSKLEDController.ViewModel
                 {
                     case 0:
                         {
-                            ToolTip = "장비 삭제";
+                            ToolTip = "그룹 삭제";
                             break;
                         }
                     case 1:
                         {
-                            ToolTip = "그룹 삭제";
+                            ToolTip = "장비 삭제";
                             break;
                         }
                 }
@@ -98,12 +98,12 @@ namespace IctSKLEDController.ViewModel
                 {
                     case 0:
                         {
-                            ToolTip = "서버 수정";
+                            ToolTip = "그룹 수정";
                             break;
                         }
                     case 1:
                         {
-                            ToolTip = "그룹 수정";
+                            ToolTip = "장비 수정";
                             break;
                         }
                 }
