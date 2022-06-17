@@ -1516,7 +1516,7 @@ namespace IctSKLEDDisplay.Model
 
                     DateTime Now = DateTime.Now;
                     string SaveFolder = $@"{PathInfo.Root.Screen.Event.StopLine.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
-                    string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+                    string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fff")}.SKDATA";
 
                     PathInfo.ConfirmAndCreateFolder(SaveFolder);
 
@@ -1685,7 +1685,7 @@ namespace IctSKLEDDisplay.Model
 
                     DateTime Now = DateTime.Now;
                     string SaveFolder = $@"{PathInfo.Root.Screen.Event.DFS.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
-                    string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+                    string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fff")}.SKDATA";
 
                     PathInfo.ConfirmAndCreateFolder(SaveFolder);
 
@@ -1775,7 +1775,7 @@ namespace IctSKLEDDisplay.Model
 
                 DateTime Now = DateTime.Now;
                 string SaveFolder = $@"{PathInfo.Root.Screen.Event.IlligalParking.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
-                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fff")}.SKDATA";
 
                 PathInfo.ConfirmAndCreateFolder(SaveFolder);
 
@@ -1841,7 +1841,7 @@ namespace IctSKLEDDisplay.Model
 
                 DateTime Now = DateTime.Now;
                 string SaveFolder = $@"{PathInfo.Root.Screen.Event.DetectJayWalk.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}"; 
-                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fff")}.SKDATA";
 
                 PathInfo.ConfirmAndCreateFolder(SaveFolder);
 
@@ -1905,7 +1905,7 @@ namespace IctSKLEDDisplay.Model
 
                 DateTime Now = DateTime.Now;
                 string SaveFolder = $@"{PathInfo.Root.Screen.Event.DetectCar.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
-                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fff")}.SKDATA";
 
                 PathInfo.ConfirmAndCreateFolder(SaveFolder);
 
@@ -1969,7 +1969,7 @@ namespace IctSKLEDDisplay.Model
 
                 DateTime Now = DateTime.Now;
                 string SaveFolder = $@"{PathInfo.Root.Screen.Event.DetectPerson.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
-                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fff")}.SKDATA";
 
                 PathInfo.ConfirmAndCreateFolder(SaveFolder);
 
@@ -2033,7 +2033,7 @@ namespace IctSKLEDDisplay.Model
 
                 DateTime Now = DateTime.Now;
                 string SaveFolder = $@"{PathInfo.Root.Screen.Event.DetectMotorBike.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
-                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fff")}.SKDATA";
 
                 PathInfo.ConfirmAndCreateFolder(SaveFolder);
 
