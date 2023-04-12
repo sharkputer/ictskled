@@ -1,7 +1,0 @@
-(이벤트 도형)
-그림
-<iconPacks:PackIconFeatherIcons Kind="Image" />
-속도
-<iconPacks:PackIconIonicons Kind="SpeedometeriOS" />
-번호판
-<iconPacks:PackIconMaterial Kind="CardText" />
