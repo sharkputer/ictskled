@@ -1,6 +1,7 @@
 ﻿using IctSkCommon;
 using IctSkCommon.Client;
 using IctSkCommon.LED;
+using IctSkCommon.Utils;
 using IctSKLEDCommon;
 using IctSKLEDCommon.Model;
 using IctSKLEDCommon.Model.Device;
@@ -412,6 +413,8 @@ namespace IctSKLEDController
                     string okbuttoncontent = "확인";
 
                     IctSkCommon.Dialog.RadSimpleDialog.Alert(owner, header, content, okbuttoncontent);
+
+                    LogFile.WriteLog($"RefreshList Error\n(Message)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
 
                     return;
                 }

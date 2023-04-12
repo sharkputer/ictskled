@@ -1,0 +1,137 @@
+﻿<telerik:RadWindow  x:Class="IctSKLEDDisplay.Window.SystemWin"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:local="clr-namespace:IctSKLEDDisplay.Window"
+                    mc:Ignorable="d"
+                    xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+                    xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
+                    navigation:RadWindowInteropHelper.ShowInTaskbar="True"
+                    Header="시스템 설정" 
+                    Height="300" Width="500"
+                    ResizeMode="NoResize"
+                    x:Name="Win">
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="50"/>
+        </Grid.RowDefinitions>
+
+        <telerik:RadTabControl Grid.Row="0">
+
+            <telerik:RadTabItem Header="PC 재시작">
+
+                <Grid>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="50"/>
+                        <RowDefinition Height="50"/>
+                        <RowDefinition Height="50"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0"
+              Margin="5">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="PC 재시작 활성화 / 비활성화 :"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Left"
+                       Grid.Column="0"/>
+
+                        <telerik:RadToggleSwitchButton  IsChecked="{Binding PCRestart_IsActivate, Mode=TwoWay}"
+                                                Grid.Column="1"
+                                                        Name="SB_PCRestart_IsActivate"/>
+
+                    </Grid>
+
+                    <Grid Grid.Row="1"
+                          Margin="25,5,5,5"
+                          IsEnabled="{Binding ElementName=SB_PCRestart_IsActivate, Path=IsChecked}">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="시작 시각 :"
+                                               VerticalAlignment="Center"
+                                               HorizontalAlignment="Left"
+                                               Grid.Column="0"/>
+
+                        <telerik:RadTimeSpanPicker  Grid.Column="1"
+                                                    TimeSpanWatermarkContent="시간을 설정해주세요."
+                                                    StringFormat="h'시 'mm'분'"
+                                                    Value="{Binding PCRestart_RunTime, Mode=TwoWay}">
+
+                            <telerik:RadTimeSpanPicker.TimeSpanComponents>
+                                <telerik:HourTimeSpanComponent  Header="시"
+                                                                            Maximum="23"/>
+                                <telerik:MinuteTimeSpanComponent Header="분"
+                                                                             Maximum="59"
+                                                                             Step="1"/>
+                            </telerik:RadTimeSpanPicker.TimeSpanComponents>
+
+                        </telerik:RadTimeSpanPicker>
+
+
+                    </Grid>
+
+                    <Grid Grid.Row="2"
+                            Margin="5">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="PC 부팅 시 프로그램 자동 재시작"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Left"
+                                   Grid.Column="0"/>
+
+                        <CheckBox Grid.Column="1"
+                                  IsChecked="{Binding PCRestart_ProgramAutoStart, Mode=TwoWay}"/>
+
+                    </Grid>
+
+                </Grid>
+                
+            </telerik:RadTabItem>
+            
+        </telerik:RadTabControl>
+
+        <Grid Grid.Row="1"
+              Margin="5">
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+
+                <telerik:RadButton Width="50"
+                                   Height="30"
+                                   Content="저장"
+                                   VerticalAlignment="Center"
+                                   Command="{Binding ModCmd}"
+                                   CommandParameter="{Binding ElementName=Win}"
+                                   IsDefault="True"/>
+
+                <telerik:RadButton Width="50"
+                                   Height="30"
+                                   Content="취소"
+                                   VerticalAlignment="Center"
+                                   Command="{Binding CloseCmd}"
+                                   CommandParameter="{Binding ElementName=Win}"
+                                   IsCancel="True"
+                                   Margin="10,0,0,0"/>
+
+            </StackPanel>
+
+        </Grid>
+
+    </Grid>
+</telerik:RadWindow>

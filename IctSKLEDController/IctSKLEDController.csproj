@@ -41,7 +41,7 @@
     <StartupObject />
   </PropertyGroup>
   <PropertyGroup>
-    <ApplicationIcon>Icon.ico</ApplicationIcon>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="MahApps.Metro.IconPacks.BoxIcons, Version=4.0.0.0, Culture=neutral, PublicKeyToken=0c0d510f9915137a, processorArchitecture=MSIL">
@@ -163,7 +163,8 @@
     <Reference Include="Telerik.Windows.Documents.FormatProviders.Xaml">
       <HintPath>C:\Program Files (x86)\Progress\Telerik UI for WPF R2 2019\Binaries.NoXaml\WPF45\Telerik.Windows.Documents.FormatProviders.Xaml.dll</HintPath>
     </Reference>
-    <Reference Include="Telerik.Windows.Themes.Fluent">
+    <Reference Include="Telerik.Windows.Themes.Fluent, Version=2019.2.618.45, Culture=neutral, PublicKeyToken=5803cfa389c90ce7, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
       <HintPath>C:\Program Files (x86)\Progress\Telerik UI for WPF R2 2019\Binaries.NoXaml\WPF45\Telerik.Windows.Themes.Fluent.dll</HintPath>
     </Reference>
     <Reference Include="WindowsBase" />
@@ -176,6 +177,8 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Converter\LEDSignList2String.cs" />
+    <Compile Include="Converter\ScheduleInfo2Signs.cs" />
+    <Compile Include="Converter\ScheduleInterval2Visibility.cs" />
     <Compile Include="Model\SystemInfo.cs" />
     <Compile Include="ViewModel\AddModDeviceWinViewModel.cs" />
     <Compile Include="ViewModel\AddModGroupWinViewModel.cs" />
@@ -185,6 +188,8 @@
     <Compile Include="ViewModel\ModNonPCLEDSignViewModel.cs" />
     <Compile Include="ViewModel\ModPCLEDSignViewModel.cs" />
     <Compile Include="ViewModel\MultiSendResultWinViewModel.cs" />
+    <Compile Include="ViewModel\ScheduleSignAddWinViewModel.cs" />
+    <Compile Include="ViewModel\ScheduleSignWinViewModel.cs" />
     <Compile Include="ViewModel\SetDeviceWinViewModel.cs" />
     <Compile Include="Window\AddModDeviceWin.xaml.cs">
       <DependentUpon>AddModDeviceWin.xaml</DependentUpon>
@@ -210,8 +215,17 @@
     <Compile Include="Window\ReverseDateTimeWin.xaml.cs">
       <DependentUpon>ReverseDateTimeWin.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Window\ScheduleSignAddWin.xaml.cs">
+      <DependentUpon>ScheduleSignAddWin.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Window\ScheduleSignWin.xaml.cs">
+      <DependentUpon>ScheduleSignWin.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Window\SetDeviceWin.xaml.cs">
       <DependentUpon>SetDeviceWin.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Window\SetSingleDeviceWin.xaml.cs">
+      <DependentUpon>SetSingleDeviceWin.xaml</DependentUpon>
     </Compile>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -258,7 +272,19 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Window\ScheduleSignAddWin.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Window\ScheduleSignWin.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Window\SetDeviceWin.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Window\SetSingleDeviceWin.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -303,7 +329,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Icon.ico" />
+    <Resource Include="icon.ico" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

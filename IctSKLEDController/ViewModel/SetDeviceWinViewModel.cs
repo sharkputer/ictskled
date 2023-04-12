@@ -220,40 +220,44 @@ namespace IctSKLEDController.ViewModel
 
             public void ModSign(ModPCLEDSign win)
             {
-                PCLEDSign Copy = new PCLEDSign(OwnerWin, VM);
-
-                Copy.Name = win.vm.FileName;
-                Copy.Sign = win.vm.Sign;
-
-                JObject ReqJson = new JObject();
-                ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.Code] = ((int)PCLED.RequestInfo.ToLEDServer.Code.ModPCSign).ToString();
-                ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.SignIndex(Index)] = JObject.Parse(Copy.Serialization().ToString());
-
-                string url = PCLED.RequestInfo.ToLEDServer.ContorlURL(GlobalVariable.Instance().SysInfo.LEDServer_IP, GlobalVariable.Instance().SysInfo.LEDServer_Port);
-                WebClientRequest.ResponseData Res = WebClientRequest.RequestPost(url, ReqJson);
-
-                if (Res.IsSuccess)
+                if (!VM.IsSingleDevice)
                 {
-                    {
-                        string header = "확인";
-                        string content = $"문구가 서버에 저장되었습니다.";
-                        string okbuttoncontent = "닫기";
+                    PCLEDSign Copy = new PCLEDSign(OwnerWin, VM);
 
-                        IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                    Copy.Name = win.vm.FileName;
+                    Copy.Sign = win.vm.Sign;
+
+                    JObject ReqJson = new JObject();
+                    ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.Code] = ((int)PCLED.RequestInfo.ToLEDServer.Code.ModPCSign).ToString();
+                    ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.SignIndex(Index)] = JObject.Parse(Copy.Serialization().ToString());
+
+                    string url = PCLED.RequestInfo.ToLEDServer.ContorlURL(GlobalVariable.Instance().SysInfo.LEDServer_IP, GlobalVariable.Instance().SysInfo.LEDServer_Port);
+                    WebClientRequest.ResponseData Res = WebClientRequest.RequestPost(url, ReqJson);
+
+                    if (Res.IsSuccess)
+                    {
+                        {
+                            string header = "확인";
+                            string content = $"문구가 서버에 저장되었습니다.";
+                            string okbuttoncontent = "닫기";
+
+                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                        }
+                    }
+                    else
+                    {
+                        {
+                            string header = "경고";
+                            string content = $"서버에 문구 저장을 실패하였습니다.";
+                            string okbuttoncontent = "닫기";
+
+                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+
+                            return;
+                        }
                     }
                 }
-                else
-                {
-                    {
-                        string header = "경고";
-                        string content = $"서버에 문구 저장을 실패하였습니다.";
-                        string okbuttoncontent = "닫기";
 
-                        IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
-
-                        return;
-                    }
-                }
 
                 Name = win.vm.FileName;
                 Sign = win.vm.Sign;
@@ -336,49 +340,52 @@ namespace IctSKLEDController.ViewModel
 
             public void ModSign(ModNonPCLEDSign win)
             {
-                NonPCLEDSign Copy = new NonPCLEDSign(OwnerWin, VM);
-
-                Copy.Text = win.vm.Text;
-
-                Copy.TextColors.Clear();
-                foreach (char txtclr in win.vm.TextColor)
+                if (!VM.IsSingleDevice)
                 {
-                    Copy.TextColors.Add(NonPCLED.LEDCommon.Converter.String2TextColor(txtclr.ToString()));
-                }
+                    NonPCLEDSign Copy = new NonPCLEDSign(OwnerWin, VM);
 
-                Copy.STime = (NonPCLED.LEDCommon.StayTime)win.vm.SelectedIndexStayTime;
-                Copy.Eff = (NonPCLED.LEDCommon.Effect)win.vm.SelectedIndexEffect;
-                Copy.EffSpeed = (NonPCLED.LEDCommon.EffectSpeed)win.vm.SelectedIndexEffectSpeed;
+                    Copy.Text = win.vm.Text;
 
-                JObject ReqJson = new JObject();
-                ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.Code] = ((int)PCLED.RequestInfo.ToLEDServer.Code.ModNonPCSign).ToString();
-                ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.SignIndex(Index)] = JObject.Parse(Copy.Serialization().ToString());
-
-                string url = PCLED.RequestInfo.ToLEDServer.ContorlURL(GlobalVariable.Instance().SysInfo.LEDServer_IP, GlobalVariable.Instance().SysInfo.LEDServer_Port);
-                WebClientRequest.ResponseData Res = WebClientRequest.RequestPost(url, ReqJson);
-
-                if (Res.IsSuccess)
-                {
+                    Copy.TextColors.Clear();
+                    foreach (char txtclr in win.vm.TextColor)
                     {
-                        string header = "확인";
-                        string content = $"문구가 서버에 저장되었습니다.";
-                        string okbuttoncontent = "닫기";
-
-                        IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                        Copy.TextColors.Add(NonPCLED.LEDCommon.Converter.String2TextColor(txtclr.ToString()));
                     }
-                }
-                else
-                {
+
+                    Copy.STime = (NonPCLED.LEDCommon.StayTime)win.vm.SelectedIndexStayTime;
+                    Copy.Eff = (NonPCLED.LEDCommon.Effect)win.vm.SelectedIndexEffect;
+                    Copy.EffSpeed = (NonPCLED.LEDCommon.EffectSpeed)win.vm.SelectedIndexEffectSpeed;
+
+                    JObject ReqJson = new JObject();
+                    ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.Code] = ((int)PCLED.RequestInfo.ToLEDServer.Code.ModNonPCSign).ToString();
+                    ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.SignIndex(Index)] = JObject.Parse(Copy.Serialization().ToString());
+
+                    string url = PCLED.RequestInfo.ToLEDServer.ContorlURL(GlobalVariable.Instance().SysInfo.LEDServer_IP, GlobalVariable.Instance().SysInfo.LEDServer_Port);
+                    WebClientRequest.ResponseData Res = WebClientRequest.RequestPost(url, ReqJson);
+
+                    if (Res.IsSuccess)
                     {
-                        string header = "경고";
-                        string content = $"서버에 문구 저장을 실패하였습니다.";
-                        string okbuttoncontent = "닫기";
+                        {
+                            string header = "확인";
+                            string content = $"문구가 서버에 저장되었습니다.";
+                            string okbuttoncontent = "닫기";
 
-                        IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
-
-                        return;
+                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                        }
                     }
-                }
+                    else
+                    {
+                        {
+                            string header = "경고";
+                            string content = $"서버에 문구 저장을 실패하였습니다.";
+                            string okbuttoncontent = "닫기";
+
+                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+
+                            return;
+                        }
+                    }
+                }                
 
                 Text = win.vm.Text;
 
@@ -447,6 +454,7 @@ namespace IctSKLEDController.ViewModel
             #region [ Prop ]
 
             RadWindow OwnerWin = null;
+            public SetDeviceWinViewModel VM = null;
 
             public EventSignInfo EventSign = null;
 
@@ -510,53 +518,62 @@ namespace IctSKLEDController.ViewModel
 
             void ModEventSign()
             {
-                JObject ReqJson = new JObject();
-                ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.Code] = ((int)PCLED.RequestInfo.ToLEDServer.Code.ModEventSign).ToString();
-
-                JObject EventSignInfo = new JObject();
-                EventSignInfo[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignName] = Name;
-                EventSignInfo[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignAllJson] = EventSign.AllJsonTemp;
-                EventSignInfo[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignEventJson] = EventSign.EventJsonTemp;
-                EventSignInfo[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignBackgroundImageBase64] = Convert.ToBase64String(EventSign.BackgroundImageTemp);
-
-                ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignIndex(Index)] = EventSignInfo;
-
-                string url = PCLED.RequestInfo.ToLEDServer.ContorlURL(GlobalVariable.Instance().SysInfo.LEDServer_IP, GlobalVariable.Instance().SysInfo.LEDServer_Port);
-                WebClientRequest.ResponseData Res = WebClientRequest.RequestPost(url, ReqJson);
-
-                if (Res.IsSuccess)
+                if (!VM.IsSingleDevice)
                 {
+                    JObject ReqJson = new JObject();
+                    ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.Code] = ((int)PCLED.RequestInfo.ToLEDServer.Code.ModEventSign).ToString();
+
+                    JObject EventSignInfo = new JObject();
+                    EventSignInfo[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignName] = Name;
+                    EventSignInfo[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignAllJson] = EventSign.AllJsonTemp;
+                    EventSignInfo[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignEventJson] = EventSign.EventJsonTemp;
+                    EventSignInfo[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignBackgroundImageBase64] = Convert.ToBase64String(EventSign.BackgroundImageTemp);
+
+                    ReqJson[PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignIndex(Index)] = EventSignInfo;
+
+                    string url = PCLED.RequestInfo.ToLEDServer.ContorlURL(GlobalVariable.Instance().SysInfo.LEDServer_IP, GlobalVariable.Instance().SysInfo.LEDServer_Port);
+                    WebClientRequest.ResponseData Res = WebClientRequest.RequestPost(url, ReqJson);
+
+                    if (Res.IsSuccess)
                     {
-                        string header = "확인";
-                        string content = $"문구가 서버에 저장되었습니다.";
-                        string okbuttoncontent = "닫기";
+                        {
+                            string header = "확인";
+                            string content = $"문구가 서버에 저장되었습니다.";
+                            string okbuttoncontent = "닫기";
 
-                        IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
 
-                        EventSign.SaveTemp();
+                            EventSign.SaveTemp();
+                        }
+                    }
+                    else
+                    {
+                        {
+                            string header = "경고";
+                            string content = $"서버에 문구 저장을 실패하였습니다.";
+                            string okbuttoncontent = "닫기";
+
+                            IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
+
+                            EventSign.ClearValues();
+
+                            return;
+                        }
                     }
                 }
                 else
                 {
-                    {
-                        string header = "경고";
-                        string content = $"서버에 문구 저장을 실패하였습니다.";
-                        string okbuttoncontent = "닫기";
-
-                        IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent);
-
-                        EventSign.ClearValues();
-
-                        return;
-                    }
+                    EventSign.SaveTemp();
                 }
+                
             }
 
             #endregion
 
-            public LEDEventSign(RadWindow owner, EventSignInfo eventsign)
+            public LEDEventSign(RadWindow owner, SetDeviceWinViewModel vm, EventSignInfo eventsign)
             {
                 OwnerWin = owner;
+                VM = vm;
                 EventSign = eventsign;
                 Name = "문구 없음";
             }
@@ -638,7 +655,15 @@ namespace IctSKLEDController.ViewModel
         ObservableCollection<DeviceInfo> _SelectedDeviceInfos = new ObservableCollection<DeviceInfo>();
         public ObservableCollection<DeviceInfo> SelectedDeviceInfos
         {
-            get { return _SelectedDeviceInfos; }
+            get
+            {
+                if (IsSingleDevice)
+                {
+                    return new ObservableCollection<DeviceInfo>() { new DeviceInfo() { IP = $"{IP_A}.{IP_B}.{IP_C}.{IP_D}", Port = Port } };
+                }
+                else
+                    return _SelectedDeviceInfos;
+            }
         }
 
         #region [ 일반 문구 ]
@@ -929,6 +954,47 @@ namespace IctSKLEDController.ViewModel
         }
 
         #endregion
+
+        #endregion
+
+        #region [ 단일 전광판 설정용 ]
+
+        bool IsSingleDevice = false;
+
+        int _IP_A = 0;
+        public int IP_A
+        {
+            get { return _IP_A; }
+            set { _IP_A = value; OnPropertyChanged("IP_A"); }
+        }
+
+        int _IP_B = 0;
+        public int IP_B
+        {
+            get { return _IP_B; }
+            set { _IP_B = value; OnPropertyChanged("IP_B"); }
+        }
+
+        int _IP_C = 0;
+        public int IP_C
+        {
+            get { return _IP_C; }
+            set { _IP_C = value; OnPropertyChanged("IP_C"); }
+        }
+
+        int _IP_D = 0;
+        public int IP_D
+        {
+            get { return _IP_D; }
+            set { _IP_D = value; OnPropertyChanged("IP_D"); }
+        }
+
+        int _Port = 0;
+        public int Port
+        {
+            get { return _Port; }
+            set { _Port = value; OnPropertyChanged("Port"); }
+        }
 
         #endregion
 
@@ -1299,25 +1365,14 @@ namespace IctSKLEDController.ViewModel
 
         void InitUI()
         {
-            DeviceInfos = GlobalVariable.Instance().DeviceInfos;
+            if (!IsSingleDevice) 
+                DeviceInfos = GlobalVariable.Instance().DeviceInfos;
 
-            //for (int i = 1; i <= 10; i++)
-            //{
-            //    LEDSigns_PC.Add(new PCLEDSign(OwnerWin, this) { Index = i });
-            //}
-
-            //for (int i = 1; i <= 10; i++)
-            //{
-            //    LEDSigns_NonPC.Add(new NonPCLEDSign(OwnerWin, this) { Index = i });
-            //}
             InitPCLEDSign();
             InitNonPCLEDSign();
             InitEventSign();
             InitEventTile();
-            //for (int i = 1; i <= 10; i++)
-            //{
-            //    LEDEventSigns.Add(new LEDEventSign(OwnerWin) { Index = i });
-            //}
+
         }
 
         void InitPCLEDSign()
@@ -1327,6 +1382,9 @@ namespace IctSKLEDController.ViewModel
             {
                 LEDSigns_PC.Add(new PCLEDSign(OwnerWin, this) { Index = i });
             }
+
+            if (IsSingleDevice)
+                return;
 
             try
             {
@@ -1389,6 +1447,9 @@ namespace IctSKLEDController.ViewModel
                 LEDSigns_NonPC.Add(new NonPCLEDSign(OwnerWin, this) { Index = i });
             }
 
+            if (IsSingleDevice)
+                return;
+
             try
             {
                 JObject ReqJson = new JObject();
@@ -1444,8 +1505,11 @@ namespace IctSKLEDController.ViewModel
                 string eventjsonpath = $@"{EventSignFolder}\{eventsignindex}_{PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignEventJson}";
                 string backgroundimagepath = $@"{EventSignFolder}\{eventsignindex}_{PCLED.RequestInfo.ToLEDServer.JsonKey.EventSignBackgroundImageBase64}";
 
-                LEDEventSigns.Add(new LEDEventSign(OwnerWin, new EventSignInfo(alljsonpath, eventjsonpath, backgroundimagepath)) { Index = i });
+                LEDEventSigns.Add(new LEDEventSign(OwnerWin, this, new EventSignInfo(alljsonpath, eventjsonpath, backgroundimagepath)) { Index = i });
             }
+
+            if (IsSingleDevice)
+                return;
 
             try
             {
@@ -1485,7 +1549,7 @@ namespace IctSKLEDController.ViewModel
                         File.WriteAllText(eventjsonpath, eventjson.ToString());
                         File.WriteAllBytes(backgroundimagebase64path, Convert.FromBase64String(backgroundimagebase64));
 
-                        LEDEventSigns[i - 1] = new LEDEventSign(OwnerWin, new EventSignInfo(alljsonpath, eventjsonpath, backgroundimagebase64path)) { Index = i };
+                        LEDEventSigns[i - 1] = new LEDEventSign(OwnerWin, this, new EventSignInfo(alljsonpath, eventjsonpath, backgroundimagebase64path)) { Index = i };
                         LEDEventSigns[i - 1].Name = name;
                     }
                 }
@@ -1532,6 +1596,46 @@ namespace IctSKLEDController.ViewModel
                 et.TypeName = PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventType_IlligalParking;
                 et.IsActivate = true;
                 et.Position = 2;
+
+                EventTiles.Add(et);
+            }
+
+            {
+                EventTile et = new EventTile();
+                et.ViewName = "운전자 검지";
+                et.TypeName = PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventType_DetectCar;
+                et.IsActivate = true;
+                et.Position = 3;
+
+                EventTiles.Add(et);
+            }
+
+            {
+                EventTile et = new EventTile();
+                et.ViewName = "무단횡단 검지";
+                et.TypeName = PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventType_DetectJayWalk;
+                et.IsActivate = true;
+                et.Position = 4;
+
+                EventTiles.Add(et);
+            }
+
+            {
+                EventTile et = new EventTile();
+                et.ViewName = "이륜차 검지";
+                et.TypeName = PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventType_DetectMotorBike;
+                et.IsActivate = true;
+                et.Position = 5;
+
+                EventTiles.Add(et);
+            }
+
+            {
+                EventTile et = new EventTile();
+                et.ViewName = "보행자 검지";
+                et.TypeName = PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventType_DetectPerson;
+                et.IsActivate = true;
+                et.Position = 6;
 
                 EventTiles.Add(et);
             }
@@ -1627,6 +1731,9 @@ namespace IctSKLEDController.ViewModel
             win.Owner = OwnerWin;
             win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
             win.ShowDialog();
+
+            if (IsSingleDevice)
+                return;
 
             ////////////////////////////////////////////////
             /// 20220603 DB에 문구 저장 기능 추가
@@ -1972,7 +2079,7 @@ namespace IctSKLEDController.ViewModel
             JObject Json = new JObject();
 
             Json[PCLED.RequestInfo.ToLEDDisplay.JsonKey.Code] = ((int)RequestInfo.ToLEDDisplay.Code.ModEventIlligalParking).ToString();
-            Json[PCLED.RequestInfo.ToLEDDisplay.JsonKey.IlligalParking_HoldingTImeSec] = IlligalParking_EventViewHoldingTimeSec.ToString();
+            Json[PCLED.RequestInfo.ToLEDDisplay.JsonKey.IlligalParking_HoldingTimeSec] = IlligalParking_EventViewHoldingTimeSec.ToString();
 
             foreach (DeviceInfo dinfo in SelectedDeviceInfos)
             {
@@ -2080,9 +2187,10 @@ namespace IctSKLEDController.ViewModel
             InitUI();
         }
 
-        public SetDeviceWinViewModel(RadWindow owner)
+        public SetDeviceWinViewModel(RadWindow owner, bool issingle = false)
         {
             OwnerWin = owner;
+            IsSingleDevice = issingle;
 
             //for (int i = 1; i <= 10; i++)
             //{

@@ -80,6 +80,20 @@ namespace IctSKLEDController.ViewModel
             }
         }
 
+        RelayCommand _ReconnectAllLEDCmd;
+        public RelayCommand ReconnectAllLEDCmd
+        {
+            get { return _ReconnectAllLEDCmd ?? (_ReconnectAllLEDCmd = new RelayCommand(OnReconnectAllLED)); }
+        }
+
+        void OnReconnectAllLED()
+        {
+            foreach (DeviceInfo dinfo in DeviceInfos)
+            {
+                dinfo.StartCheckOnce();
+            }
+        }
+
         RelayCommand _RefreshListCmd;
         public RelayCommand RefreshListCmd
         {
@@ -99,20 +113,44 @@ namespace IctSKLEDController.ViewModel
 
         void OnModList()
         {
-            foreach (DeviceInfo dinfo in DeviceInfos)
-            {
-                dinfo.StopCheck();
-            }
+            //foreach (DeviceInfo dinfo in DeviceInfos)
+            //{
+            //    dinfo.StopCheck();
+            //}
 
             ModListWin win = new ModListWin();
             win.Owner = OwnerWin;
             win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
             win.ShowDialog();
 
-            foreach (DeviceInfo dinfo in DeviceInfos)
-            {
-                dinfo.StartCheck();
-            }
+            //foreach (DeviceInfo dinfo in DeviceInfos)
+            //{
+            //    dinfo.StartCheck();
+            //}
+        }
+
+        RelayCommand _SetSingleDeviceCmd;
+        public RelayCommand SetSingleDeviceCmd
+        {
+            get { return _SetSingleDeviceCmd ?? (_SetSingleDeviceCmd = new RelayCommand(OnSetSingleDevice)); }
+        }
+
+        void OnSetSingleDevice()
+        {
+            //foreach (DeviceInfo dinfo in DeviceInfos)
+            //{
+            //    dinfo.StopCheck();
+            //}
+
+            SetSingleDeviceWin win = new SetSingleDeviceWin();
+            win.Owner = OwnerWin;
+            win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            win.ShowDialog();
+
+            //foreach (DeviceInfo dinfo in DeviceInfos)
+            //{
+            //    dinfo.StartCheck();
+            //}
         }
 
         RelayCommand _SetDeviceCmd;
@@ -123,20 +161,34 @@ namespace IctSKLEDController.ViewModel
 
         void OnSetDevice()
         {
-            foreach (DeviceInfo dinfo in DeviceInfos)
-            {
-                dinfo.StopCheck();
-            }
+            //foreach (DeviceInfo dinfo in DeviceInfos)
+            //{
+            //    dinfo.StopCheck();
+            //}
 
             SetDeviceWin win = new SetDeviceWin();
             win.Owner = OwnerWin;
             win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
             win.ShowDialog();
 
-            foreach (DeviceInfo dinfo in DeviceInfos)
-            {
-                dinfo.StartCheck();
-            }
+            //foreach (DeviceInfo dinfo in DeviceInfos)
+            //{
+            //    dinfo.StartCheck();
+            //}
+        }
+
+        RelayCommand _SetScheduleCmd;
+        public RelayCommand SetScheduleCmd
+        {
+            get { return _SetScheduleCmd ?? (_SetScheduleCmd = new RelayCommand(OnSetSchedule)); }
+        }
+
+        void OnSetSchedule()
+        {
+            ScheduleSignWin win = new ScheduleSignWin();
+            win.Owner = OwnerWin;
+            win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            win.ShowDialog();
         }
 
         #endregion

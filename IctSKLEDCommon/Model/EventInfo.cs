@@ -10,6 +10,9 @@ namespace IctSKLEDCommon.Model
     {
         Picture,
         Speed,
-        LicensePlate
+        Speed2,
+        LicensePlate,
+        LicensePlate2,
+        Sound_dB,
     }
 }

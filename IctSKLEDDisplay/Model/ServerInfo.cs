@@ -110,7 +110,7 @@ namespace IctSKLEDDisplay.Model
             public string ScreenName
             {
                 get { return Screen.Name; }
-                set { Screen = GlobalVariable.Instance().ScreenInfos.First(x => x.Name == value); }
+                //set { Screen = GlobalVariable.Instance().ScreenInfos.First(x => x.Name == value); }
             }
 
             bool _IsActivate = true;
@@ -613,6 +613,26 @@ namespace IctSKLEDDisplay.Model
                             case PCLED.RequestInfo.ToLEDDisplay.Code.ModIlligalParkingEventSign:
                                 {
                                     screen.ViewIlligalParking.ModEventScreen(JReq);
+                                    break;
+                                }
+                            case PCLED.RequestInfo.ToLEDDisplay.Code.ModDetectCarEventSign:
+                                {
+                                    screen.ViewDetectCar.ModEventScreen(JReq);
+                                    break;
+                                }
+                            case PCLED.RequestInfo.ToLEDDisplay.Code.ModDetectJayWalkEventSign:
+                                {
+                                    screen.ViewDetectJayWalk.ModEventScreen(JReq);
+                                    break;
+                                }
+                            case PCLED.RequestInfo.ToLEDDisplay.Code.ModDetectMotorBikeEventSign:
+                                {
+                                    screen.ViewDetectMotorBike.ModEventScreen(JReq);
+                                    break;
+                                }
+                            case PCLED.RequestInfo.ToLEDDisplay.Code.ModDetectPersonEventSign:
+                                {
+                                    screen.ViewDetectPerson.ModEventScreen(JReq);
                                     break;
                                 }
                         }

@@ -29,8 +29,14 @@ namespace IctSKLEDCommon.Converter
                 geo.Geometry = Geometry.Parse((new PackIconFeatherIcons { Kind = PackIconFeatherIconsKind.Image }).Data);
             else if (type == EventFigureType.Speed)
                 geo.Geometry = Geometry.Parse((new PackIconIonicons { Kind = PackIconIoniconsKind.SpeedometeriOS }).Data);
+            else if (type == EventFigureType.Speed2)
+                geo.Geometry = Geometry.Parse((new PackIconIonicons { Kind = PackIconIoniconsKind.SpeedometeriOS }).Data);
             else if (type == EventFigureType.LicensePlate)
                 geo.Geometry = Geometry.Parse((new PackIconMaterial { Kind = PackIconMaterialKind.CardText }).Data);
+            else if (type == EventFigureType.LicensePlate2)
+                geo.Geometry = Geometry.Parse((new PackIconMaterial { Kind = PackIconMaterialKind.CardText }).Data);
+            else if (type == EventFigureType.Sound_dB)
+                geo.Geometry = Geometry.Parse((new PackIconFeatherIcons { Kind = PackIconFeatherIconsKind.Volume }).Data);
 
 
             DrawingGroup group = new DrawingGroup { Children = { geo }/*, Transform = type == TreeItemType.Device ? new RotateTransform(0) : new RotateTransform(180)*/ };

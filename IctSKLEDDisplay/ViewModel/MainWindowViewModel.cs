@@ -433,10 +433,42 @@ namespace IctSKLEDDisplay.ViewModel
                             SelectedScreenInfo.IsActivate = IsActivate;
                         }
 
+                        SelectedScreenInfo.ClearEvent();
+
                         break;
                     }
             }
         }
+
+        RelayCommand _QuickLoginCmd;
+        public RelayCommand QuickLoginCmd
+        {
+            get { return _QuickLoginCmd ?? (_QuickLoginCmd = new RelayCommand(OnQuickLoginCmd)); }
+        }
+
+        /// <summary>
+        /// 자동 로그인 단축키
+        /// </summary>
+        void OnQuickLoginCmd()
+        {
+            IsLogin = true;
+        }
+
+        RelayCommand _QuickLogoutCmd;
+        public RelayCommand QuickLogoutCmd
+        {
+            get { return _QuickLogoutCmd ?? (_QuickLogoutCmd = new RelayCommand(OnQuickLogoutCmd)); }
+        }
+
+        /// <summary>
+        /// 자동 로그인 단축키
+        /// </summary>
+        void OnQuickLogoutCmd()
+        {
+            IsLogin = false;
+        }
+
+
 
         #endregion
 
@@ -549,6 +581,30 @@ namespace IctSKLEDDisplay.ViewModel
                             SelectedScreenInfo.ViewIlligalParking.IsActivate = etile.IsActivate;
                             break;
                         }
+                    case Data.RequestInfo.EventCodeType.DetectJayWalk:
+                        {
+                            SelectedScreenInfo.ViewDetectJayWalk.ZIndex = etile.Position;
+                            SelectedScreenInfo.ViewDetectJayWalk.IsActivate = etile.IsActivate;
+                            break;
+                        }
+                    case Data.RequestInfo.EventCodeType.DetectCar:
+                        {
+                            SelectedScreenInfo.ViewDetectCar.ZIndex = etile.Position;
+                            SelectedScreenInfo.ViewDetectCar.IsActivate = etile.IsActivate;
+                            break;
+                        }
+                    case Data.RequestInfo.EventCodeType.DetectPerson:
+                        {
+                            SelectedScreenInfo.ViewDetectPerson.ZIndex = etile.Position;
+                            SelectedScreenInfo.ViewDetectPerson.IsActivate = etile.IsActivate;
+                            break;
+                        }
+                    case Data.RequestInfo.EventCodeType.DetectMotorBike:
+                        {
+                            SelectedScreenInfo.ViewDetectMotorBike.ZIndex = etile.Position;
+                            SelectedScreenInfo.ViewDetectMotorBike.IsActivate = etile.IsActivate;
+                            break;
+                        }
                 }
             }
 
@@ -622,6 +678,93 @@ namespace IctSKLEDDisplay.ViewModel
             File.WriteAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenAllJson(SelectedScreenInfo.Name), win.vm.IlligalParking_EventScreen.AllJson.ToString());
             File.WriteAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.IlligalParking_EventScreen.EventArea.ToString());
             File.WriteAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.IlligalParking_EventScreen.BackgroundImage);
+
+            SelectedScreenInfo.ViewIlligalParking.IsActivateEventSound = win.vm.IlligalParking_IsActivateEventSound;
+
+            if (win.vm.IlligalParking_EventSoundPath != null &&
+                win.vm.IlligalParking_EventSoundPath != "")
+            {
+                string Name = "";
+                string[] pathsplit = win.vm.IlligalParking_EventSoundPath.Split('\\');
+                Name = pathsplit[pathsplit.Length - 1];
+                string realpathsplit = PathInfo.Root.Screen.Event.IlligalParking.EventSoundPath(SelectedScreenInfo.Name, Name);
+                File.Copy(win.vm.IlligalParking_EventSoundPath, realpathsplit, true);
+                SelectedScreenInfo.ViewIlligalParking.EventSoundPath = realpathsplit;
+            }
+
+            SelectedScreenInfo.ViewIlligalParking.IsActivateOnlyShowRedSign = win.vm.IlligalParking_IsActivateOnlyShowRedSign;
+
+
+
+            #endregion
+
+            #region [ 무단횡단 ]
+
+            SelectedScreenInfo.ViewDetectJayWalk.ViewHoldingTimeSec = win.vm.DetectJayWalk_EventViewHoldingTimeSec;
+
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventScreenAllJson(SelectedScreenInfo.Name), win.vm.DetectJayWalk_EventScreen.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectJayWalk_EventScreen.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectJayWalk.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectJayWalk_EventScreen.BackgroundImage);
+
+            #endregion
+
+            #region [ 운전자 검지 ]
+
+            SelectedScreenInfo.ViewDetectCar.ViewHoldingTimeSec = win.vm.DetectCar_EventViewHoldingTimeSec;
+
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectCar.EventScreenAllJson(SelectedScreenInfo.Name), win.vm.DetectCar_EventScreen.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectCar.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectCar_EventScreen.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectCar.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectCar_EventScreen.BackgroundImage);
+
+            #endregion
+
+            #region [ 보행자 검지 ]
+
+            SelectedScreenInfo.ViewDetectPerson.ViewHoldingTimeSec = win.vm.DetectPerson_EventViewHoldingTimeSec;
+
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenAllJson(SelectedScreenInfo.Name), win.vm.DetectPerson_EventScreen.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectPerson_EventScreen.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectPerson_EventScreen.BackgroundImage);
+
+            #endregion
+
+            #region [ 이륜차 검지 ]
+
+            SelectedScreenInfo.ViewDetectMotorBike.ViewHoldingTimeSec = win.vm.DetectMotorBike_EventViewHoldingTimeSec;
+            SelectedScreenInfo.ViewDetectMotorBike.IsDoubleInfoMode = win.vm.DetectMotorBike_IsDoubleInfoMode;
+
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenAllJson(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventScreen.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventScreen.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventScreen.BackgroundImage);
+
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenAllJson(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventDoubleInfoScreen.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventDoubleInfoScreen.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventDoubleInfoScreen.BackgroundImage);
+
+            SelectedScreenInfo.ViewDetectMotorBike.IsActivateAfterSignPicture = win.vm.DetectMotorBike_IsActivateAfterSignPicture;
+
+            SelectedScreenInfo.ViewDetectMotorBike.AfterSigns.Clear();
+            for (int i = 0; i < win.vm.DetectMotorBike_AfterSignPictureTiles.Count; i++)
+            {
+                FileTile ftile = win.vm.DetectMotorBike_AfterSignPictureTiles.FirstOrDefault(x => x.Position == i);
+
+                if (ftile != null)
+                {
+                    string filepath = $@"{PathInfo.Root.Screen.Event.DetectMotorBike.AfterSignPictureFolder(SelectedScreenInfo.Name)}\{i}{ftile.Sign.SignFile.Extension}";
+                    if (!ftile.Sign.SignFile.FullName.Contains(filepath))
+                    {
+                        File.Copy(ftile.Sign.SignFile.FullName, filepath, true);
+                    }
+
+                    PCLED.SignInfo sign = new PCLED.SignInfo(filepath);
+                    sign.Itype = (PCLED.ImageType)ftile.SelectedIndexImageType;
+                    sign.ViewHoldingTimeSec = ftile.ViewHoldingTimeSec;
+                    sign.ViewSlideSpeed = PCLED.CollectConverter.Value2SlideTime(ftile.SlideSpeed);
+                    sign.VideoSpeed = PCLED.CollectConverter.Value2VideoSpeedRatio(ftile.VideoSpeed);
+
+                    SelectedScreenInfo.ViewDetectMotorBike.AfterSigns.Add(sign);
+                }
+            }
 
             #endregion
 

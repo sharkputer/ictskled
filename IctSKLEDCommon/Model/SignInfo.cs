@@ -24,8 +24,9 @@ namespace IctSKLEDCommon.Model
         #region [ Func ]
 
         #endregion
+        
 
-        public SignInfo()
+         public SignInfo()
         {
 
         }

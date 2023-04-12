@@ -16,6 +16,34 @@ namespace IctSKLEDCommon.Model
 {
     namespace Device
     {
+        public enum Protocol
+        {
+            /// <summary>
+            /// PC 전광판 기본 문구
+            /// </summary>
+            PCLED = 0,
+            /// <summary>
+            /// PC 전광판 차량 정지 신호 문구
+            /// </summary>
+            PCLEDStopLine = 1,
+            /// <summary>
+            /// 애드트로닉스
+            /// </summary>
+            Adtronic = 2,
+            /// <summary>
+            /// 다빛체
+            /// </summary>
+            Dabit = 3,
+            /// <summary>
+            /// 드림테크
+            /// </summary>
+            Dreamtech = 4,
+            /// <summary>
+            /// 씨예프시스템 LED
+            /// </summary>
+            CFS = 5,
+        }
+
         public enum PingState
         {
             None,
@@ -128,6 +156,14 @@ namespace IctSKLEDCommon.Model
                 set { _ProgramSt = value; OnPropertyChanged("ProgramSt"); }
             }
 
+            private DateTime _LastStatusCheckDT = DateTime.Now;
+            [JsonIgnore]
+            public DateTime LastStatusCheckDT
+            {
+                get { return _LastStatusCheckDT; }
+                set { _LastStatusCheckDT = value; OnPropertyChanged("LastStatusCheckDT"); }
+            }
+
             List<string> _SignsName = new List<string>();
             [JsonIgnore]
             public List<string> SignsName
@@ -190,44 +226,28 @@ namespace IctSKLEDCommon.Model
                 StartCheckPing();
             }
 
-            async void CheckPing()
+            async Task CheckPingOnce()
+            {
+                if (ConnectTest(IP, Port, TimeSpan.FromSeconds(5)))
+                {
+                    PingSt = PingState.Success;
+                }
+                else
+                {
+                    PingSt = PingState.Fail;
+                }
+
+                LastStatusCheckDT = DateTime.Now;
+            }
+
+            async Task CheckPing()
             {
                 DateTime CurrentThreadStartTime = DateTime.Now;
                 await Task.Delay(TimeSpan.FromSeconds(5));
 
                 while (DateTime.Compare(ThreadPingStateLastStart, CurrentThreadStartTime) <= 0)
                 {
-                    //try
-                    //{
-                    //    TcpClient client = new TcpClient();
-                    //    IAsyncResult result = client.BeginConnect(IP, Port, null, null);
-
-                    //    //Console.WriteLine($"{IP}:{Port} Testting Start");
-
-                    //    bool IsSuccess = result.AsyncWaitHandle.WaitOne(TimeSpan.FromSeconds(5),);
-
-                    //    if (IsSuccess)
-                    //        PingSt = PingState.Success;
-                    //    else
-                    //        PingSt = PingState.Fail;
-
-                    //}
-                    //catch(Exception ex)
-                    //{
-                    //    PingSt = PingState.Fail;
-                    //}
-
-                    if (ConnectTest(IP, Port, TimeSpan.FromSeconds(5)))
-                    {
-                        PingSt = PingState.Success;
-                    }
-                    else
-                    {
-                        PingSt = PingState.Fail;
-                    }
-
-                    
-
+                    await CheckPingOnce();
                     await Task.Delay(TimeSpan.FromSeconds(5));
                     //Thread.Sleep(TimeSpan.FromSeconds(2));
                 }
@@ -292,46 +312,51 @@ namespace IctSKLEDCommon.Model
                 StartCheckProgram();
             }
 
-            async void CheckProgram()
+            async Task CheckProgramOnce()
+            {
+                try
+                {
+                    JObject ReqJson = new JObject();
+                    ReqJson[PCLED.RequestInfo.ToLEDDisplay.JsonKey.Code] = $"{(int)PCLED.RequestInfo.ToLEDDisplay.Code.CheckProgram}";
+                    WebClientRequest.ResponseData Res = WebClientRequest.RequestPost(PCLED.RequestInfo.ToLEDDisplay.ControlURL(IP, Port), ReqJson);
+
+                    if (!Res.IsSuccess)
+                    {
+                        ProgramSt = ProgramState.Fail;
+                    }
+                    else
+                    {
+                        JObject ResJson = JObject.Parse(Res.Response);
+
+                        if (ResJson[PCLED.ResponseInfo.FromLEDDisplay.JsonKey.ResultCode].ToString() ==
+                            $"{(int)PCLED.ResponseInfo.FromLEDDisplay.Code.Success}")
+                        {
+                            ProgramSt = ProgramState.Success;
+                        }
+                        else
+                        {
+                            ProgramSt = ProgramState.Fail;
+                        }
+                    }
+
+
+
+                }
+                catch (Exception ex)
+                {
+                    ProgramSt = ProgramState.Fail;
+                }
+                LastStatusCheckDT = DateTime.Now;
+            }
+
+            async Task CheckProgram()
             {
                 DateTime CurrentThreadStartTime = DateTime.Now;
                 await Task.Delay(TimeSpan.FromMinutes(1));
 
                 while (DateTime.Compare(ThreadProgramStateLastStart, CurrentThreadStartTime) <= 0)
                 {
-                    try
-                    {
-                        JObject ReqJson = new JObject();
-                        ReqJson[PCLED.RequestInfo.ToLEDDisplay.JsonKey.Code] = $"{(int)PCLED.RequestInfo.ToLEDDisplay.Code.CheckProgram}";
-                        WebClientRequest.ResponseData Res = WebClientRequest.RequestPost(PCLED.RequestInfo.ToLEDDisplay.ControlURL(IP, Port), ReqJson);
-
-                        if (!Res.IsSuccess)
-                        {
-                            ProgramSt = ProgramState.Fail;
-                        }
-                        else
-                        {
-                            JObject ResJson = JObject.Parse(Res.Response);
-
-                            if (ResJson[PCLED.ResponseInfo.FromLEDDisplay.JsonKey.ResultCode].ToString() ==
-                                $"{(int)PCLED.ResponseInfo.FromLEDDisplay.Code.Success}")
-                            {
-                                ProgramSt = ProgramState.Success;
-                            }
-                            else
-                            {
-                                ProgramSt = ProgramState.Fail;
-                            }
-                        }
-
-                        
-
-                    }
-                    catch (Exception ex)
-                    {
-                        ProgramSt = ProgramState.Fail;
-                    }
-
+                    await CheckProgramOnce();
                     await Task.Delay(TimeSpan.FromMinutes(1));
                     //Thread.Sleep(TimeSpan.FromSeconds(2));
                 }
@@ -345,6 +370,12 @@ namespace IctSKLEDCommon.Model
                 RestartCheckProgram();
             }
 
+            public void StartCheckOnce()
+            {
+                Task.Run(() => CheckPingOnce());
+                Task.Run(() => CheckProgramOnce());
+            }
+
             public void StopCheck()
             {
                 StopCheckPing();
@@ -353,7 +384,8 @@ namespace IctSKLEDCommon.Model
 
             void InitUI()
             {
-                StartCheck();
+                //StartCheck();
+                StartCheckOnce();
             }
 
             #endregion

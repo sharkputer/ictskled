@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -70,6 +71,37 @@ namespace IctSKLEDCommon
                     return result;
                 }
             }
+        }
+    }
+
+    public class GlobalVariable
+    {
+        #region [ Singleton ]
+
+        private static GlobalVariable _Instance;
+        private static readonly object locker = new object();
+
+        public static GlobalVariable Instance()
+        {
+            lock (locker)
+            {
+                if (_Instance == null)
+                    _Instance = new GlobalVariable();
+
+                return _Instance;
+            }
+        }
+        #endregion
+
+        #region [ Prop ]
+
+        public CultureInfo CurrentCulture = new CultureInfo("ko-KR");
+
+        #endregion
+
+        public GlobalVariable()
+        {
+
         }
     }
 }

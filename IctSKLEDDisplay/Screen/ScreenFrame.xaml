@@ -30,21 +30,22 @@
 
     <Grid x:Name="Screen" Background="Black">
         <ItemsControl ItemsSource="{Binding Viewers}"
-                      Opacity="{Binding CurrentBrightness}">
+                      Opacity="{Binding CurrentBrightness}"
+                      Name="Test2">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <Grid/>
+                    <Grid />
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <!--<Grid Background="Black">
-                        <ContentControl Content="{Binding View}"/>
-                    </Grid>-->
                     <ContentControl Content="{Binding View}"/>
+
                 </DataTemplate>
+                
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+        
     </Grid>
 
     <Window.Height>

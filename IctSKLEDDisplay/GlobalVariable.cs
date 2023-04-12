@@ -169,6 +169,7 @@ namespace IctSKLEDDisplay
                         public static string EventScreenAllJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.AllJson}"; }
                         public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
                         public static string EventScreenEventAreaJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
+                        public static string EventSoundPath(string Name, string SoundFileName) { return $@"{EventScreenFolder(Name)}\{SoundFileName}"; }
                     }
 
                     public static class DetectJayWalk
@@ -205,7 +206,23 @@ namespace IctSKLEDDisplay
                         public static string EventScreenAllJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.AllJson}"; }
                         public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
                         public static string EventScreenEventAreaJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
+                        public static string EventDoubleInfoScreenFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectMotorBike)}\EventDoubleInfoScreen"; }
+                        public static string EventDoubleInfoScreenAllJson(string Name) { return $@"{EventDoubleInfoScreenFolder(Name)}\{EventScreen.AllJson}"; }
+                        public static string EventDoubleInfoScreenBackgroundImage(string Name) { return $@"{EventDoubleInfoScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
+                        public static string EventDoubleInfoScreenEventAreaJson(string Name) { return $@"{EventDoubleInfoScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
+                        public static string AfterSignPictureFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectMotorBike)}\AfterSignPicture"; }
+                        public static string AfterSignPictureInfoJson(string Name) { return $@"{AfterSignPictureFolder(Name)}\AfterSignPictureInfo.json"; }
+
                     }
+
+                    //public static class DetectMotorBikeSpeed
+                    //{
+                    //    public static string ResultFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectMotorBikeSpeed)}\Result"; }
+                    //    public static string EventScreenFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectMotorBikeSpeed)}\EventScreen"; }
+                    //    public static string EventScreenAllJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.AllJson}"; }
+                    //    public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
+                    //    public static string EventScreenEventAreaJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
+                    //}
 
                     static class EventScreen
                     {

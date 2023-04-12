@@ -245,9 +245,19 @@ namespace IctSKLEDCommon.ViewModel
                         ToolTip = "속도 영역";
                         break;
                     }
+                case EventFigureType.Speed2:
+                    {
+                        ToolTip = "속도 영역2";
+                        break;
+                    }
                 case EventFigureType.LicensePlate:
                     {
                         ToolTip = "번호판 영역";
+                        break;
+                    }
+                case EventFigureType.LicensePlate2:
+                    {
+                        ToolTip = "번호판 영역2";
                         break;
                     }
             }
@@ -464,9 +474,24 @@ namespace IctSKLEDCommon.ViewModel
                                 fig.Text = "(99)";
                                 break;
                             }
+                        case EventFigureType.Speed2:
+                            {
+                                fig.Text = "(99)_2nd";
+                                break;
+                            }
                         case EventFigureType.LicensePlate:
                             {
                                 fig.Text = "(123가 1234)";
+                                break;
+                            }
+                        case EventFigureType.LicensePlate2:
+                            {
+                                fig.Text = "(123가 1234)_2nd";
+                                break;
+                            }
+                        case EventFigureType.Sound_dB:
+                            {
+                                fig.Text = "(dB)";
                                 break;
                             }
                     }
@@ -752,7 +777,9 @@ namespace IctSKLEDCommon.ViewModel
 
             JArray PictureArea = new JArray();
             JArray SpeedArea = new JArray();
+            JArray SpeedArea2 = new JArray();
             JArray LicensePlateArea = new JArray();
+            JArray LicensePlateArea2 = new JArray();
 
             foreach (NodeViewModelBase EditShape in EditShapeInfos.Items)
             {
@@ -780,6 +807,15 @@ namespace IctSKLEDCommon.ViewModel
 
                             SpeedArea.Add(EditShapeJson);
                         }
+                        else if ((EditShape as ESEventFigure).EventType == EventFigureType.Speed2)
+                        {
+                            EditShapeJson["FontFamily"] = (EditShape as ESEventFigure).FontFamily.ToString();
+                            EditShapeJson["FontWeight"] = (EditShape as ESEventFigure).FontWeight.ToString();
+                            EditShapeJson["TextColor"] = (EditShape as ESEventFigure).TextColor.Color.ToString();
+                            EditShapeJson["BackgroundColor"] = (EditShape as ESEventFigure).BackgroundColor.Color.ToString();
+
+                            SpeedArea2.Add(EditShapeJson);
+                        }
                         else if ((EditShape as ESEventFigure).EventType == EventFigureType.LicensePlate)
                         {
                             EditShapeJson["FontFamily"] = (EditShape as ESEventFigure).FontFamily.ToString();
@@ -789,13 +825,24 @@ namespace IctSKLEDCommon.ViewModel
 
                             LicensePlateArea.Add(EditShapeJson);
                         }
+                        else if ((EditShape as ESEventFigure).EventType == EventFigureType.LicensePlate2)
+                        {
+                            EditShapeJson["FontFamily"] = (EditShape as ESEventFigure).FontFamily.ToString();
+                            EditShapeJson["FontWeight"] = (EditShape as ESEventFigure).FontWeight.ToString();
+                            EditShapeJson["TextColor"] = (EditShape as ESEventFigure).TextColor.Color.ToString();
+                            EditShapeJson["BackgroundColor"] = (EditShape as ESEventFigure).BackgroundColor.Color.ToString();
+
+                            LicensePlateArea2.Add(EditShapeJson);
+                        }
                     }
                 }
             }
 
             Json["Picture"] = PictureArea;
             Json["Speed"] = SpeedArea;
+            Json["Speed2"] = SpeedArea2;
             Json["LicensePlate"] = LicensePlateArea;
+            Json["LicensePlate2"] = LicensePlateArea2;
 
             //return PathInfo.WriteNewFile($@"{Path}\{PathInfo.EventScreen.EventAreaJson}", Json.ToString());
             ESign.EventJsonTemp = Json;

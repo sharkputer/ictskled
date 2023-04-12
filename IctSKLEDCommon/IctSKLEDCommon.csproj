@@ -160,12 +160,14 @@
     <Compile Include="Converter\EditShape2Info.cs" />
     <Compile Include="Converter\EditShape2Visibility.cs" />
     <Compile Include="Converter\EventFigureType2Icon.cs" />
+    <Compile Include="Converter\LEDProtocol2Name.cs" />
     <Compile Include="Converter\LogInOut2PackIcon.cs" />
     <Compile Include="Converter\LogInOut2Tooltip.cs" />
     <Compile Include="Converter\LogInOut2Visibility.cs" />
     <Compile Include="Converter\Null2Boolean.cs" />
     <Compile Include="Converter\Null2Param.cs" />
     <Compile Include="Converter\Null2Visibility.cs" />
+    <Compile Include="Converter\ScheduleStatus2Message.cs" />
     <Compile Include="Converter\SolidColorBrush2MColor.cs" />
     <Compile Include="GlobalVariable.cs" />
     <Compile Include="Model\DeviceInfo.cs" />
@@ -174,6 +176,7 @@
     <Compile Include="Model\EventSignInfo.cs" />
     <Compile Include="Model\GroupInfo.cs" />
     <Compile Include="Model\ReserveSignInfo.cs" />
+    <Compile Include="Model\ScheduleInfo.cs" />
     <Compile Include="Model\SignInfo.cs" />
     <Compile Include="Model\SiteInfo.cs" />
     <Compile Include="Model\UserInfo.cs" />

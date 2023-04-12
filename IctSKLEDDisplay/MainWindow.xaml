@@ -34,6 +34,16 @@
 
     </telerik:RadWindow.Resources>
 
+    <telerik:RadWindow.InputBindings>
+        <KeyBinding Modifiers="Ctrl+Shift"
+                    Key="Q"
+                    Command="{Binding QuickLoginCmd}"/>
+
+        <KeyBinding Modifiers="Ctrl"
+                    Key="Q"
+                    Command="{Binding QuickLogoutCmd}"/>
+    </telerik:RadWindow.InputBindings>
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="50"/>

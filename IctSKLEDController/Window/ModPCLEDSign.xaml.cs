@@ -13,7 +13,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using Telerik.Windows.Controls;
-using static IctSKLEDController.ViewModel.SetDeviceWinViewModel;
 
 namespace IctSKLEDController.Window
 {
@@ -24,7 +23,7 @@ namespace IctSKLEDController.Window
     {
         public ModPCLEDSignViewModel vm = null;
 
-        public ModPCLEDSign(PCLEDSign sign)
+        public ModPCLEDSign(SetDeviceWinViewModel.PCLEDSign sign)
         {
             InitializeComponent();
 

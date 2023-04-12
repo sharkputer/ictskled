@@ -1,0 +1,295 @@
+﻿<telerik:RadWindow  x:Class="IctSKLEDController.Window.ScheduleSignWin"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:local="clr-namespace:IctSKLEDController.Window"
+                    xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+                    xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
+                    navigation:RadWindowInteropHelper.ShowInTaskbar="True"
+                    mc:Ignorable="d"
+                    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+                    xmlns:IctSKLEDCommonConverter="clr-namespace:IctSKLEDCommon.Converter;assembly=IctSKLEDCommon"
+                    xmlns:IctSKLEDControllerConverter="clr-namespace:IctSKLEDController.Converter"
+                    Header="스케줄 정보" Height="450" Width="800">
+
+    <telerik:RadWindow.Resources>
+        <IctSKLEDCommonConverter:ScheduleStatus2Message x:Key="ScheduleStatus2Message"/>
+        <IctSKLEDCommonConverter:LEDProtocol2Name x:Key="LEDProtocol2Name"/>
+        <IctSKLEDControllerConverter:ScheduleInfo2Signs x:Key="ScheduleInfo2Signs"/>
+    </telerik:RadWindow.Resources>
+
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+
+        <Grid Margin="5"
+              Grid.Row="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="1"
+                                    BorderThickness="1,0,1,1"
+                                    BorderBrush="#BEA2C2"
+                                    Margin="2,-3,2,2">
+                <Grid Margin="5,8,5,5">
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="40"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right">
+
+                        <telerik:RadButton Width="30"
+                                       Height="30"
+                                       Margin="5"
+                                           Command="{Binding AddScheduleCmd}">
+                            <iconPacks:PackIconIonicons Kind="AddCircleOutlineiOS" />
+                        </telerik:RadButton>
+
+                        <telerik:RadButton Width="30"
+                                       Height="30"
+                                       Margin="5"
+                                           Command="{Binding DelScheduleCmd}">
+                            <iconPacks:PackIconIonicons Kind="RemoveCircleOutlineiOS" />
+                        </telerik:RadButton>
+
+                    </StackPanel>
+
+                    <telerik:RadGridView Margin="2"
+                                         Name="RGV_ScheduleInfos"
+                                     Grid.Row="1"
+                                     RowIndicatorVisibility="Collapsed"
+                                     ShowGroupPanel="False"
+                                     IsSynchronizedWithCurrentItem="True"
+                                     IsFilteringAllowed="False"
+                                     AutoGenerateColumns="False"
+                                     SelectionMode="Single"
+                                     IsReadOnly="True"
+                                     ItemsSource="{Binding ScheduleInfos}"
+                                     SelectedItem="{Binding SelectedScheduleInfo}">
+                        <telerik:RadGridView.Columns>
+
+                            <telerik:GridViewDataColumn Header="스케줄 이름"
+                                                    HeaderTextAlignment="Center"
+                                                    TextAlignment="Center"
+                                                    DataMemberBinding="{Binding ScheduleName}"/>
+
+                            <telerik:GridViewDataColumn Header="스케줄 형태"
+                                                    HeaderTextAlignment="Center"
+                                                    TextAlignment="Center"
+                                                    DataMemberBinding="{Binding ScheduleInterval}"/>
+
+                            <telerik:GridViewDataColumn Header="현재 상태"
+                                                    HeaderTextAlignment="Center"
+                                                    TextAlignment="Center"
+                                                    DataMemberBinding="{Binding ScheduleState, Converter={StaticResource ScheduleStatus2Message}}"/>
+
+                            <telerik:GridViewDataColumn Header="스케줄 등록일"
+                                                    HeaderTextAlignment="Center"
+                                                    TextAlignment="Center"
+                                                    DataMemberBinding="{Binding ScheduleRegDate, StringFormat='yyyy년 MM월 dd일 HH시 mm분'}"/>
+
+                            <telerik:GridViewDataColumn Header="스케줄 시작일"
+                                                    HeaderTextAlignment="Center"
+                                                    TextAlignment="Center"
+                                                    DataMemberBinding="{Binding ScheduleStartDate, StringFormat='yyyy년 MM월 dd일 HH시 mm분'}"/>
+
+                            <telerik:GridViewDataColumn Header="스케줄 종료일"
+                                                    HeaderTextAlignment="Center"
+                                                    TextAlignment="Center"
+                                                    DataMemberBinding="{Binding ScheduleEndDate, StringFormat='yyyy년 MM월 dd일 HH시 mm분'}"/>
+
+                            <telerik:GridViewDataColumn Header="프로토콜 형태"
+                                                    HeaderTextAlignment="Center"
+                                                    TextAlignment="Center"
+                                                    DataMemberBinding="{Binding SendProtocol, Converter={StaticResource LEDProtocol2Name}}"/>
+
+                            <telerik:GridViewDataColumn Header="등록 게정"
+                                                    HeaderTextAlignment="Center"
+                                                    TextAlignment="Center"
+                                                    DataMemberBinding="{Binding UserName}"/>
+
+                        </telerik:RadGridView.Columns>
+                    </telerik:RadGridView>
+
+                </Grid>
+                <!--<ContentControl />-->
+            </Border>
+
+            <Border Grid.Row="0"
+                                    BorderThickness="1"
+                                    CornerRadius="5"
+                                    BorderBrush="#BEA2C2"
+                                    Background="#3d313f">
+                <!--3d313f-->
+                <!--BEA2C2-->
+                <TextBlock Text="스케줄 리스트"
+                                           FontWeight="Bold"
+                                           Margin="4,3,4,3"
+                           Foreground="White"/>
+                <Border.Effect>
+                    <DropShadowEffect ShadowDepth="2"
+                                                      Direction="270"
+                                                      Color="#BEA2C2"
+                                                      Opacity="0.3"
+                                                      BlurRadius="5"/>
+                </Border.Effect>
+            </Border>
+        </Grid>
+
+        <Grid Margin="5"
+              Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="1"
+                                    BorderThickness="1,0,1,1"
+                                    BorderBrush="#BEA2C2"
+                                    Margin="2,-3,2,2">
+                <Grid Margin="5,8,5,5">
+                    <telerik:RadTabControl>
+                        <telerik:RadTabItem Header="전송 전광판">
+                            <telerik:RadGridView Margin="2"
+                                     Grid.Row="1"
+                                     RowIndicatorVisibility="Collapsed"
+                                     ShowGroupPanel="False"
+                                     IsSynchronizedWithCurrentItem="True"
+                                     IsFilteringAllowed="False"
+                                     AutoGenerateColumns="False"
+                                     SelectionMode="Single"
+                                     IsReadOnly="True"
+                                     ItemsSource="{Binding ElementName=RGV_ScheduleInfos, Path=SelectedItem.SendDevices}">
+                                <telerik:RadGridView.Columns>
+
+                                    <telerik:GridViewDataColumn Header="그룹 명"
+                                                            HeaderTextAlignment="Center"
+                                                            TextAlignment="Center"
+                                                                DataMemberBinding="{Binding Group.Name}"/>
+
+                                    <telerik:GridViewDataColumn Header="사이트 ID"
+                                                            HeaderTextAlignment="Center"
+                                                            TextAlignment="Center"
+                                                                DataMemberBinding="{Binding Site.ID}"/>
+
+                                    <telerik:GridViewDataColumn Header="사이트 명"
+                                                            HeaderTextAlignment="Center"
+                                                            TextAlignment="Center"
+                                                                DataMemberBinding="{Binding Site.Name}"/>
+
+                                    <telerik:GridViewDataColumn Header="장비 명"
+                                                            HeaderTextAlignment="Center"
+                                                            TextAlignment="Center"
+                                                                DataMemberBinding="{Binding Name}"/>
+
+                                    <telerik:GridViewDataColumn Header="IP"
+                                                            HeaderTextAlignment="Center"
+                                                            TextAlignment="Center"
+                                                                DataMemberBinding="{Binding IP}"/>
+
+                                    <telerik:GridViewDataColumn Header="Port"
+                                                            HeaderTextAlignment="Center"
+                                                            TextAlignment="Center"
+                                                                DataMemberBinding="{Binding Port}"/>
+
+                                </telerik:RadGridView.Columns>
+                            </telerik:RadGridView>
+                        </telerik:RadTabItem>
+
+                        <telerik:RadTabItem Header="전송 문구">
+                            <telerik:RadGridView Margin="2"
+                                     Grid.Row="1"
+                                     RowIndicatorVisibility="Collapsed"
+                                     ShowGroupPanel="False"
+                                     IsSynchronizedWithCurrentItem="True"
+                                     IsFilteringAllowed="False"
+                                     AutoGenerateColumns="False"
+                                     SelectionMode="Single"
+                                     IsReadOnly="True"
+                                     ItemsSource="{Binding ElementName=RGV_ScheduleInfos, Path=SelectedItem, Converter={StaticResource ScheduleInfo2Signs}}">
+                                <telerik:RadGridView.Columns>
+
+                                    <telerik:GridViewDataColumn Header="문구 순번"
+                                                            HeaderTextAlignment="Center"
+                                                            TextAlignment="Center"/>
+
+                                    <telerik:GridViewDataColumn Header="문구 명"
+                                                            HeaderTextAlignment="Center"
+                                                            TextAlignment="Center"/>
+
+                                    <telerik:GridViewColumn TextAlignment="Center">
+                                        <telerik:GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <telerik:RadButton Content="문구 상세보기"
+                                                                   Command="{Binding DetailSignCmd}"/>
+                                            </DataTemplate>
+                                        </telerik:GridViewColumn.CellTemplate>
+                                    </telerik:GridViewColumn>
+
+                                </telerik:RadGridView.Columns>
+                            </telerik:RadGridView>
+                        </telerik:RadTabItem>
+
+                        <telerik:RadTabItem Header="로그">
+                            <telerik:RadGridView Margin="2"
+                                     Grid.Row="1"
+                                     RowIndicatorVisibility="Collapsed"
+                                     ShowGroupPanel="False"
+                                     IsSynchronizedWithCurrentItem="True"
+                                     IsFilteringAllowed="False"
+                                     AutoGenerateColumns="False"
+                                     SelectionMode="Single"
+                                     IsReadOnly="True"
+                                     ItemsSource="{Binding}">
+                                <telerik:RadGridView.Columns>
+
+                                    <telerik:GridViewDataColumn Header="로그 시간"
+                                                            HeaderTextAlignment="Center"
+                                                            TextAlignment="Center"/>
+
+                                    <telerik:GridViewDataColumn Header="로그 내용"
+                                                            HeaderTextAlignment="Center"
+                                                            TextAlignment="Center"
+                                                            TextWrapping="WrapWithOverflow"/>
+
+                                </telerik:RadGridView.Columns>
+                            </telerik:RadGridView>
+                        </telerik:RadTabItem>
+                    </telerik:RadTabControl>
+                </Grid>
+                <!--<ContentControl />-->
+            </Border>
+
+            <Border Grid.Row="0"
+                                    BorderThickness="1"
+                                    CornerRadius="5"
+                                    BorderBrush="#BEA2C2"
+                                    Background="#3d313f">
+                <TextBlock Text="선택된 스케줄 정보"
+                                           FontWeight="Bold"
+                                           Margin="4,3,4,3"
+                           Foreground="White"/>
+                <Border.Effect>
+                    <DropShadowEffect ShadowDepth="2"
+                                                      Direction="270"
+                                                      Color="#BEA2C2"
+                                                      Opacity="0.3"
+                                                      BlurRadius="5"/>
+                </Border.Effect>
+            </Border>
+        </Grid>
+
+
+        
+    </Grid>
+</telerik:RadWindow>

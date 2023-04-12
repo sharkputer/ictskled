@@ -40,6 +40,9 @@
             <Style TargetType="{x:Type Win:MultiSendResultWin}" BasedOn="{StaticResource RadWindowStyle}"/>
             <Style TargetType="{x:Type Win:ReverseDateTimeWin}" BasedOn="{StaticResource RadWindowStyle}"/>
             <Style TargetType="{x:Type Win:ModEventSignPropertyWin}" BasedOn="{StaticResource RadWindowStyle}"/>
+            <Style TargetType="{x:Type Win:ScheduleSignWin}" BasedOn="{StaticResource RadWindowStyle}"/>
+            <Style TargetType="{x:Type Win:ScheduleSignAddWin}" BasedOn="{StaticResource RadWindowStyle}"/>
+            <Style TargetType="{x:Type Win:SetSingleDeviceWin}" BasedOn="{StaticResource RadWindowStyle}"/>
             <Style TargetType="{x:Type CommonWin:LoginWin}" BasedOn="{StaticResource RadWindowStyle}"/>
             <Style TargetType="{x:Type CommonWin:ModEventSignWin}" BasedOn="{StaticResource RadRibbonWindowStyle}"/>
             

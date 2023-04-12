@@ -66,7 +66,26 @@
                     <telerik:RadButton Width="30"
                                        Height="30"
                                        VerticalAlignment="Center"
+                                       ToolTip="단일 전광판 설정"
+                                       Command="{Binding SetSingleDeviceCmd}">
+                        <iconPacks:PackIconMaterial Kind="SendLock" />
+                    </telerik:RadButton>
+
+                    <telerik:RadButton Width="30"
+                                       Height="30"
+                                       VerticalAlignment="Center"
+                                       ToolTip="전체 전광판 접속 테스트"
+                                       Margin="10,0,0,0"
+                                       Visibility="{Binding IsLogin, Converter={StaticResource LogInOut2Visibility}}"
+                                       Command="{Binding ReconnectAllLEDCmd}">
+                        <iconPacks:PackIconMaterial Kind="CheckNetworkOutline" />
+                    </telerik:RadButton>
+
+                    <telerik:RadButton Width="30"
+                                       Height="30"
+                                       VerticalAlignment="Center"
                                        ToolTip="리스트 새로고침"
+                                       Margin="10,0,0,0"
                                        Visibility="{Binding IsLogin, Converter={StaticResource LogInOut2Visibility}}"
                                        Command="{Binding RefreshListCmd}">
                         <iconPacks:PackIconForkAwesome Kind="Refresh" />
@@ -91,6 +110,16 @@
                                        Command="{Binding SetDeviceCmd}">
                         <iconPacks:PackIconMaterial Kind="ApplicationCog" />
                     </telerik:RadButton>
+
+                    <!--<telerik:RadButton Width="30"
+                                       Height="30"
+                                       VerticalAlignment="Center"
+                                       ToolTip="전광판 스케줄 설정"
+                                       Margin="10,0,0,0"
+                                       Visibility="{Binding IsLogin, Converter={StaticResource LogInOut2Visibility}}"
+                                       Command="{Binding SetScheduleCmd}">
+                        <iconPacks:PackIconModern Kind="Calendar31" />
+                    </telerik:RadButton>-->
 
                 </StackPanel>
                 
@@ -138,6 +167,12 @@
                                                 HeaderTextAlignment="Center"
                                                 TextAlignment="Left"
                                                 DataMemberBinding="{Binding ProgramSt}"/>
+
+                    <telerik:GridViewDataColumn Header="마지막 상태 확인 시간"
+                                                HeaderTextAlignment="Center"
+                                                TextAlignment="Left"
+                                                DataFormatString="yyyy-MM-dd HH:mm:ss"
+                                                DataMemberBinding="{Binding LastStatusCheckDT}"/>
 
                     <telerik:GridViewDataColumn Header="IP"
                                                 HeaderTextAlignment="Center"

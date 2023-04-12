@@ -18,6 +18,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Threading;
 using WatsonWebserver;
 
 namespace IctSKLEDServer.Model
@@ -937,7 +938,7 @@ namespace IctSKLEDServer.Model
             void DestroyServer()
             {
                 if (WebSvr != null)
-                {
+                { 
                     WebSvr.Stop();
                     WebSvr.Dispose();
                     WebSvr = null;
@@ -948,6 +949,39 @@ namespace IctSKLEDServer.Model
             {
                 DestroyServer();
                 CreateServer();
+            }
+
+            #endregion
+
+            #region [ Schedule ]
+
+            private DispatcherTimer ScheduleT = new DispatcherTimer();
+            private ObservableCollection<ScheduleInfo> Schedules = new ObservableCollection<ScheduleInfo>();
+
+            public void StartSchedule()
+            {
+                ScheduleT.Interval = TimeSpan.FromSeconds(30);
+                ScheduleT.Tick += ScheduleT_Tick;
+                ScheduleT.Start();
+                ScheduleT.Start();
+            }
+
+            public void StopSchedule()
+            {
+                ScheduleT.Stop();
+                ScheduleT.Tick -= ScheduleT_Tick;
+            }
+
+            private void ScheduleT_Tick(object sender, EventArgs e)
+            { 
+                try
+                {
+
+                }
+                catch(Exception ex)
+                {
+                    LogFile.WriteLog("ScheduleT_Tick Error", ex);
+                }
             }
 
             #endregion

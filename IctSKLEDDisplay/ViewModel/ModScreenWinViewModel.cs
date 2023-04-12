@@ -258,6 +258,7 @@ namespace IctSKLEDDisplay.ViewModel
 
             BackgroundImage = new byte[backgroundimage.Length];
             Array.Copy(backgroundimage, BackgroundImage, backgroundimage.Length);
+            //OnPropertyChanged($"EventScreenThumbNail");
             //EventScreenThumbNail = ImageUtils.Byte2ControlsImage(BaseViewConfig.MakeEventImage(PathInfo.Resource.ExampleRoad, BackgroundImage, EventArea));
         }
     }
@@ -447,13 +448,6 @@ namespace IctSKLEDDisplay.ViewModel
             set { _StopLine_SignalDataCheckTimeSec = value; OnPropertyChanged("StopLine_SignalDataCheckTimeSec"); }
         }
 
-        //BitmapImage _StopLine_EventScreenThumbNail = null;
-        //public BitmapImage StopLine_EventScreenThumbNail
-        //{
-        //    get { return _StopLine_EventScreenThumbNail; }
-        //    set { _StopLine_EventScreenThumbNail = value; OnPropertyChanged("StopLine_EventScreenThumbNail"); }
-        //}
-
         EventScreenCopy _StopLine_EventScreen = null;
         public EventScreenCopy StopLine_EventScreen
         {
@@ -563,11 +557,48 @@ namespace IctSKLEDDisplay.ViewModel
             set { _IlligalParking_EventViewHoldingTimeSec = value; OnPropertyChanged("IlligalParking_EventViewHoldingTimeSec"); }
         }
 
+        bool _IlligalParking_IsActivateEventSound = false;
+        public bool IlligalParking_IsActivateEventSound
+        {
+            get { return _IlligalParking_IsActivateEventSound; }
+            set { _IlligalParking_IsActivateEventSound = value; OnPropertyChanged("IlligalParking_IsActivateEventSound"); }
+        }
+
+        string _IlligalParking_EventSoundPath = "";
+        public string IlligalParking_EventSoundPath
+        {
+            get { return _IlligalParking_EventSoundPath; }
+            set { _IlligalParking_EventSoundPath = value; OnPropertyChanged("IlligalParking_EventSoundPath_Name"); }
+        }
+
+        public string IlligalParking_EventSoundPath_Name
+        {
+            get
+            {
+                string Name = "";
+
+                string[] pathsplit = IlligalParking_EventSoundPath.Split('\\');
+                Name = pathsplit[pathsplit.Length - 1];
+                string[] realpathsplit = PathInfo.Root.Screen.Event.IlligalParking.EventSoundPath(SelectedScreen.Name, Name).Split('\\');
+                Name = realpathsplit[realpathsplit.Length - 1];
+
+                return Name;
+            }
+            set { _IlligalParking_EventSoundPath = value; }
+        }
+
         EventScreenCopy _IlligalParking_EventScreen = null;
         public EventScreenCopy IlligalParking_EventScreen
         {
             get { return _IlligalParking_EventScreen; }
             set { _IlligalParking_EventScreen = value; OnPropertyChanged("IlligalParking_EventScreen"); }
+        }
+
+        bool _IlligalParking_IsActivateOnlyShowRedSign = false;
+        public bool IlligalParking_IsActivateOnlyShowRedSign
+        {
+            get { return _IlligalParking_IsActivateOnlyShowRedSign; }
+            set { _IlligalParking_IsActivateOnlyShowRedSign = value; OnPropertyChanged("IlligalParking_IsActivateOnlyShowRedSign"); }
         }
 
         #endregion
@@ -635,11 +666,56 @@ namespace IctSKLEDDisplay.ViewModel
             set { _DetectMotorBike_EventViewHoldingTimeSec = value; OnPropertyChanged("DetectMotorBike_EventViewHoldingTimeSec"); }
         }
 
+        bool _DetectMotorBike_IsDoubleInfoMode = false;
+        public bool DetectMotorBike_IsDoubleInfoMode
+        {
+            get { return _DetectMotorBike_IsDoubleInfoMode; }
+            set { _DetectMotorBike_IsDoubleInfoMode = value; OnPropertyChanged("DetectMotorBike_IsDoubleInfoMode"); }
+        }
+
         EventScreenCopy _DetectMotorBike_EventScreen = null;
         public EventScreenCopy DetectMotorBike_EventScreen
         {
             get { return _DetectMotorBike_EventScreen; }
             set { _DetectMotorBike_EventScreen = value; OnPropertyChanged("DetectMotorBike_EventScreen"); }
+        }
+
+        EventScreenCopy _DetectMotorBike_EventDoubleInfoScreen = null;
+        public EventScreenCopy DetectMotorBike_EventDoubleInfoScreen
+        {
+            get { return _DetectMotorBike_EventDoubleInfoScreen; }
+            set { _DetectMotorBike_EventDoubleInfoScreen = value; OnPropertyChanged("DetectMotorBike_EventDoubleInfoScreen"); }
+        }
+
+        bool _DetectMotorBike_IsActivateAfterSignPicture = false;
+        public bool DetectMotorBike_IsActivateAfterSignPicture
+        {
+            get { return _DetectMotorBike_IsActivateAfterSignPicture; }
+            set { _DetectMotorBike_IsActivateAfterSignPicture = value; OnPropertyChanged("DetectMotorBike_IsActivateAfterSignPicture"); }
+        }
+
+        ObservableCollection<FileTile> _DetectMotorBike_AfterSignPictureTiles = new ObservableCollection<FileTile>();
+        public ObservableCollection<FileTile> DetectMotorBike_AfterSignPictureTiles
+        {
+            get { return _DetectMotorBike_AfterSignPictureTiles; }
+            set { _DetectMotorBike_AfterSignPictureTiles = value; OnPropertyChanged("DetectMotorBike_AfterSignPictureTiles"); }
+        }
+
+        FileTile _DetectMotorBike_AfterSignSelectedPictureTile = null;
+        public FileTile DetectMotorBike_AfterSignSelectedPictureTile
+        {
+            get { return _DetectMotorBike_AfterSignSelectedPictureTile; }
+            set
+            {
+                _DetectMotorBike_AfterSignSelectedPictureTile = value;
+
+                if (value != null)
+                {
+                    RefreshPropertyGrid(value.Sign.IsImage, (PCLED.ImageType)value.SelectedIndexImageType);
+                }
+
+                OnPropertyChanged("DetectMotorBike_AfterSignSelectedPictureTile");
+            }
         }
 
         #endregion
@@ -840,6 +916,22 @@ namespace IctSKLEDDisplay.ViewModel
             win.ShowDialog();
         }
 
+        RelayCommand _IlligalParking_EventSoundChangeCmd = null;
+        public RelayCommand IlligalParking_EventSoundChangeCmd
+        {
+            get { return _IlligalParking_EventSoundChangeCmd ?? (_IlligalParking_EventSoundChangeCmd = new RelayCommand(OnIlligalParking_EventSoundChange)); }
+        }
+
+        void OnIlligalParking_EventSoundChange()
+        {
+            string Path = SimpleFileDialog.ToPath(new List<SimpleFileDialog.FileFilterList> { SimpleFileDialog.FileFilterList.SharkSoundSet });
+
+            if (Path != "")
+            {
+                IlligalParking_EventSoundPath = Path;
+            }
+        }
+
         #endregion
 
         #region [ 무단횡단 단속 ]
@@ -908,6 +1000,77 @@ namespace IctSKLEDDisplay.ViewModel
             win.ShowDialog();
         }
 
+        RelayCommand _DetectMotorBike_SetEventDoubleInfoScreen = null;
+        public RelayCommand DetectMotorBike_SetEventDoubleInfoScreen
+        {
+            get { return _DetectMotorBike_SetEventDoubleInfoScreen ?? (_DetectMotorBike_SetEventDoubleInfoScreen = new RelayCommand(OnDetectMotorBike_SetEventDoubleInfoScreen)); }
+        }
+
+        void OnDetectMotorBike_SetEventDoubleInfoScreen()
+        {
+            AddEventWin win = new AddEventWin(DetectMotorBike_EventDoubleInfoScreen);
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+            win.ShowDialog();
+        }
+
+        RelayCommand _DetectMotorBike_AddAfterSignPictureCmd = null;
+        public RelayCommand DetectMotorBike_AddAfterSignPictureCmd
+        {
+            get { return _DetectMotorBike_AddAfterSignPictureCmd ?? (_DetectMotorBike_AddAfterSignPictureCmd = new RelayCommand(OnDetectMotorBike_AddAfterSignPictureCmd)); }
+        }
+
+        void OnDetectMotorBike_AddAfterSignPictureCmd()
+        {
+            string Path = SimpleFileDialog.ToPath(new List<SimpleFileDialog.FileFilterList> { SimpleFileDialog.FileFilterList.SharkImageSet, SimpleFileDialog.FileFilterList.SharkVideoSet });
+
+            if (Path != "")
+            {
+                //PCLED.FileConfig filecfg = new PCLED.FileConfig();
+                //filecfg.LoadData(Path);
+
+                PCLED.SignInfo sign = new PCLED.SignInfo(Path);
+
+                FileTile ftile = new FileTile(DetectMotorBike_AfterSignPictureTiles.Count, sign, OwnerWin);
+                DetectMotorBike_AfterSignPictureTiles.Add(ftile);
+
+                DetectMotorBike_AfterSignSelectedPictureTile = ftile;
+            }
+        }
+
+        RelayCommand _DetectMotorBike_DelAfterSignPictureCmd = null;
+        public RelayCommand DetectMotorBike_DelAfterSignPictureCmd
+        {
+            get { return _DetectMotorBike_DelAfterSignPictureCmd ?? (_DetectMotorBike_DelAfterSignPictureCmd = new RelayCommand(OnDetectMotorBike_DelAfterSignPictureCmd)); }
+        }
+
+        void OnDetectMotorBike_DelAfterSignPictureCmd()
+        {
+            if (DetectMotorBike_AfterSignSelectedPictureTile == null)
+            {
+                string header = "경고";
+                string content = $"삭제하시려는 문구를 선택하여 주십시오.";
+                string okbuttoncontent = "확인";
+
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+
+                return;
+            }
+
+            {
+                string header = "경고";
+                string content = $"해당 문구 데이터가 전부 삭제됩니다.\n정말로 삭제하시겠습니까?";
+                string okbuttoncontent = "확인";
+                string cancelbuttoncontent = "취소";
+
+                if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
+                {
+                    return;
+                }
+
+                DetectMotorBike_AfterSignPictureTiles.Remove(DetectMotorBike_AfterSignSelectedPictureTile);
+            }
+        }
+
         #endregion
 
         #endregion
@@ -969,15 +1132,22 @@ namespace IctSKLEDDisplay.ViewModel
             OwnerWin.PG_ImageStop_HoldingTime.Visibility = Visibility.Collapsed;
             OwnerWin.PG_ImageSlide_Speed.Visibility = Visibility.Collapsed;
             OwnerWin.PG_VideoSpeed.Visibility = Visibility.Collapsed;
+
             OwnerWin.PG_ImageFormat_StopLine.Visibility = Visibility.Collapsed;
             OwnerWin.PG_ImageStop_HoldingTime_StopLine.Visibility = Visibility.Collapsed;
             OwnerWin.PG_ImageSlide_Speed_StopLine.Visibility = Visibility.Collapsed;
             OwnerWin.PG_VideoSpeed_StopLine.Visibility = Visibility.Collapsed;
 
+            OwnerWin.PG_ImageFormat_DetectMotorBike.Visibility = Visibility.Collapsed;
+            OwnerWin.PG_ImageStop_HoldingTime_DetectMotorBike.Visibility = Visibility.Collapsed;
+            OwnerWin.PG_ImageSlide_Speed_DetectMotorBike.Visibility = Visibility.Collapsed;
+            OwnerWin.PG_VideoSpeed_DetectMotorBike.Visibility = Visibility.Collapsed;
+
             if (IsImage)
             {
                 OwnerWin.PG_ImageFormat.Visibility = Visibility.Visible;
                 OwnerWin.PG_ImageFormat_StopLine.Visibility = Visibility.Visible;
+                OwnerWin.PG_ImageFormat_DetectMotorBike.Visibility = Visibility.Visible;
 
                 switch (itype)
                 {
@@ -985,12 +1155,16 @@ namespace IctSKLEDDisplay.ViewModel
                         {
                             OwnerWin.PG_ImageStop_HoldingTime.Visibility = Visibility.Visible;
                             OwnerWin.PG_ImageStop_HoldingTime_StopLine.Visibility = Visibility.Visible;
+                            OwnerWin.PG_ImageStop_HoldingTime_DetectMotorBike.Visibility = Visibility.Visible;
+
                             break;
                         }
                     case PCLED.ImageType.Slide:
                         {
                             OwnerWin.PG_ImageSlide_Speed.Visibility = Visibility.Visible;
                             OwnerWin.PG_ImageSlide_Speed_StopLine.Visibility = Visibility.Visible;
+                            OwnerWin.PG_ImageSlide_Speed_DetectMotorBike.Visibility = Visibility.Visible;
+
                             break;
                         }
                 }
@@ -999,6 +1173,8 @@ namespace IctSKLEDDisplay.ViewModel
             {
                 OwnerWin.PG_VideoSpeed.Visibility = Visibility.Visible;
                 OwnerWin.PG_VideoSpeed_StopLine.Visibility = Visibility.Visible;
+                OwnerWin.PG_VideoSpeed_DetectMotorBike.Visibility = Visibility.Visible;
+
             }
         }
 
@@ -1076,6 +1252,23 @@ namespace IctSKLEDDisplay.ViewModel
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenEventAreaJson(SelectedScreen.Name))),
                 File.ReadAllBytes(PathInfo.Root.Screen.Event.StopLine.EventScreenBackgroundImage(SelectedScreen.Name)));
 
+            /// 이벤트 미리보기 표출 안되서 확인함
+            /// 결과적으로 데이터는 잘 불러왔음
+
+            //string json = PathInfo.Root.Screen.Event.StopLine.EventScreenAllJson(SelectedScreen.Name);
+            //string area = PathInfo.Root.Screen.Event.StopLine.EventScreenEventAreaJson(SelectedScreen.Name);
+            //string pic = PathInfo.Root.Screen.Event.StopLine.EventScreenBackgroundImage(SelectedScreen.Name);
+
+            //string json_t = File.ReadAllText(json);
+            //string json_a = File.ReadAllText(area);
+            //byte[] pic_b = File.ReadAllBytes(pic);
+
+            //LogFile.WriteLog($"json_t_path : {json}, json_t : {json_t}", "testLog");
+            //LogFile.WriteLog($"json_a_path : {area}, json_a : {json_a}", "testLog");
+            //LogFile.WriteLog($"pic_b_path : {json}, pic_b : {pic_b.Length}", "testLog");
+
+            ///
+
             StopLine_IsActivateStopSignPicture = SelectedScreen.ViewStopLine.IsActivateStopSignPicture;
 
             for (int i = 0; i < SelectedScreen.ViewStopLine.StopSignalSigns.Count; i++)
@@ -1111,6 +1304,11 @@ namespace IctSKLEDDisplay.ViewModel
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenAllJson(SelectedScreen.Name))),
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(SelectedScreen.Name))),
                 File.ReadAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(SelectedScreen.Name)));
+            IlligalParking_IsActivateEventSound = SelectedScreen.ViewIlligalParking.IsActivateEventSound;
+            IlligalParking_EventSoundPath = SelectedScreen.ViewIlligalParking.EventSoundPath;
+            SelectedScreen.ViewIlligalParking.EventSound.Close();
+            SelectedScreen.ViewIlligalParking.EventSound = new System.Windows.Media.MediaPlayer();
+            IlligalParking_IsActivateOnlyShowRedSign = SelectedScreen.ViewIlligalParking.IsActivateOnlyShowRedSign;
 
             #endregion
 
@@ -1147,10 +1345,23 @@ namespace IctSKLEDDisplay.ViewModel
             #region [ 이륜차 검지 ]
 
             DetectMotorBike_EventViewHoldingTimeSec = SelectedScreen.ViewDetectMotorBike.ViewHoldingTimeSec;
+            DetectMotorBike_IsDoubleInfoMode = SelectedScreen.ViewDetectMotorBike.IsDoubleInfoMode;
             DetectMotorBike_EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectMotorBike),
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenAllJson(SelectedScreen.Name))),
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenEventAreaJson(SelectedScreen.Name))),
                 File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBackgroundImage(SelectedScreen.Name)));
+            DetectMotorBike_EventDoubleInfoScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectMotorBike),
+               JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenAllJson(SelectedScreen.Name))),
+               JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenEventAreaJson(SelectedScreen.Name))),
+               File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBackgroundImage(SelectedScreen.Name)));
+
+            DetectMotorBike_IsActivateAfterSignPicture = SelectedScreen.ViewDetectMotorBike.IsActivateAfterSignPicture;
+
+            for (int i = 0; i < SelectedScreen.ViewDetectMotorBike.AfterSigns.Count; i++)
+            {
+                FileTile filetile = new FileTile(i, SelectedScreen.ViewDetectMotorBike.AfterSigns[i], OwnerWin);
+                DetectMotorBike_AfterSignPictureTiles.Add(filetile);
+            }
 
             #endregion
 

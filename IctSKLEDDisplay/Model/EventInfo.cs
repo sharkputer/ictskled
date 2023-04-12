@@ -221,8 +221,14 @@ namespace IctSKLEDDisplay.Model
                 [JsonProperty("car_text")]
                 public string EC_CarText { get; set; }
 
+                [JsonProperty("car_speed")]
+                public string EC_CarSpeed { get; set; }
+
                 [JsonProperty("detect")]
                 public string EC_NaizDetect { get; set; }
+
+                [JsonProperty("car_decibel")]
+                public string EC_CarDecibel { get; set; }
 
                 #endregion
 
@@ -279,6 +285,26 @@ namespace IctSKLEDDisplay.Model
                                 Name = "불법주정차";
                                 break;
                             }
+                        case EventCodeType.DetectCar:
+                            {
+                                Name = "운전자 검지";
+                                break;
+                            }
+                        case EventCodeType.DetectJayWalk:
+                            {
+                                Name = "무단횡단 검지";
+                                break;
+                            }
+                        case EventCodeType.DetectMotorBike:
+                            {
+                                Name = "이륜차 검지";
+                                break;
+                            }
+                        case EventCodeType.DetectPerson:
+                            {
+                                Name = "보행자 검지";
+                                break;
+                            }
                     }
 
                     return Name;
@@ -303,6 +329,26 @@ namespace IctSKLEDDisplay.Model
                         case "불법주정차":
                             {
                                 EventCode = EventCodeType.Illigalparking;
+                                break;
+                            }
+                        case "운전자 검지":
+                            {
+                                EventCode = EventCodeType.DetectCar;
+                                break;
+                            }
+                        case "무단횡단 검지":
+                            {
+                                EventCode = EventCodeType.DetectJayWalk;
+                                break;
+                            }
+                        case "이륜차 검지":
+                            {
+                                EventCode = EventCodeType.DetectMotorBike;
+                                break;
+                            }
+                        case "보행자 검지":
+                            {
+                                EventCode = EventCodeType.DetectPerson;
                                 break;
                             }
                     }
@@ -358,7 +404,7 @@ namespace IctSKLEDDisplay.Model
                         }
                         else if (Code == EventCodeType.DetectMotorBike)
                         {
-                            if ((EC_Image_Base64 == null))
+                            if ((EC_Image_Base64 == null) && ((EC_CarText == null) || (EC_CarSpeed == null)))
                                 return RequestConfirmType.NotFoundKey;
                         }
 

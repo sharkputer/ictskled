@@ -32,8 +32,9 @@ namespace IctSKLEDDisplay.Screen
             vm = screeninfo;
             this.DataContext = vm;
 
-            //Init();
-
+#if DEBUG
+            Init();
+#endif
 
         }
 
@@ -41,7 +42,7 @@ namespace IctSKLEDDisplay.Screen
 
         public void Init()
         {
-            dt.Interval = TimeSpan.FromSeconds(5);
+            dt.Interval = TimeSpan.FromSeconds(3);
             dt.Tick += Dt_Tick;
             dt.Start();
         }
@@ -50,8 +51,7 @@ namespace IctSKLEDDisplay.Screen
         {
             dt.Stop();
 
-            string msg = $"X : {Left}, Y : {Top}, W : {Width}, H : {Height}";
-            Console.WriteLine(msg);
+            ItemsControl grid = Test2;
 
             dt.Start();
         }
