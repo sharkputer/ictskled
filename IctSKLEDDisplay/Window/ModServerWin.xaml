@@ -54,7 +54,8 @@
 
                 <TextBox PreviewTextInput="TextBox_PreviewTextInput"
                      Text="{Binding Name}"
-                     Grid.Column="1"/>
+                     Grid.Column="1"
+                         MaxLength="20"/>
 
             </Grid>
 

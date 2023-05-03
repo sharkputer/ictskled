@@ -30,7 +30,8 @@
                        HorizontalAlignment="Left"/>
             <TextBox Width="250"
                      HorizontalAlignment="Right"
-                     Text="{Binding Name}"/>
+                     Text="{Binding Name}"
+                     MaxLength="20"/>
 
         </Grid>
 
@@ -134,7 +135,9 @@
                                                                 SmallChange="1"
                                                                 NullValue="X 좌표"
                                                                 NumberDecimalDigits="0"
-                                                                Value="{Binding PointX, Mode=TwoWay}"/>
+                                                                Value="{Binding PointX, Mode=TwoWay}"
+                                            Minimum="0"
+                                            Maximum="10000"/>
 
                 <TextBlock Text=","
                                                    VerticalAlignment="Bottom"
@@ -149,7 +152,9 @@
                                                                 SmallChange="1"
                                                                 NullValue="Y 좌표"
                                                                 NumberDecimalDigits="0"
-                                                                Value="{Binding PointY, Mode=TwoWay}"/>
+                                                                Value="{Binding PointY, Mode=TwoWay}"
+                                            Minimum="0"
+                                            Maximum="10000"/>
 
             </Grid>
 
@@ -181,7 +186,8 @@
                                                                 SmallChange="1"
                                                                 NullValue="가로 (px)"
                                                                 NumberDecimalDigits="0"
-                                                                Value="{Binding SizeWidth, Mode=TwoWay}"/>
+                                                                Value="{Binding SizeWidth, Mode=TwoWay}"
+                                            Maximum="10000"/>
 
 
                 <TextBlock Text=","
@@ -194,7 +200,8 @@
                                                                 SmallChange="1"
                                                                 NullValue="세로 (px)"
                                                                 NumberDecimalDigits="0"
-                                                                Value="{Binding SizeHeight, Mode=TwoWay}"/>
+                                                                Value="{Binding SizeHeight, Mode=TwoWay}"
+                                            Maximum="10000"/>
 
             </Grid>
 

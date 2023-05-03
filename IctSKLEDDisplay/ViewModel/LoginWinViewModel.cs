@@ -1,4 +1,5 @@
 ﻿using IctSkCommon;
+using IctSkCommon.Utils;
 using IctSKLEDDisplay.Window;
 using System;
 using System.Collections.Generic;
@@ -47,15 +48,32 @@ namespace IctSKLEDDisplay.ViewModel
 
                     if (Pwd == CorrectPwd)
                     {
+                        LogFile.WriteLog($"ID : {ID}, PW : {Pwd} 로그인 성공");
+
                         win.DialogResult = true;
                         win.Close();
                         return;
                     }
                 }
             }
+            else if ((GlobalVariable.Instance().AccountId != null) &&
+                (GlobalVariable.Instance().AccountPassword != null))
+            {
+                if ((ID == GlobalVariable.Instance().AccountId) &&
+                    (Pwd == GlobalVariable.Instance().AccountPassword))
+                {
+                    LogFile.WriteLog($"ID : {ID}, PW : {Pwd} 로그인 성공");
+
+                    win.DialogResult = true;
+                    win.Close();
+                    return;
+                }
+            }
             else if (ID == "admin" &&
                 Pwd == "********")
             {
+                LogFile.WriteLog($"ID : {ID}, PW : {Pwd} 로그인 성공");
+
                 win.DialogResult = true;
                 win.Close();
                 return;
@@ -63,6 +81,8 @@ namespace IctSKLEDDisplay.ViewModel
             
 
             {
+                LogFile.WriteLog($"ID : {ID}, PW : {Pwd} 잘못된 로그인 시도");
+
                 string header = "경고";
                 string content = "로그인 정보가 올바르지 않습니다.\n다시 입력하여 주시기 바랍니다.";
                 string okbuttoncontent = "확인";

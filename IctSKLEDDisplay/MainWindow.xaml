@@ -11,7 +11,7 @@
                     xmlns:MaterialControls="clr-namespace:Telerik.Windows.Controls.MaterialControls;assembly=Telerik.Windows.Controls"  x:Class="IctSKLEDDisplay.MainWindow"
                     mc:Ignorable="d"
                     navigation:RadWindowInteropHelper.ShowInTaskbar="True"
-                    Header="IctSKLEDDisplay" 
+                    Header="전광판 연계 모듈 V1.0" 
                     d:DesignHeight="300" d:DesignWidth="500"
                     MinHeight="300" MinWidth="500"
                     Height="300" Width="500"
@@ -122,7 +122,8 @@
 
             <telerik:RadTabControl SelectedIndex="{Binding TabSelectedIndex}">
 
-                <telerik:RadTabItem Header="서버">
+                <telerik:RadTabItem Header="서버"
+                                    Visibility="Collapsed">
 
                     <telerik:RadGridView RowIndicatorVisibility="Collapsed"
                                          ShowGroupPanel="False"

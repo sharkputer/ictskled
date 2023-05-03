@@ -103,6 +103,56 @@
                 </Grid>
                 
             </telerik:RadTabItem>
+
+            <telerik:RadTabItem Header="비밀번호 설정">
+                <Grid>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="50"/>
+                        <RowDefinition Height="50"/>
+                        <RowDefinition Height="50"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0"
+              Margin="5">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="새로운 비밀번호 :"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Left"
+                       Grid.Column="0"/>
+
+                        <telerik:RadPasswordBox Grid.Column="1"
+                                                Name="PW_Box"
+                                                MaxLength="30"/>
+
+                    </Grid>
+
+                    <Grid Grid.Row="1"
+              Margin="5">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="새로운 비밀번호 확인 :"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Left"
+                       Grid.Column="0"/>
+
+                        <telerik:RadPasswordBox Grid.Column="1"
+                                                Name="PW_Box2"
+                                                MaxLength="30"/>
+
+                    </Grid>
+
+                </Grid>
+            </telerik:RadTabItem>
             
         </telerik:RadTabControl>
 
