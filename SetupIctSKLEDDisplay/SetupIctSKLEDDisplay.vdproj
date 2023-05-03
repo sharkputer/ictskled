@@ -1708,12 +1708,6 @@
         "Entry"
         {
         "MsmKey" = "8:_UNDEFINED"
-        "OwnerKey" = "8:_6EAD4D580E96451D9A326D9C861061EE"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_UNDEFINED"
         "OwnerKey" = "8:_FD907DA2F07945FBAE03D4057E60F55E"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -1738,31 +1732,7 @@
         "Entry"
         {
         "MsmKey" = "8:_UNDEFINED"
-        "OwnerKey" = "8:_727C032B3DF44BA988F4AB9C9B3B15F9"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_UNDEFINED"
-        "OwnerKey" = "8:_696DD8C9AAD34E18A056C63F0A64E240"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_UNDEFINED"
-        "OwnerKey" = "8:_8AC44E94007F4052A5F8933689C8C3B8"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_UNDEFINED"
         "OwnerKey" = "8:_BE2395E9B84E4C48A075D57F806F0B1D"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_UNDEFINED"
-        "OwnerKey" = "8:_4ECAD98A56394113BAE178E201003F74"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
@@ -1774,19 +1744,49 @@
         "Entry"
         {
         "MsmKey" = "8:_UNDEFINED"
-        "OwnerKey" = "8:_00DFC8C7B51E4308AF523A8FF5184B33"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_UNDEFINED"
         "OwnerKey" = "8:_8B576C800B9D43E79F21AEF5F75A2B95"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
         {
         "MsmKey" = "8:_UNDEFINED"
+        "OwnerKey" = "8:_8AC44E94007F4052A5F8933689C8C3B8"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_UNDEFINED"
+        "OwnerKey" = "8:_727C032B3DF44BA988F4AB9C9B3B15F9"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_UNDEFINED"
+        "OwnerKey" = "8:_6EAD4D580E96451D9A326D9C861061EE"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_UNDEFINED"
+        "OwnerKey" = "8:_696DD8C9AAD34E18A056C63F0A64E240"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_UNDEFINED"
+        "OwnerKey" = "8:_4ECAD98A56394113BAE178E201003F74"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_UNDEFINED"
         "OwnerKey" = "8:_1E19366E9858471D81AA597FDA80119B"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_UNDEFINED"
+        "OwnerKey" = "8:_00DFC8C7B51E4308AF523A8FF5184B33"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
@@ -2786,6 +2786,14 @@
             "PrerequisitesLocation" = "2:1"
             "Url" = "8:"
             "ComponentsUrl" = "8:"
+                "Items"
+                {
+                    "{EDC2488A-8267-493A-A98E-7D9C3B36CDF3}:.NETFramework,Version=v4.6.1"
+                    {
+                    "Name" = "8:Microsoft .NET Framework 4.6.1 (x86 and x64)"
+                    "ProductCode" = "8:.NETFramework,Version=v4.6.1"
+                    }
+                }
             }
         }
         "Release"
@@ -2793,7 +2801,7 @@
         "DisplayName" = "8:Release"
         "IsDebugOnly" = "11:FALSE"
         "IsReleaseOnly" = "11:TRUE"
-        "OutputFilename" = "8:Release\\IctSKLEDDisplay.msi"
+        "OutputFilename" = "8:Release\\전광판 연계 모듈 V1.0.msi"
         "PackageFilesAs" = "3:2"
         "PackageFileSize" = "3:-2147483648"
         "CabType" = "3:1"
@@ -8664,20 +8672,20 @@
         "Product"
         {
         "Name" = "8:Microsoft Visual Studio"
-        "ProductName" = "8:IctSKLEDDisplay"
-        "ProductCode" = "8:{7374C01B-B33B-4CE6-B2A7-394B9756FA3F}"
-        "PackageCode" = "8:{2F427EF8-CC2F-4C79-8890-6096F9B133B0}"
+        "ProductName" = "8:전광판 연계 모듈 V1.0"
+        "ProductCode" = "8:{54125DA2-8A3C-445D-9BF4-DBC278C0A787}"
+        "PackageCode" = "8:{10E7DD8A-6C65-445A-8FC9-E9BD0E25471E}"
         "UpgradeCode" = "8:{55AFEA16-8B0D-466E-B8DB-70452D8C34B7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
         "RemovePreviousVersions" = "11:FALSE"
         "DetectNewerInstalledVersion" = "11:TRUE"
         "InstallAllUsers" = "11:FALSE"
-        "ProductVersion" = "8:1.0.0"
+        "ProductVersion" = "8:1.0.4"
         "Manufacturer" = "8:ICTSK"
         "ARPHELPTELEPHONE" = "8:"
         "ARPHELPLINK" = "8:"
-        "Title" = "8:IctSKLEDDisplay"
+        "Title" = "8:전광판 연계 모듈 V1.0"
         "Subject" = "8:"
         "ARPCONTACT" = "8:ICTSK"
         "Keywords" = "8:"
@@ -8788,7 +8796,7 @@
         {
             "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_5F7C206C65A049D6BF434507CB86A8FF"
             {
-            "Name" = "8:IctSKLEDDisplay"
+            "Name" = "8:전광판 연계 모듈 V1.0"
             "Arguments" = "8:"
             "Description" = "8:"
             "ShowCmd" = "3:1"
@@ -8802,7 +8810,7 @@
             }
             "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_F300D7748FAC46CBB5B99F6CE1FA961B"
             {
-            "Name" = "8:IctSKLEDDisplay"
+            "Name" = "8:전광판 연계 모듈 V1.0"
             "Arguments" = "8:"
             "Description" = "8:"
             "ShowCmd" = "3:1"
@@ -8816,7 +8824,7 @@
             }
             "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_F4BB1921DA3E46DA9324D276E7ECEAE3"
             {
-            "Name" = "8:IctSKLEDDisplay"
+            "Name" = "8:전광판 연계 모듈 V1.0"
             "Arguments" = "8:"
             "Description" = "8:"
             "ShowCmd" = "3:1"
@@ -9229,7 +9237,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_513F1AE02E7A46FE98AF4E8B4B92ECF2"
             {
-            "SourcePath" = "8:..\\IctSKLEDDisplay\\obj\\Release\\IctSKLEDDisplay.exe"
+            "SourcePath" = "8:..\\IctSKLEDDisplay\\obj\\Release\\전광판 연계 모듈 V1.0.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_E186B9FCDCC546D7B343C19B4E035EA9"

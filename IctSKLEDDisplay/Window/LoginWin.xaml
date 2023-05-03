@@ -23,26 +23,28 @@
         <Grid Grid.Row="0"
               Margin="5">
  
-            <TextBlock Text="ID :"
+            <TextBlock Text="아이디 :"
                        VerticalAlignment="Center"
                        HorizontalAlignment="Left"/>
             <TextBox Margin="10,0,0,0"
-                     Width="250"
+                     Width="200"
                      HorizontalAlignment="Right"
-                     Text="{Binding ID}"/>
+                     Text="{Binding ID}"
+                     MaxLength="20"/>
 
         </Grid>
 
         <Grid Grid.Row="1"
               Margin="5">
 
-            <TextBlock Text="PW :"
+            <TextBlock Text="비밀번호 :"
                        VerticalAlignment="Center"
                        HorizontalAlignment="Left"/>
             <telerik:RadPasswordBox Margin="10,0,0,0"
-                                    Width="250"
+                                    Width="200"
                                     HorizontalAlignment="Right"
-                                    x:Name="PWBox"/>
+                                    x:Name="PWBox"
+                                    MaxLength="30"/>
 
         </Grid>
 

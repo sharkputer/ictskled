@@ -84,6 +84,7 @@ namespace IctSKLEDDisplay.Model
                     ViewDetectJayWalk.RestartRotation();
                     ViewBasicPicture.RestartRotation(0);
                     Msg = "표출 활성화 상태";
+                    LogFile.WriteLog($"화면 이름 : {Name} 표출 활성화");
                 }
                 else
                 {
@@ -96,6 +97,7 @@ namespace IctSKLEDDisplay.Model
                     ViewDetectPerson.StopRotation();
                     ViewDetectJayWalk.StopRotation();
                     Msg = "표출 비활성화 상태";
+                    LogFile.WriteLog($"화면 이름 : {Name} 표출 비활성화");
                 }
 
                 OnPropertyChanged("IsActivate");
@@ -1123,6 +1125,28 @@ namespace IctSKLEDDisplay.Model
             string BasicPictureFolder = PathInfo.Root.Screen.BasicPictureFolder(Name);
             Directory.Delete(BasicPictureFolder, true);
             PathInfo.ConfirmAndCreateFolder(BasicPictureFolder);
+        }
+
+        public void BasicPictureExceptionDoProc()
+        {
+            IsActivate = false;
+
+            string BasicPictureFolderPath = PathInfo.Root.Screen.BasicPictureFolder(Name);
+
+            if (!Directory.Exists(BasicPictureFolderPath))
+                Directory.CreateDirectory(BasicPictureFolderPath);
+
+            string BasicPictureInfoJson = PathInfo.Root.Screen.BasicPictureInfoJson(Name);
+
+            if (!File.Exists(BasicPictureInfoJson))
+            {
+                JObject json = new JObject();
+                json["count"] = "0";
+                File.WriteAllText(BasicPictureInfoJson, json.ToString());
+            }
+
+            LoadBasicPictures();
+            IsActivate = true;
         }
 
         #endregion

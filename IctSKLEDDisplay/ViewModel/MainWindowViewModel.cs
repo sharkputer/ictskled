@@ -22,7 +22,7 @@ namespace IctSKLEDDisplay.ViewModel
 
         RadWindow OwnerWin = null;
 
-        int _TabSelectedIndex = 0;
+        int _TabSelectedIndex = 1;
         public int TabSelectedIndex
         {
             get { return _TabSelectedIndex; }
@@ -481,6 +481,8 @@ namespace IctSKLEDDisplay.ViewModel
             sysinfo.PCRestart_IsActivate = win.vm.PCRestart_IsActivate;
             sysinfo.PCRestart_RunTime = win.vm.PCRestart_RunTime;
             sysinfo.PCRestart_ProgramAutoStart = win.vm.PCRestart_ProgramAutoStart;
+
+            GlobalVariable.Instance().UpdateAccountPassword(win.PW_Box.Password);
         }
 
         void ModServer(ModServerWin win)

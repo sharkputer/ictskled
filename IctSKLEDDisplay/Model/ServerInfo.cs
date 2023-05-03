@@ -468,6 +468,7 @@ namespace IctSKLEDDisplay.Model
             WebSvr.Start();
 
             Msg = "서버 동작을 시작하였습니다.";
+            LogFile.WriteLog($"서버 이름 : {Name}, IP : {IP}, Port : {Port} 서버 동작 시작");
         }
 
         void DestroyServer()
@@ -480,6 +481,7 @@ namespace IctSKLEDDisplay.Model
             }
 
             Msg = "서버 동작을 정지하였습니다.";
+            LogFile.WriteLog($"서버 이름 : {Name}, IP : {IP}, Port : {Port} 서버 동작 정지");
         }
 
         #endregion
@@ -541,6 +543,7 @@ namespace IctSKLEDDisplay.Model
                     }
                     catch (Exception ex)
                     {
+                        svrscreen.Screen.BasicPictureExceptionDoProc();
                         Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }
                 }            
@@ -783,10 +786,15 @@ namespace IctSKLEDDisplay.Model
         {
             foreach (Data.RequestInfo.EventCodeType EventCode in Enum.GetValues(typeof(Data.RequestInfo.EventCodeType)))
             {
-                string Name = Data.RequestInfo.GetEventCodeToName(EventCode);
+                /// (GS)
+                if (EventCode == Data.RequestInfo.EventCodeType.DetectMotorBike)
+                {
 
-                if (Name != null)
-                    EventStates.Add(new EventState() { EventCode = EventCode, IsActivate = true });
+                    string Name = Data.RequestInfo.GetEventCodeToName(EventCode);
+
+                    if (Name != null)
+                        EventStates.Add(new EventState() { EventCode = EventCode, IsActivate = true });
+                }
             }
         }
 

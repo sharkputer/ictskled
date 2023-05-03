@@ -1,4 +1,6 @@
-﻿using IctSKLEDDisplay.Model;
+﻿using IctSkCommon;
+using IctSkCommon.Utils;
+using IctSKLEDDisplay.Model;
 using IctSKLEDDisplay.Model.EventInfo;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -12,6 +14,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media;
+using Telerik.Windows.Controls;
 
 namespace IctSKLEDDisplay
 {
@@ -361,6 +364,21 @@ namespace IctSKLEDDisplay
             get { return (this._ScreenInfos) ?? (this._ScreenInfos = new ObservableCollection<ScreenInfo>()); }
         }
 
+        private DatabaseInfo _DBInfo;
+        public DatabaseInfo DBInfo
+        {
+            get { return (this._DBInfo) ?? (this._DBInfo = new DatabaseInfo()); }
+        }
+
+        public string AccountId { get; set; } = "display";
+        public string AccountPassword { get; set; }
+
+        AESEncrypt _AESEnc;
+        public AESEncrypt AESEnc
+        {
+            get { return (this._AESEnc) ?? (this._AESEnc = new AESEncrypt()); }
+        }
+
         //private ObservableCollection<EventScreen> _EventScreenInfos;
         //public ObservableCollection<EventScreen> EventScreenInfos
         //{
@@ -408,9 +426,36 @@ namespace IctSKLEDDisplay
 
         public void LoadDatas()
         {
+            DBInfo.LoadDBInfo();
+
+            LoadAccount();
             LoadSystem();
             LoadScreen();
             LoadServer();
+        }
+
+        public void LoadAccount()
+        {
+            string strQuery = $"SELECT pwd FROM tb_login WHERE id = '{AccountId}';";
+            DatabaseInfo.SqlData sqldata = DBInfo.ExcuteQuery(strQuery);
+
+            if (sqldata.Data == null)
+            {
+                {
+                    string header = "경고";
+                    string content = "데이터베이스에서 계정 정보를 불러올 수 없습니다.\n데이터베이스 정보를 확인해 주시기 바랍니다.";
+                    string okbuttoncontent = "확인";
+
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert((RadWindow)null, header, content, okbuttoncontent);
+                    Environment.Exit(0);
+                    return;
+                }
+            }
+
+            for (int i = 0; i < sqldata.RowCount; i++)
+            {
+                AccountPassword = AESEnc.Dec(sqldata.Data["pwd"][i]);
+            }
         }
 
         public void LoadSystem()
@@ -441,6 +486,29 @@ namespace IctSKLEDDisplay
                 screeninfo.LoadFiles(JObject.Parse(jsonstr));
                 screeninfo.ViewBasicPicture.RestartRotation();
                 ScreenInfos.Add(screeninfo);
+            }
+        }
+
+        public void UpdateAccountPassword(string pwd)
+        {
+            string strQuery = $"UPDATE tb_login SET pwd = '{AESEnc.Enc(pwd)}' WHERE id = '{AccountId}';";
+            bool sqldata = DBInfo.ExcuteNonQuery(strQuery);
+
+            if (!sqldata)
+            {
+                {
+                    string header = "경고";
+                    string content = "데이터베이스에 계정 정보를 업데이트 할 수 없습니다.\n데이터베이스 정보를 확인해 주시기 바랍니다.";
+                    string okbuttoncontent = "확인";
+
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert((RadWindow)null, header, content, okbuttoncontent);
+                    return;
+                }
+            }
+            else
+            {
+                AccountPassword = pwd;
+                LogFile.WriteLog($"ID : {AccountId}, PW : {AccountPassword} 패스워드 변경 완료");
             }
         }
 

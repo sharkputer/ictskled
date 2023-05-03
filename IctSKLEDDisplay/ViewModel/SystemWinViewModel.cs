@@ -1,10 +1,12 @@
 ﻿using IctSkCommon;
+using IctSkCommon.Utils;
 using IctSKLEDDisplay.Model;
 using IctSKLEDDisplay.Window;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using Telerik.Windows.Controls;
@@ -40,6 +42,18 @@ namespace IctSKLEDDisplay.ViewModel
             set { _PCRestart_ProgramAutoStart = value; OnPropertyChanged("PCRestart_ProgramAutoStart"); }
         }
 
+        public string AccountPassword
+        {
+            get { return (OwnerWin as SystemWin).PW_Box.Password; }
+            set { (OwnerWin as SystemWin).PW_Box.Password = value; }
+        }
+
+        public string AccountPasswordConfirm
+        {
+            get { return (OwnerWin as SystemWin).PW_Box2.Password; }
+            set { (OwnerWin as SystemWin).PW_Box2.Password = value; }
+        }
+
         #endregion
 
         #region [ Evt ]
@@ -51,9 +65,30 @@ namespace IctSKLEDDisplay.ViewModel
         }
 
         void OnMod(SystemWin win)
-        {
+        {        
+
+            if (AccountPassword != AccountPasswordConfirm)
+            {
+                string header = "경고";
+                string content = "비밀번호와 비밀번호 확인이 일치하지 않습니다.";
+                string okbuttoncontent = "확인";
+
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                return;
+            }
+
+            if (!CheckPasswordFormat(AccountPassword))
+            {
+                string header = "경고";
+                string content = "비밀번호는 9자 이상, 대문자 1개 이상, 특수문자 1개 이상,\n숫자 1개 이상 조합으로 설정해주시기 바랍니다.";
+                string okbuttoncontent = "확인";
+
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                return;
+            }
 
             {
+
                 string header = "확인";
                 string content = "시스템 설정 정보를 저장하시겠습니까?";
                 string okbuttoncontent = "확인";
@@ -89,6 +124,17 @@ namespace IctSKLEDDisplay.ViewModel
             PCRestart_IsActivate = SysInfo.PCRestart_IsActivate;
             PCRestart_RunTime = SysInfo.PCRestart_RunTime;
             PCRestart_ProgramAutoStart = SysInfo.PCRestart_ProgramAutoStart;
+
+            AccountPassword = GlobalVariable.Instance().AccountPassword;
+            AccountPasswordConfirm = GlobalVariable.Instance().AccountPassword;
+        }
+
+        bool CheckPasswordFormat(string pwd)
+        {
+            if (pwd != null && pwd.Length < 9) return false;
+
+            Regex regexPass = new Regex(@"^(?=.*?[a-z])(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{9,}$", RegexOptions.IgnorePatternWhitespace);
+            return regexPass.IsMatch(pwd);
         }
 
         #endregion

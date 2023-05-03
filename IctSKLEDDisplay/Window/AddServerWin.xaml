@@ -30,7 +30,8 @@
                        HorizontalAlignment="Left"/>
             <TextBox Width="250"
                      HorizontalAlignment="Right"
-                     Text="{Binding Name}"/>
+                     Text="{Binding Name}"
+                     MaxLength="20"/>
 
         </Grid>
 
