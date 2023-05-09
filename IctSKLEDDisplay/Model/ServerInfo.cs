@@ -541,6 +541,7 @@ namespace IctSKLEDDisplay.Model
                     }
                     catch (Exception ex)
                     {
+                        svrscreen.Screen.BasicPictureExceptionDoProc();
                         Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }
                 }            
