@@ -1125,6 +1125,28 @@ namespace IctSKLEDDisplay.Model
             PathInfo.ConfirmAndCreateFolder(BasicPictureFolder);
         }
 
+        public void BasicPictureExceptionDoProc()
+        {
+            IsActivate = false;
+
+            string BasicPictureFolderPath = PathInfo.Root.Screen.BasicPictureFolder(Name);
+
+            if (!Directory.Exists(BasicPictureFolderPath))
+                Directory.CreateDirectory(BasicPictureFolderPath);
+
+            string BasicPictureInfoJson = PathInfo.Root.Screen.BasicPictureInfoJson(Name);
+
+            if (!File.Exists(BasicPictureInfoJson))
+            {
+                JObject json = new JObject();
+                json["count"] = "0";
+                File.WriteAllText(BasicPictureInfoJson, json.ToString());
+            }
+
+            LoadBasicPictures();
+            IsActivate = true;
+        }
+
         #endregion
 
         #region [ StopSignalPicture ] 
