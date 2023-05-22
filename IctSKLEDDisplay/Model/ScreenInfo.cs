@@ -2709,6 +2709,8 @@ namespace IctSKLEDDisplay.Model
                 WaitNextImage(TimeSpan.FromSeconds(sign.ViewHoldingTimeSec));
             }
 
+
+
             void ShowSlide(PCLED.SignInfo sign)
             {
                 Mat MatImage = new Mat(sign.SignFile.FullName);

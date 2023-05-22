@@ -156,6 +156,7 @@
     <Compile Include="Converter\Boolean2Opposite.cs" />
     <Compile Include="Model\SystemInfo.cs" />
     <Compile Include="Model\UserInfo.cs" />
+    <Compile Include="Proxy\Geomex.cs" />
     <Compile Include="ViewModel\AddUserWinViewModel.cs" />
     <Compile Include="ViewModel\MainWindowViewModel.cs" />
     <Compile Include="ViewModel\ModUserWinViewModel.cs" />

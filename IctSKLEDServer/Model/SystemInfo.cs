@@ -929,8 +929,11 @@ namespace IctSKLEDServer.Model
                 WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/ReqControl(.*)$"), ReqControl);
                 WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/ReqControl.Form(.*)$"), ReqControl_Form);
 
-                if (RelayServer.IsEqualMainServer) 
+                if (RelayServer.IsEqualMainServer)
+                {
                     WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/ReqRelay(.*)$"), RelayServerInfo.ReqRelay);
+                    WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/geomex(.*)$"), RelayServerInfo.ReqGeomex);
+                }
 
                 WebSvr.Start();
             }
@@ -1091,6 +1094,11 @@ namespace IctSKLEDServer.Model
                 }
             }
 
+            public static async Task ReqGeomex(HttpContext ctx)
+            {
+
+            }
+
             #endregion
 
             void CreateServer()
@@ -1099,6 +1107,7 @@ namespace IctSKLEDServer.Model
                 {
                     WebSvr = new Server(IP, Port, false, HomeIndex);
                     WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/ReqRelay(.*)$"), ReqRelay);
+                    WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/geomex(.*)$"), ReqGeomex);
 
                     WebSvr.Start();
                 }

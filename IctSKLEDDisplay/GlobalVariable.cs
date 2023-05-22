@@ -508,7 +508,7 @@ namespace IctSKLEDDisplay
             else
             {
                 AccountPassword = pwd;
-                LogFile.WriteLog($"ID : {AccountId}, PW : {AccountPassword} 패스워드 변경 완료");
+                LogFile.WriteLog($"ID : {AccountId}, PW : {AESEnc.Enc(AccountPassword)} 패스워드 변경 완료");
             }
         }
 
