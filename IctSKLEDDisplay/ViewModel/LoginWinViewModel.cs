@@ -48,7 +48,7 @@ namespace IctSKLEDDisplay.ViewModel
 
                     if (Pwd == CorrectPwd)
                     {
-                        LogFile.WriteLog($"ID : {ID}, PW : {Pwd} 로그인 성공");
+                        LogFile.WriteLog($"ID : {ID}, PW : {GlobalVariable.Instance().AESEnc.Enc(Pwd)} 로그인 성공");
 
                         win.DialogResult = true;
                         win.Close();
@@ -62,7 +62,7 @@ namespace IctSKLEDDisplay.ViewModel
                 if ((ID == GlobalVariable.Instance().AccountId) &&
                     (Pwd == GlobalVariable.Instance().AccountPassword))
                 {
-                    LogFile.WriteLog($"ID : {ID}, PW : {Pwd} 로그인 성공");
+                    LogFile.WriteLog($"ID : {ID}, PW : {GlobalVariable.Instance().AESEnc.Enc(Pwd)} 로그인 성공");
 
                     win.DialogResult = true;
                     win.Close();
@@ -72,7 +72,7 @@ namespace IctSKLEDDisplay.ViewModel
             else if (ID == "admin" &&
                 Pwd == "********")
             {
-                LogFile.WriteLog($"ID : {ID}, PW : {Pwd} 로그인 성공");
+                LogFile.WriteLog($"ID : {ID}, PW : {GlobalVariable.Instance().AESEnc.Enc(Pwd)} 로그인 성공");
 
                 win.DialogResult = true;
                 win.Close();
@@ -81,7 +81,7 @@ namespace IctSKLEDDisplay.ViewModel
             
 
             {
-                LogFile.WriteLog($"ID : {ID}, PW : {Pwd} 잘못된 로그인 시도");
+                LogFile.WriteLog($"ID : {ID}, PW : {GlobalVariable.Instance().AESEnc.Enc(Pwd)} 잘못된 로그인 시도");
 
                 string header = "경고";
                 string content = "로그인 정보가 올바르지 않습니다.\n다시 입력하여 주시기 바랍니다.";
