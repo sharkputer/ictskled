@@ -56,8 +56,8 @@ namespace IctSKLEDServer.Model
         {
             DateTime Now = DateTime.Now;
 
-            RegDateTime = Now;
-            ModDateTime = Now;
+            //RegDateTime = Now;
+            //ModDateTime = Now;
 
             string Query = QueryStr.LED_DB.RegAccount(this);
 
@@ -68,7 +68,7 @@ namespace IctSKLEDServer.Model
 
         public bool ModInfo()
         {
-            ModDateTime = DateTime.Now;
+            //ModDateTime = DateTime.Now;
 
             string Query = QueryStr.LED_DB.ModAccount(this);
 

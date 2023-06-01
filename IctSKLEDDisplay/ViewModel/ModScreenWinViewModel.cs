@@ -752,6 +752,63 @@ namespace IctSKLEDDisplay.ViewModel
             }
         }
 
+        RelayCommand _AddWeatherPictureCmd = null;
+        public RelayCommand AddWeatherPictureCmd
+        {
+            get { return _AddWeatherPictureCmd ?? (_AddWeatherPictureCmd = new RelayCommand(OnAddWeatherPicture)); }
+        }
+
+        void OnAddWeatherPicture()
+        {
+            File.WriteAllBytes(PathInfo.Root.ExData.ExWeatherImage, PathInfo.Resource.ExWeatherImage);
+
+            PCLED.SignInfo sign = new PCLED.SignInfo(PathInfo.Root.ExData.ExWeatherImage);
+            sign.SignType = PCLED.SignTypes.Weather;
+
+            FileTile ftile = new FileTile(BasicPictureTiles.Count, sign, OwnerWin);
+            BasicPictureTiles.Add(ftile);
+
+            SelectedBasicPictureTile = ftile;
+        }
+
+        RelayCommand _AddFineDustPictureCmd = null;
+        public RelayCommand AddFineDustPictureCmd
+        {
+            get { return _AddFineDustPictureCmd ?? (_AddFineDustPictureCmd = new RelayCommand(OnAddFineDustPicture)); }
+        }
+
+        void OnAddFineDustPicture()
+        {
+            File.WriteAllBytes(PathInfo.Root.ExData.ExFineDustImage, PathInfo.Resource.ExFineDustImage);
+
+            PCLED.SignInfo sign = new PCLED.SignInfo(PathInfo.Root.ExData.ExFineDustImage);
+            sign.SignType = PCLED.SignTypes.FineDust;
+
+            FileTile ftile = new FileTile(BasicPictureTiles.Count, sign, OwnerWin);
+            BasicPictureTiles.Add(ftile);
+
+            SelectedBasicPictureTile = ftile;
+        }
+
+        RelayCommand _AddMicroFineDustPictureCmd = null;
+        public RelayCommand AddMicroFineDustPictureCmd
+        {
+            get { return _AddMicroFineDustPictureCmd ?? (_AddMicroFineDustPictureCmd = new RelayCommand(OnAddMicroFineDustPicture)); }
+        }
+
+        void OnAddMicroFineDustPicture()
+        {
+            File.WriteAllBytes(PathInfo.Root.ExData.ExMicroFineDustImage, PathInfo.Resource.ExMicroFineDustImage);
+
+            PCLED.SignInfo sign = new PCLED.SignInfo(PathInfo.Root.ExData.ExMicroFineDustImage);
+            sign.SignType = PCLED.SignTypes.MicroFineDust;
+
+            FileTile ftile = new FileTile(BasicPictureTiles.Count, sign, OwnerWin);
+            BasicPictureTiles.Add(ftile);
+
+            SelectedBasicPictureTile = ftile;
+        }
+
         RelayCommand _DelBasicPictureCmd = null;
         public RelayCommand DelBasicPictureCmd
         {

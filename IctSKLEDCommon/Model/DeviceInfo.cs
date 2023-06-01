@@ -120,19 +120,19 @@ namespace IctSKLEDCommon.Model
                 set { _Port = value; OnPropertyChanged("Port"); }
             }
 
-            DateTime _RegDate = DateTime.Now;
-            public DateTime RegDate
-            {
-                get { return _RegDate; }
-                set { _RegDate = value; OnPropertyChanged("RegDate"); }
-            }
+            //DateTime _RegDate = DateTime.Now;
+            //public DateTime RegDate
+            //{
+            //    get { return _RegDate; }
+            //    set { _RegDate = value; OnPropertyChanged("RegDate"); }
+            //}
 
-            DateTime _ModDate = DateTime.Now;
-            public DateTime ModDate
-            {
-                get { return _ModDate; }
-                set { _ModDate = value; OnPropertyChanged("ModDate"); }
-            }
+            //DateTime _ModDate = DateTime.Now;
+            //public DateTime ModDate
+            //{
+            //    get { return _ModDate; }
+            //    set { _ModDate = value; OnPropertyChanged("ModDate"); }
+            //}
 
             [JsonIgnore]
             public DBType DType

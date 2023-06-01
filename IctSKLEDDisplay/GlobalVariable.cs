@@ -1,4 +1,5 @@
-﻿using IctSKLEDDisplay.Model;
+﻿using IctSKLEDCommon.Proxy;
+using IctSKLEDDisplay.Model;
 using IctSKLEDDisplay.Model.EventInfo;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -60,6 +61,123 @@ namespace IctSKLEDDisplay
                 }
             }
 
+            public static byte[] ExWeatherImage
+            {
+                get
+                {
+                    return GetEmbeddedResourceToBytes("ExWeather.png");
+                }
+            }
+
+            public static byte[] ExFineDustImage
+            {
+                get
+                {
+                    return GetEmbeddedResourceToBytes("ExFineDust.png");
+                }
+            }
+
+            public static byte[] ExMicroFineDustImage
+            {
+                get
+                {
+                    return GetEmbeddedResourceToBytes("ExMicroFineDust.png");
+                }
+            }
+
+            public static byte[] WeatherImage(Geomex.WeatherTypes weather)
+            {
+                switch(weather)
+                {
+                    case Geomex.WeatherTypes.SunCloud:
+                        {
+                            return GetEmbeddedResourceToBytes("Weather_SunCloud.png");
+                        }
+                    case Geomex.WeatherTypes.ManyCloud:
+                        {
+                            return GetEmbeddedResourceToBytes("Weather_ManyCloud.png");
+                        }
+                    case Geomex.WeatherTypes.Rain:
+                        {
+                            return GetEmbeddedResourceToBytes("Weather_Rain.png");
+                        }
+                    case Geomex.WeatherTypes.RainSnow:
+                        {
+                            return GetEmbeddedResourceToBytes("Weather_RainSnow.png");
+                        }
+                    case Geomex.WeatherTypes.Snow:
+                        {
+                            return GetEmbeddedResourceToBytes("Weather_Snow.png");
+                        }
+                    case Geomex.WeatherTypes.SomeCloud:
+                        {
+                            return GetEmbeddedResourceToBytes("Weather_Somecloud.png");
+                        }
+                    case Geomex.WeatherTypes.Sun:
+                        {
+                            return GetEmbeddedResourceToBytes("Weather_Sun.png");
+                        }
+                    default:
+                        {
+                            return null;
+                        }
+                }
+            }
+
+            public static byte[] FineDustImage(Geomex.FineDustTypes finedust)
+            {
+                switch(finedust)
+                {
+                    case Geomex.FineDustTypes.Bad:
+                        {
+                            return GetEmbeddedResourceToBytes("FineDust_Bad.png");
+                        }
+                    case Geomex.FineDustTypes.Normal:
+                        {
+                            return GetEmbeddedResourceToBytes("FineDust_Common.png");
+                        }
+                    case Geomex.FineDustTypes.Good:
+                        {
+                            return GetEmbeddedResourceToBytes("FineDust_Good.png");
+                        }
+                    case Geomex.FineDustTypes.VeryBad:
+                        {
+                            return GetEmbeddedResourceToBytes("FineDust_VeryBad.png");
+                        }
+                    default:
+                        {
+                            return null;
+                        }
+                }
+            }
+
+            public static byte[] MicroFineDustImage(Geomex.MicroFineDustTypes microfinedust)
+            {
+                switch (microfinedust)
+                {
+                    case Geomex.MicroFineDustTypes.Bad:
+                        {
+                            return GetEmbeddedResourceToBytes("MicroFineDust_Bad.png");
+                        }
+                    case Geomex.MicroFineDustTypes.Normal:
+                        {
+                            return GetEmbeddedResourceToBytes("MicroFineDust_Common.png");
+                        }
+                    case Geomex.MicroFineDustTypes.Good:
+                        {
+                            return GetEmbeddedResourceToBytes("MicroFineDust_Good.png");
+                        }
+                    case Geomex.MicroFineDustTypes.VeryBad:
+                        {
+                            return GetEmbeddedResourceToBytes("MicroFineDust_VeryBad.png");
+                        }
+                    default:
+                        {
+                            return null;
+                        }
+                }
+            }
+
             static byte[] GetEmbeddedResourceToBytes(/*string namespacename,*/ string filename)
             {
                 var assembly = Assembly.GetExecutingAssembly();
@@ -96,8 +214,17 @@ namespace IctSKLEDDisplay
                 ConfirmAndCreateFolder(Folder);
                 ConfirmAndCreateFolder(RootServer.Folder);
                 ConfirmAndCreateFolder(RootScreen.Folder);
+                ConfirmAndCreateFolder(ExData.Folder);
                 //ConfirmAndCreateFile(RootServer.ServerInfosJson);
                 //ConfirmAndCreateFile(RootScreen.ScreenInfosJson);
+            }
+
+            public static class ExData
+            {
+                public static readonly string Folder = $@"{Root.Folder}\ExData";
+                public static readonly string ExWeatherImage = $@"{Folder}\ExWeather.png";
+                public static readonly string ExFineDustImage = $@"{Folder}\ExFineDust.png";
+                public static readonly string ExMicroFineDustImage = $@"{Folder}\ExMicroFineDust.png";
             }
 
             public static class System

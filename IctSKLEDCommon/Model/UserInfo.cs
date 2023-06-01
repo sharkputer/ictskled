@@ -32,19 +32,19 @@ namespace IctSKLEDCommon.Model
             set { _Name = value; OnPropertyChanged("Name"); }
         }
 
-        DateTime _RegDateTime = DateTime.Now;
-        public DateTime RegDateTime
-        {
-            get { return _RegDateTime; }
-            set { _RegDateTime = value; OnPropertyChanged("RegDateTime"); }
-        }
+        //DateTime _RegDateTime = DateTime.Now;
+        //public DateTime RegDateTime
+        //{
+        //    get { return _RegDateTime; }
+        //    set { _RegDateTime = value; OnPropertyChanged("RegDateTime"); }
+        //}
 
-        DateTime _ModDateTime = DateTime.Now;
-        public DateTime ModDateTime
-        {
-            get { return _ModDateTime; }
-            set { _ModDateTime = value; OnPropertyChanged("ModDateTime"); }
-        }
+        //DateTime _ModDateTime = DateTime.Now;
+        //public DateTime ModDateTime
+        //{
+        //    get { return _ModDateTime; }
+        //    set { _ModDateTime = value; OnPropertyChanged("ModDateTime"); }
+        //}
 
         #endregion
 

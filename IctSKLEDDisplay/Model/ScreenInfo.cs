@@ -27,6 +27,7 @@ using IctSkCommon.Dialog;
 using IctSKLEDDisplay.Model.ScreenConfig;
 using static IctSKLEDDisplay.Model.ServerInfo;
 using IctSkCommon.LED;
+using IctSKLEDCommon.Proxy;
 
 namespace IctSKLEDDisplay.Model
 {
@@ -184,6 +185,27 @@ namespace IctSKLEDDisplay.Model
         [JsonIgnore]
         public ConcurrentQueue<EventInfo.Data> EventDataQueue = new ConcurrentQueue<EventInfo.Data>();
 
+        public Geomex.WeatherTypes LastWeatherType = Geomex.WeatherTypes.None;
+        public Geomex.FineDustTypes LastFineDustType = Geomex.FineDustTypes.None;
+        public Geomex.MicroFineDustTypes LastMicroFineDustType = Geomex.MicroFineDustTypes.None;
+        public int LastWeatherTemp = 0;
+
+        [JsonIgnore]
+        public byte[] LastWeatherBytes = null;
+        [JsonIgnore]
+        public byte[] LastFineDustBytes = null;
+        [JsonIgnore]
+        public byte[] LastMicroFineDustBytes = null;
+
+        void RefreshWeatherFineDust()
+        {
+            LastWeatherBytes = GetWeatherSign();
+            LastFineDustBytes = GetFineDustSign();
+            LastMicroFineDustBytes = GetMicroFineDustSign();
+
+            SaveInfoJson();
+        }
+
         #endregion
 
         #region [ Func ]
@@ -324,6 +346,12 @@ namespace IctSKLEDDisplay.Model
                             ViewDetectMotorBike.AddEvent(ReqData);
                             break;
                         }
+                    case Data.RequestInfo.EventCodeType.WeatherFineDust:
+                        {
+                            Log($"(WeatherFineDust Event)");
+                            DoWeatherFineDust(ReqData);
+                            break;
+                        }
                 }
             }
             catch(Exception ex)
@@ -426,6 +454,31 @@ namespace IctSKLEDDisplay.Model
             }
             catch
             {
+                return;
+            }
+        }
+
+        void DoWeatherFineDust(EventInfo.Data ReqData)
+        {
+            try
+            {
+                if (ReqData.Request.Weather_Code != null)
+                    LastWeatherType = (Geomex.WeatherTypes)int.Parse(ReqData.Request.Weather_Code);
+
+                if (ReqData.Request.FineDust_Code != null)
+                    LastFineDustType = (Geomex.FineDustTypes)int.Parse(ReqData.Request.FineDust_Code);
+
+                if (ReqData.Request.MicroFineDust_Code != null)
+                    LastMicroFineDustType = (Geomex.MicroFineDustTypes)int.Parse(ReqData.Request.MicroFineDust_Code);
+
+                if (ReqData.Request.Weather_Temp != null)
+                    LastWeatherTemp = int.Parse(ReqData.Request.Weather_Temp);
+
+                RefreshWeatherFineDust();
+            }
+            catch(Exception ex)
+            {
+                Log($"DoWeatherFineDust (Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                 return;
             }
         }
@@ -812,6 +865,43 @@ namespace IctSKLEDDisplay.Model
 
         #endregion
 
+        #region [ Util ]
+
+        byte[] GetWeatherSign()
+        {
+            if (LastWeatherType == Geomex.WeatherTypes.None)
+                return null;
+
+            JObject TempArea = new JObject();
+            TempArea["X"] = "136";
+            TempArea["Y"] = "97";
+            TempArea["Width"] = "63";
+            TempArea["Height"] = "46";
+            TempArea["FontFamily"] = "휴먼둥근헤드라인";
+            TempArea["FontWeight"] = "보통";
+            TempArea["TextColor"] = "#FF68FCF1";
+            TempArea["BackgroundColor"] = "#FF000000";
+
+            byte[] frame = PathInfo.Resource.WeatherImage(LastWeatherType);
+
+            Mat m_frame = Mat.FromImageData(frame);
+
+            BaseViewConfig.AddSpeed(m_frame, TempArea, LastWeatherTemp.ToString());
+
+            return m_frame.ToBytes();
+        }
+
+        byte[] GetFineDustSign()
+        {
+            return PathInfo.Resource.FineDustImage(LastFineDustType);
+        }
+        byte[] GetMicroFineDustSign()
+        {
+            return PathInfo.Resource.MicroFineDustImage(LastMicroFineDustType);
+        }
+
+        #endregion
+
         public void CreateDatas()
         {
             // 기본 데이터
@@ -902,6 +992,8 @@ namespace IctSKLEDDisplay.Model
             LoadStopSignPictures();
             LoadAfterSignPictures();
             RestartDeleteResult();
+
+            RefreshWeatherFineDust();
         }
 
         void SaveInfoJson()
@@ -928,6 +1020,10 @@ namespace IctSKLEDDisplay.Model
             Json["BrightnessScheduleEndTime_H"] = BrightnessScheduleEndTime.Hours.ToString();
             Json["BrightnessScheduleEndTime_M"] = BrightnessScheduleEndTime.Minutes.ToString();
             Json["BrightnessScheduleValue"] = BrightnessScheduleValue.ToString();
+            Json["LastWeatherType"] = LastWeatherType.ToString();
+            Json["LastFineDustType"] = LastFineDustType.ToString();
+            Json["LastMicroFineDustType"] = LastMicroFineDustType.ToString();
+            Json["LastWeatherTemp"] = LastWeatherTemp.ToString();
 
             JObject J_ViewBasicPicture = new JObject();
             J_ViewBasicPicture["EventType"] = ViewBasicPicture.EventType.ToString();
@@ -1017,6 +1113,10 @@ namespace IctSKLEDDisplay.Model
             int ScheduleEnd_M = int.Parse(Json["BrightnessScheduleEndTime_M"].ToString());
             BrightnessScheduleEndTime = new TimeSpan(ScheduleEnd_H, ScheduleEnd_M, 0);
             BrightnessScheduleValue = int.Parse(Json["BrightnessScheduleValue"].ToString());
+            LastWeatherType = (Geomex.WeatherTypes)Enum.Parse(typeof(Geomex.WeatherTypes), Json["LastWeatherType"].ToString());
+            LastFineDustType = (Geomex.FineDustTypes)Enum.Parse(typeof(Geomex.FineDustTypes), Json["LastFineDustType"].ToString());
+            LastMicroFineDustType = (Geomex.MicroFineDustTypes)Enum.Parse(typeof(Geomex.MicroFineDustTypes), Json["LastMicroFineDustType"].ToString());
+            LastWeatherTemp = int.Parse(Json["LastWeatherTemp"].ToString());
 
             JObject J_ViewBasicPicture = Json["J_ViewBasicPicture"] as JObject;
             ViewBasicPicture.EventType = (Data.RequestInfo.EventCodeType)Enum.Parse(typeof(Data.RequestInfo.EventCodeType), J_ViewBasicPicture["EventType"].ToString());
@@ -1353,6 +1453,7 @@ namespace IctSKLEDDisplay.Model
             StartCheckEventData();
 
             InitMonitorRefreshTimer();
+            
         }
         
         void Deinit()
@@ -2435,7 +2536,7 @@ namespace IctSKLEDDisplay.Model
             {
                 get { return _EventType; }
                 set { _EventType = value; OnPropertyChanged("EventType"); }
-            }
+            }           
             
             [JsonIgnore]
             public ConcurrentList<PCLED.SignInfo> Signs = new ConcurrentList<PCLED.SignInfo>();
@@ -2693,7 +2794,35 @@ namespace IctSKLEDDisplay.Model
 
             void ShowImage(PCLED.SignInfo sign)
             {
-                byte[] signfile = File.ReadAllBytes(sign.SignFile.FullName);
+                byte[] signfile = null;
+
+                if (sign.SignType == PCLED.SignTypes.None) 
+                    signfile = File.ReadAllBytes(sign.SignFile.FullName);
+                else
+                {
+                    switch(sign.SignType)
+                    {
+                        case PCLED.SignTypes.Weather:
+                            {
+                                signfile = Screen.LastWeatherBytes;
+                                break;
+                            }
+                        case PCLED.SignTypes.FineDust:
+                            {
+                                signfile = Screen.LastFineDustBytes;
+                                break;
+                            }
+                        case PCLED.SignTypes.MicroFineDust:
+                            {
+                                signfile = Screen.LastMicroFineDustBytes;
+                                break;
+                            }
+                    }
+                }
+
+                if (signfile == null)
+                    return;
+
                 //WriteableBitmap img = ImageUtils.Byte2ControlsWriteableBitmap(signfile);
 
                 View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
@@ -2709,7 +2838,36 @@ namespace IctSKLEDDisplay.Model
 
             void ShowSlide(PCLED.SignInfo sign)
             {
-                Mat MatImage = new Mat(sign.SignFile.FullName);
+                byte[] signfile = null;
+
+                if (sign.SignType == PCLED.SignTypes.None)
+                    signfile = File.ReadAllBytes(sign.SignFile.FullName);
+                else
+                {
+                    switch (sign.SignType)
+                    {
+                        case PCLED.SignTypes.Weather:
+                            {
+                                signfile = Screen.LastWeatherBytes;
+                                break;
+                            }
+                        case PCLED.SignTypes.FineDust:
+                            {
+                                signfile = Screen.LastFineDustBytes;
+                                break;
+                            }
+                        case PCLED.SignTypes.MicroFineDust:
+                            {
+                                signfile = Screen.LastMicroFineDustBytes;
+                                break;
+                            }
+                    }
+                }
+
+                if (signfile == null)
+                    return;
+
+                Mat MatImage = Mat.FromImageData(signfile);
                 Cv2.Resize(MatImage, MatImage, new OpenCvSharp.Size(Screen.ScreenRect.ScreenRect.Width, Screen.ScreenRect.ScreenRect.Height), 0, 0, InterpolationFlags.Linear);
                 Mat LR_Background = new Mat(new OpenCvSharp.Size(MatImage.Width, MatImage.Height), MatType.CV_8UC3, new Scalar(0));
                 Mat SlideImage = new Mat();
@@ -2869,6 +3027,19 @@ namespace IctSKLEDDisplay.Model
                 OverlayImage(BackgroundImage, Image, X, Y, Width, Height);
             }
 
+            public static void AddPicture(Mat BackgroundImage, JObject PictureArea, byte[] picture)
+            {
+                int X = int.Parse(PictureArea["X"].ToString());
+                int Y = int.Parse(PictureArea["Y"].ToString());
+                int Width = int.Parse(PictureArea["Width"].ToString());
+                int Height = int.Parse(PictureArea["Height"].ToString());
+
+                Mat Image = Mat.FromImageData(picture);
+                Image = Image.Resize(new OpenCvSharp.Size(Width, Height));
+
+                OverlayImage(BackgroundImage, Image, X, Y, Width, Height);
+            }
+
             public static void AddSpeed(Mat BackgroundImage, JObject SpeedArea, string Speed)
             {
                 int X = int.Parse(SpeedArea["X"].ToString());
@@ -2895,7 +3066,6 @@ namespace IctSKLEDDisplay.Model
                 Image = Image.Resize(new OpenCvSharp.Size(Width, Height));
 
                 OverlayImage(BackgroundImage, Image, X, Y, Width, Height);
-
             }
 
             public static void OverlayImage(Mat BaseImage, Mat OverlayImage, int x, int y, int width, int height)
@@ -3141,6 +3311,8 @@ namespace IctSKLEDDisplay.Model
 
                 return BackgroundImage.ToBytes();
             }
+
+            
 
             #endregion
 

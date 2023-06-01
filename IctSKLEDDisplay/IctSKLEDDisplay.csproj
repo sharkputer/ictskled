@@ -369,6 +369,34 @@
   <ItemGroup>
     <Resource Include="icon.ico" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resource\ExWeather.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resource\ExFineDust.png" />
+    <EmbeddedResource Include="Resource\ExMicroFineDust.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resource\FineDust_Bad.png" />
+    <EmbeddedResource Include="Resource\FineDust_VeryBad.png" />
+    <EmbeddedResource Include="Resource\FineDust_Common.png" />
+    <EmbeddedResource Include="Resource\FineDust_Good.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resource\MicroFineDust_Bad.png" />
+    <EmbeddedResource Include="Resource\MicroFineDust_VeryBad.png" />
+    <EmbeddedResource Include="Resource\MicroFineDust_Common.png" />
+    <EmbeddedResource Include="Resource\MicroFineDust_Good.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resource\Weather_ManyCloud.png" />
+    <EmbeddedResource Include="Resource\Weather_SomCloud.png" />
+    <EmbeddedResource Include="Resource\Weather_Snow.png" />
+    <EmbeddedResource Include="Resource\Weather_Sun.png" />
+    <EmbeddedResource Include="Resource\Weather_Rain.png" />
+    <EmbeddedResource Include="Resource\Weather_RainSnow.png" />
+    <EmbeddedResource Include="Resource\Weather_SunCloud.png" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>

@@ -548,6 +548,7 @@ namespace IctSKLEDDisplay.ViewModel
                     sign.ViewHoldingTimeSec = ftile.ViewHoldingTimeSec;
                     sign.ViewSlideSpeed = PCLED.CollectConverter.Value2SlideTime(ftile.SlideSpeed);
                     sign.VideoSpeed = PCLED.CollectConverter.Value2VideoSpeedRatio(ftile.VideoSpeed);
+                    sign.SignType = ftile.Sign.SignType;
 
                     SelectedScreenInfo.ViewBasicPicture.Signs.Add(sign);
                 }

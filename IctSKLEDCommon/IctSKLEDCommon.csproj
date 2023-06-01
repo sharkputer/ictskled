@@ -181,6 +181,7 @@
     <Compile Include="Model\SiteInfo.cs" />
     <Compile Include="Model\UserInfo.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Proxy\Geomex.cs" />
     <Compile Include="Selector\ShapeStyleSelector.cs" />
     <Compile Include="ViewModel\LoginWinViewModel.cs" />
     <Compile Include="ViewModel\ModEventSignWinViewModel.cs" />
