@@ -120,8 +120,8 @@ namespace IctSKLEDServer.Model
                     GroupInfo ginfo = new GroupInfo();
                     ginfo.ID = sqldata.Data[QueryStr.CommonColumnName.Group_ID][i];
                     ginfo.Name = sqldata.Data[QueryStr.CommonColumnName.Group_Name][i];
-                    ginfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
-                    ginfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
+                    //ginfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
+                    //ginfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
 
                     GroupArray.Add(JObject.Parse(JsonConvert.SerializeObject(ginfo)));
                 }
@@ -175,8 +175,8 @@ namespace IctSKLEDServer.Model
                     dinfo.Name = sqldata.Data[QueryStr.CommonColumnName.Device_Name][i];
                     dinfo.IP = sqldata.Data[QueryStr.CommonColumnName.Device_IP][i];
                     dinfo.Port = int.Parse(sqldata.Data[QueryStr.CommonColumnName.Device_Port][i]);
-                    dinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
-                    dinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
+                    //dinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
+                    //dinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
 
                     DeviceArray.Add(JObject.Parse(JsonConvert.SerializeObject(dinfo)));
                 }
@@ -214,8 +214,8 @@ namespace IctSKLEDServer.Model
                     sinfo.Name = sqldata.Data[QueryStr.CommonColumnName.Site_Name][i];
                     sinfo.Addr = sqldata.Data[QueryStr.CommonColumnName.Site_Addr][i];
                     sinfo.AddrOld = sqldata.Data[QueryStr.CommonColumnName.Site_Addr_Old][i];
-                    sinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
-                    sinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
+                    //sinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
+                    //sinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
                     sinfo.DType = IctSKLEDCommon.Model.DBType.IlligalParking;
 
                     SiteArray.Add(JObject.Parse(JsonConvert.SerializeObject(sinfo)));
@@ -270,8 +270,8 @@ namespace IctSKLEDServer.Model
                     dinfo.Name = sqldata.Data[QueryStr.CommonColumnName.Device_Name][i];
                     dinfo.IP = sqldata.Data[QueryStr.CommonColumnName.Device_IP][i];
                     dinfo.Port = int.Parse(sqldata.Data[QueryStr.CommonColumnName.Device_Port][i]);
-                    dinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
-                    dinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
+                    //dinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
+                    //dinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
 
                     DeviceArray.Add(JObject.Parse(JsonConvert.SerializeObject(dinfo)));
                 }
@@ -309,8 +309,8 @@ namespace IctSKLEDServer.Model
                     sinfo.Name = sqldata.Data[QueryStr.CommonColumnName.Site_Name][i];
                     sinfo.Addr = sqldata.Data[QueryStr.CommonColumnName.Site_Addr][i];
                     sinfo.AddrOld = sqldata.Data[QueryStr.CommonColumnName.Site_Addr_Old][i];
-                    sinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
-                    sinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
+                    //sinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
+                    //sinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
                     sinfo.DType = IctSKLEDCommon.Model.DBType.SmartPlatform;
 
                     SiteArray.Add(JObject.Parse(JsonConvert.SerializeObject(sinfo)));
@@ -929,8 +929,11 @@ namespace IctSKLEDServer.Model
                 WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/ReqControl(.*)$"), ReqControl);
                 WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/ReqControl.Form(.*)$"), ReqControl_Form);
 
-                if (RelayServer.IsEqualMainServer) 
+                if (RelayServer.IsEqualMainServer)
+                {
                     WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/ReqRelay(.*)$"), RelayServerInfo.ReqRelay);
+                    WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/ReqGeomex(.*)$"), RelayServerInfo.ReqGeomex);
+                }
 
                 WebSvr.Start();
             }
@@ -1091,6 +1094,83 @@ namespace IctSKLEDServer.Model
                 }
             }
 
+            public static async Task ReqGeomex(HttpContext ctx)
+            {
+                string Request = ctx.Request.DataAsString;
+                string Response = "ResGeomex";
+                try
+                {
+                    Task t = Task.Run(() => IctSKLEDCommon.Proxy.Geomex.SendAllLED(GetPCLEDIPs(),GetNonPCLEDIPs(), JObject.Parse(Request)));
+                }
+                catch (Exception ex)
+                {
+                    LogFile.WriteLog($"ReqGeomex\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}\n(Request)\n{Request}");
+                    return;
+                }
+                finally
+                {
+                    ctx.Response.StatusCode = 200;
+                    ctx.Response.StatusDescription = "OK";
+                    await ctx.Response.Send(Response);
+                }
+            }
+
+            public static List<DeviceInfo> GetPCLEDIPs()
+            {
+                List<DeviceInfo> ret = new List<DeviceInfo>();
+
+                DatabaseInfo.SqlData sqldata = GlobalVariable.Instance().DBInfo_Smartplatform.ExcuteQuery(QueryStr.Smartplatform_DB.GetPCLEDDevice);
+
+                if (sqldata.Data == null)
+                {
+                    throw new Exception("DB Exception");
+                }
+
+                for (int i = 0; i < sqldata.RowCount; i++)
+                {
+                    DeviceInfo dinfo = new DeviceInfo();
+                    dinfo.ID = sqldata.Data[QueryStr.CommonColumnName.Device_ID][i];
+                    dinfo.SiteID = sqldata.Data[QueryStr.CommonColumnName.Site_ID][i];
+                    dinfo.Name = sqldata.Data[QueryStr.CommonColumnName.Device_Name][i];
+                    dinfo.IP = sqldata.Data[QueryStr.CommonColumnName.Device_IP][i];
+                    dinfo.Port = int.Parse(sqldata.Data[QueryStr.CommonColumnName.Device_Port][i]);
+                    //dinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
+                    //dinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
+
+                    ret.Add(dinfo);
+                }
+
+                return ret;
+            }
+
+            public static List<DeviceInfo> GetNonPCLEDIPs()
+            {
+                List<DeviceInfo> ret = new List<DeviceInfo>();
+
+                DatabaseInfo.SqlData sqldata = GlobalVariable.Instance().DBInfo_Smartplatform.ExcuteQuery(QueryStr.Smartplatform_DB.GetNonPCLEDDevice);
+
+                if (sqldata.Data == null)
+                {
+                    throw new Exception("DB Exception");
+                }
+
+                for (int i = 0; i < sqldata.RowCount; i++)
+                {
+                    DeviceInfo dinfo = new DeviceInfo();
+                    dinfo.ID = sqldata.Data[QueryStr.CommonColumnName.Device_ID][i];
+                    dinfo.SiteID = sqldata.Data[QueryStr.CommonColumnName.Site_ID][i];
+                    dinfo.Name = sqldata.Data[QueryStr.CommonColumnName.Device_Name][i];
+                    dinfo.IP = sqldata.Data[QueryStr.CommonColumnName.Device_IP][i];
+                    dinfo.Port = int.Parse(sqldata.Data[QueryStr.CommonColumnName.Device_Port][i]);
+                    //dinfo.RegDate = sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Reg_Date][i]);
+                    //dinfo.ModDate = sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i] == "" ? new DateTime(2001, 1, 1, 1, 1, 1) : DateTime.Parse(sqldata.Data[QueryStr.CommonColumnName.Mod_Date][i]);
+
+                    ret.Add(dinfo);
+                }
+
+                return ret;
+            }
+
             #endregion
 
             void CreateServer()
@@ -1099,6 +1179,7 @@ namespace IctSKLEDServer.Model
                 {
                     WebSvr = new Server(IP, Port, false, HomeIndex);
                     WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/ReqRelay(.*)$"), ReqRelay);
+                    WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/ReqGeomex(.*)$"), ReqGeomex);
 
                     WebSvr.Start();
                 }

@@ -198,7 +198,7 @@ namespace IctSKLEDServer.ViewModel
             UpdateInfo.ID = win.vm.ID;
             UpdateInfo.Name = win.vm.Name;
             UpdateInfo.PWD = win.vm.PWD;
-            UpdateInfo.RegDateTime = SelectedUserInfo.RegDateTime;
+            //UpdateInfo.RegDateTime = SelectedUserInfo.RegDateTime;
 
             if (!UpdateInfo.ModInfo())
             {
@@ -214,7 +214,7 @@ namespace IctSKLEDServer.ViewModel
             SelectedUserInfo.ID = win.vm.ID;
             SelectedUserInfo.Name = win.vm.Name;
             SelectedUserInfo.PWD = win.vm.PWD;
-            SelectedUserInfo.ModDateTime = UpdateInfo.ModDateTime;
+            //SelectedUserInfo.ModDateTime = UpdateInfo.ModDateTime;
 
             {
                 string header = "확인";

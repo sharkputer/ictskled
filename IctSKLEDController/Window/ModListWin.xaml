@@ -90,7 +90,7 @@
                                                         HeaderTextAlignment="Center"
                                                         TextAlignment="Center"/>
 
-                            <telerik:GridViewDataColumn Header="등록 날짜"
+                            <!--<telerik:GridViewDataColumn Header="등록 날짜"
                                                         DataMemberBinding="{Binding RegDate, StringFormat='yyyy-MM-dd HH:mm:ss'}"
                                                         HeaderTextAlignment="Center"
                                                         TextAlignment="Center"/>
@@ -98,7 +98,7 @@
                             <telerik:GridViewDataColumn Header="마지막 수정 날짜"
                                                         DataMemberBinding="{Binding ModDate, StringFormat='yyyy-MM-dd HH:mm:ss'}"
                                                         HeaderTextAlignment="Center"
-                                                        TextAlignment="Center"/>
+                                                        TextAlignment="Center"/>-->
 
                         </telerik:RadGridView.Columns>
 

@@ -182,9 +182,9 @@ namespace IctSKLEDController.ViewModel
                             GroupInfo ginfo = new GroupInfo();
                             ginfo.Name = win.vm.Name;
 
-                            DateTime now = DateTime.Now;
-                            ginfo.RegDate = now;
-                            ginfo.ModDate = now;
+                            //DateTime now = DateTime.Now;
+                            //ginfo.RegDate = now;
+                            //ginfo.ModDate = now;
 
                             AddGroup(ginfo);
                         }
@@ -207,9 +207,9 @@ namespace IctSKLEDController.ViewModel
                             dinfo.IP = $"{win.vm.IP_A}.{win.vm.IP_B}.{win.vm.IP_C}.{win.vm.IP_D}";
                             dinfo.Port = win.vm.Port;
 
-                            DateTime now = DateTime.Now;
-                            dinfo.RegDate = now;
-                            dinfo.ModDate = now;
+                            //DateTime now = DateTime.Now;
+                            //dinfo.RegDate = now;
+                            //dinfo.ModDate = now;
 
 
                             AddDevice(dinfo);
@@ -324,8 +324,8 @@ namespace IctSKLEDController.ViewModel
                             ginfo.ID = win.vm.GInfo.ID;
                             ginfo.Name = win.vm.Name;
 
-                            DateTime now = DateTime.Now;
-                            ginfo.ModDate = now;
+                            //DateTime now = DateTime.Now;
+                            //ginfo.ModDate = now;
 
                             ModGroup(ginfo);
                         }
@@ -359,8 +359,8 @@ namespace IctSKLEDController.ViewModel
                             dinfo.IP = $"{win.vm.IP_A}.{win.vm.IP_B}.{win.vm.IP_C}.{win.vm.IP_D}";
                             dinfo.Port = win.vm.Port;
 
-                            DateTime now = DateTime.Now;
-                            dinfo.ModDate = now;
+                            //DateTime now = DateTime.Now;
+                            //dinfo.ModDate = now;
 
 
                             ModDevice(dinfo);

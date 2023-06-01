@@ -181,10 +181,10 @@ namespace IctSKLEDServer
             public static readonly string Site_Addr_Old = "SITE_ADDR_OLD";
             public static readonly string Group_ID = "GROUP_ID";
             public static readonly string Group_Name = "GROUP_NAME";
-            public static readonly string Reg_ID = "REG_USER_ID";
-            public static readonly string Reg_Date = "REG_DATE_TIME";
-            public static readonly string Mod_ID = "MOD_USER_ID";
-            public static readonly string Mod_Date = "MOD_DATE_TIME";
+            //public static readonly string Reg_ID = "REG_USER_ID";
+            //public static readonly string Reg_Date = "REG_DATE_TIME";
+            //public static readonly string Mod_ID = "MOD_USER_ID";
+            //public static readonly string Mod_Date = "MOD_DATE_TIME";
         }
 
         public static class LED_DB
@@ -192,18 +192,25 @@ namespace IctSKLEDServer
             public static readonly string GetAdminAccount = "SELECT * FROM tb_user_info WHERE USER_ID = 'admin';";
             public static readonly string GetAccounts = "SELECT * FROM tb_user_info;";
 
-            public static string RegAccount(UserInfo uinfo) { return $"INSERT INTO tb_user_info VALUES('{uinfo.ID}', '{uinfo.Name}', '{GlobalVariable.Instance().AESEnc.Enc(uinfo.PWD)}', '{uinfo.RegDateTime.ToString("yyyy/MM/dd HH:mm:ss")}', '{uinfo.ModDateTime.ToString("yyyy/MM/dd HH:mm:ss")}');"; }
-            public static string ModAccount(UserInfo uinfo) { return $"UPDATE tb_user_info SET USER_ID = '{uinfo.ID}', USER_NAME = '{uinfo.Name}', USER_PWD = '{GlobalVariable.Instance().AESEnc.Enc(uinfo.PWD)}', REG_DATE_TIME = '{uinfo.RegDateTime.ToString("yyyy/MM/dd HH:mm:ss")}', MOD_DATE_TIME = '{uinfo.ModDateTime.ToString("yyyy/MM/dd HH:mm:ss")}' WHERE USER_ID = '{uinfo.ID}';"; }
+            //public static string RegAccount(UserInfo uinfo) { return $"INSERT INTO tb_user_info VALUES('{uinfo.ID}', '{uinfo.Name}', '{GlobalVariable.Instance().AESEnc.Enc(uinfo.PWD)}', '{uinfo.RegDateTime.ToString("yyyy/MM/dd HH:mm:ss")}', '{uinfo.ModDateTime.ToString("yyyy/MM/dd HH:mm:ss")}');"; }
+            public static string RegAccount(UserInfo uinfo) { return $"INSERT INTO tb_user_info VALUES('{uinfo.ID}', '{uinfo.Name}', '{GlobalVariable.Instance().AESEnc.Enc(uinfo.PWD)}';"; }
+            //public static string ModAccount(UserInfo uinfo) { return $"UPDATE tb_user_info SET USER_ID = '{uinfo.ID}', USER_NAME = '{uinfo.Name}', USER_PWD = '{GlobalVariable.Instance().AESEnc.Enc(uinfo.PWD)}', REG_DATE_TIME = '{uinfo.RegDateTime.ToString("yyyy/MM/dd HH:mm:ss")}', MOD_DATE_TIME = '{uinfo.ModDateTime.ToString("yyyy/MM/dd HH:mm:ss")}' WHERE USER_ID = '{uinfo.ID}';"; }
+            public static string ModAccount(UserInfo uinfo) { return $"UPDATE tb_user_info SET USER_ID = '{uinfo.ID}', USER_NAME = '{uinfo.Name}', USER_PWD = '{GlobalVariable.Instance().AESEnc.Enc(uinfo.PWD)}' WHERE USER_ID = '{uinfo.ID}';"; }
             public static string DelAccount(UserInfo uinfo) { return $"DELETE FROM tb_user_info WHERE USER_ID = '{uinfo.ID}';"; }
 
+            //public static readonly string GetGroup = "SELECT " +
+            //    $"GROUP_ID AS {CommonColumnName.Group_ID}, " +
+            //    $"GROUP_NAME AS {CommonColumnName.Group_Name}, " +
+            //    $"REG_USER_ID AS {CommonColumnName.Reg_ID}, " +
+            //    $"REG_DATE_TIME AS {CommonColumnName.Reg_Date}, " +
+            //    $"MOD_USER_ID AS {CommonColumnName.Mod_ID}, " +
+            //    $"MOD_DATE_TIME AS {CommonColumnName.Mod_Date} " +
+            //    $"FROM tb_group_info;";
+
             public static readonly string GetGroup = "SELECT " +
-                $"GROUP_ID AS {CommonColumnName.Group_ID}, " +
-                $"GROUP_NAME AS {CommonColumnName.Group_Name}, " +
-                $"REG_USER_ID AS {CommonColumnName.Reg_ID}, " +
-                $"REG_DATE_TIME AS {CommonColumnName.Reg_Date}, " +
-                $"MOD_USER_ID AS {CommonColumnName.Mod_ID}, " +
-                $"MOD_DATE_TIME AS {CommonColumnName.Mod_Date} " +
-                $"FROM tb_group_info;";
+            $"GROUP_ID AS {CommonColumnName.Group_ID}, " +
+            $"GROUP_NAME AS {CommonColumnName.Group_Name} " +
+            $"FROM tb_group_info;";
 
             public static readonly string GetIlligalParkingGroupIDs = "SELECT " +
                 $"GROUP_ID AS {CommonColumnName.Group_ID}, " +
@@ -215,15 +222,23 @@ namespace IctSKLEDServer
                 $"DEVICE_ID AS {CommonColumnName.Device_ID}" +
                 $" FROM tb_device_group_info WHERE DEVICE_ID LIKE 'S%';";
 
+            //public static string AddGroup(GroupInfo ginfo, UserInfo uinfo)
+            //{
+            //    return "INSERT INTO tb_group_info (GROUP_NAME, REG_USER_ID, REG_DATE_TIME, MOD_USER_ID, MOD_DATE_TIME) " +
+            //        "VALUES (" +
+            //        $"'{ginfo.Name}', " +
+            //        $"'{uinfo.Name}', " +
+            //        $"'{ginfo.RegDate.ToString("yyyy/MM/dd HH:mm:ss")}', " +
+            //        $"'{uinfo.Name}', " +
+            //        $"'{ginfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}'" +
+            //        ");";
+            //}
+
             public static string AddGroup(GroupInfo ginfo, UserInfo uinfo)
             {
-                return "INSERT INTO tb_group_info (GROUP_NAME, REG_USER_ID, REG_DATE_TIME, MOD_USER_ID, MOD_DATE_TIME) " +
+                return "INSERT INTO tb_group_info (GROUP_NAME) " +
                     "VALUES (" +
-                    $"'{ginfo.Name}', " +
-                    $"'{uinfo.Name}', " +
-                    $"'{ginfo.RegDate.ToString("yyyy/MM/dd HH:mm:ss")}', " +
-                    $"'{uinfo.Name}', " +
-                    $"'{ginfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}'" +
+                    $"'{ginfo.Name}' " +
                     ");";
             }
 
@@ -237,12 +252,19 @@ namespace IctSKLEDServer
                 return $"DELETE FROM tb_device_group_info WHERE GROUP_ID = '{ginfo.ID}';";
             }
 
+            //public static string ModGroup(GroupInfo ginfo, UserInfo uinfo)
+            //{
+            //    return $"UPDATE tb_group_info SET " +
+            //        $"GROUP_NAME = '{ginfo.Name}', " +
+            //        $"MOD_USER_ID = '{uinfo.ID}', " +
+            //        $"MOD_DATE_TIME = '{ginfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}' " +
+            //        $"WHERE GROUP_ID = '{ginfo.ID}';";
+            //}
+
             public static string ModGroup(GroupInfo ginfo, UserInfo uinfo)
             {
                 return $"UPDATE tb_group_info SET " +
-                    $"GROUP_NAME = '{ginfo.Name}', " +
-                    $"MOD_USER_ID = '{uinfo.ID}', " +
-                    $"MOD_DATE_TIME = '{ginfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}' " +
+                    $"GROUP_NAME = '{ginfo.Name}' " +
                     $"WHERE GROUP_ID = '{ginfo.ID}';";
             }
 
@@ -402,68 +424,97 @@ namespace IctSKLEDServer
                 }
             }
 
-            static string _SiteIDCD = null;
-            public static string SiteIDCD
-            {
-                get
-                {
-                    if (_SiteIDCD == null)
-                    {
-                        string codes = AppConfiguration.GetAppConfig("IlligalParking_DB_SITE_ID") ?? "01";
-                        string[] codearray = codes.Split(',');
-                        string ret = "";
+            //static string _SiteIDCD = null;
+            //public static string SiteIDCD
+            //{
+            //    get
+            //    {
+            //        if (_SiteIDCD == null)
+            //        {
+            //            string codes = AppConfiguration.GetAppConfig("IlligalParking_DB_SITE_ID") ?? "01";
+            //            string[] codearray = codes.Split(',');
+            //            string ret = "";
 
-                        foreach (string code in codearray)
-                        {
-                            ret += $"^{code}|";
-                        }
+            //            foreach (string code in codearray)
+            //            {
+            //                ret += $"^{code}|";
+            //            }
 
-                        _SiteIDCD = ret.Substring(0, ret.Length - 1);
-                    }
+            //            _SiteIDCD = ret.Substring(0, ret.Length - 1);
+            //        }
 
-                    return _SiteIDCD;
-                }
-            }
+            //        return _SiteIDCD;
+            //    }
+            //}
 
+
+            //public static readonly string GetDevice = "SELECT DISTINCT " +
+            //    $"EQUIP_NO AS {CommonColumnName.Device_ID}, " +
+            //    $"SITE_NO AS {CommonColumnName.Site_ID}, " +
+            //    $"EQUIP_NAME AS {CommonColumnName.Device_Name}, " +
+            //    $"IP AS {CommonColumnName.Device_IP}, " +
+            //    $"PORT AS {CommonColumnName.Device_Port}, " +
+            //    $"REG_DATE AS {CommonColumnName.Reg_Date}, " +
+            //    $"MOD_DATE AS {CommonColumnName.Mod_Date}  " +
+            //    $"FROM tb_equip_info WHERE EQUIP_SE_CD IN ({LEDTypeCD});";
 
             public static readonly string GetDevice = "SELECT DISTINCT " +
-                $"EQUIP_NO AS {CommonColumnName.Device_ID}, " +
-                $"SITE_NO AS {CommonColumnName.Site_ID}, " +
-                $"EQUIP_NAME AS {CommonColumnName.Device_Name}, " +
-                $"IP AS {CommonColumnName.Device_IP}, " +
-                $"PORT AS {CommonColumnName.Device_Port}, " +
-                $"REG_DATE AS {CommonColumnName.Reg_Date}, " +
-                $"MOD_DATE AS {CommonColumnName.Mod_Date}  " +
-                $"FROM tb_equip_info WHERE EQUIP_SE_CD IN ({LEDTypeCD});";
+               $"EQUIP_NO AS {CommonColumnName.Device_ID}, " +
+               $"SITE_NO AS {CommonColumnName.Site_ID}, " +
+               $"IP AS {CommonColumnName.Device_Name}, " +
+               $"IP AS {CommonColumnName.Device_IP}, " +
+               $"PORT AS {CommonColumnName.Device_Port} " +
+               $"FROM tb_equip_info WHERE EQUIP_SE_CD IN ({LEDTypeCD});";
+
+            //public static readonly string GetSite = "SELECT DISTINCT " +
+            //    $"tb_site_info.SITE_NO AS {CommonColumnName.Site_ID}, " +
+            //    $"SITE_NAME AS {CommonColumnName.Site_Name}, " +
+            //    $"ADDR AS {CommonColumnName.Site_Addr}, " +
+            //    $"OLD_ADDR AS {CommonColumnName.Site_Addr_Old}, " +
+            //    $"tb_site_info.REG_DATE AS {CommonColumnName.Reg_Date}, " +
+            //    $"tb_site_info.MOD_DATE AS {CommonColumnName.Mod_Date} " +
+            //    "FROM tb_site_info " +
+            //    $"WHERE SITE_SE_CD REGEXP '{SiteIDCD}';";
 
             public static readonly string GetSite = "SELECT DISTINCT " +
                 $"tb_site_info.SITE_NO AS {CommonColumnName.Site_ID}, " +
                 $"SITE_NAME AS {CommonColumnName.Site_Name}, " +
                 $"ADDR AS {CommonColumnName.Site_Addr}, " +
-                $"OLD_ADDR AS {CommonColumnName.Site_Addr_Old}, " +
-                $"tb_site_info.REG_DATE AS {CommonColumnName.Reg_Date}, " +
-                $"tb_site_info.MOD_DATE AS {CommonColumnName.Mod_Date} " +
-                "FROM tb_site_info " +
-                $"WHERE SITE_SE_CD REGEXP '{SiteIDCD}';";
+                $"OLD_ADDR AS {CommonColumnName.Site_Addr_Old} " +
+                "FROM tb_site_info;";
+
             //"FROM tb_site_info " +
             //"LEFT JOIN tb_equip_info " +
             //"ON tb_site_info.SITE_NO = tb_equip_info.SITE_NO " +
             //$"WHERE tb_equip_info.EQUIP_SE_CD IN ({LEDTypeCD});";
 
+            //public static string AddDevice(DeviceInfo dinfo)
+            //{
+            //    string DevType = LEDTypeCD_Default;
+
+            //    return $"INSERT INTO tb_equip_info (SITE_NO, EQUIP_SE_CD, EQUIP_NAME, IP, PORT, REG_ID, REG_DATE, MOD_ID, MOD_DATE) VALUES (" +
+            //        $"'{dinfo.SiteID}', " +
+            //        $"'{DevType}', " +
+            //        $"'{dinfo.Name}', " +
+            //        $"'{dinfo.IP}', " +
+            //        $"'{dinfo.Port}', " +
+            //        $"'admin', " +
+            //        $"'{dinfo.RegDate.ToString("yyyy/MM/dd HH:mm:ss")}', " +
+            //        $"'admin', " +
+            //        $"'{dinfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}'" +
+            //        $"); ";
+            //}
+
             public static string AddDevice(DeviceInfo dinfo)
             {
                 string DevType = LEDTypeCD_Default;
 
-                return $"INSERT INTO tb_equip_info (SITE_NO, EQUIP_SE_CD, EQUIP_NAME, IP, PORT, REG_ID, REG_DATE, MOD_ID, MOD_DATE) VALUES (" +
+                return $"INSERT INTO tb_equip_info (SITE_NO, EQUIP_SE_CD, MAKER, IP, PORT) VALUES (" +
                     $"'{dinfo.SiteID}', " +
                     $"'{DevType}', " +
-                    $"'{dinfo.Name}', " +
+                    $"'10', " +
                     $"'{dinfo.IP}', " +
-                    $"'{dinfo.Port}', " +
-                    $"'admin', " +
-                    $"'{dinfo.RegDate.ToString("yyyy/MM/dd HH:mm:ss")}', " +
-                    $"'admin', " +
-                    $"'{dinfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}'" +
+                    $"'{dinfo.Port}' " +
                     $"); ";
             }
 
@@ -472,6 +523,21 @@ namespace IctSKLEDServer
                 return $"DELETE FROM tb_equip_info WHERE EQUIP_NO = '{dinfo.ID}';";
             }
 
+            //public static string ModDevice(DeviceInfo dinfo)
+            //{
+            //    string DevType = LEDTypeCD_Default;
+
+            //    return $"UPDATE tb_equip_info SET " +
+            //        $"SITE_NO = '{dinfo.SiteID}', " +
+            //        $"EQUIP_SE_CD = '{DevType}', " +
+            //        $"EQUIP_NAME = '{dinfo.Name}', " +
+            //        $"IP = '{dinfo.IP}', " +
+            //        $"PORT = '{dinfo.Port}', " +
+            //        $"MOD_ID = 'admin', " +
+            //        $"MOD_DATE = '{dinfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}' " +
+            //        $"WHERE EQUIP_NO = '{dinfo.ID}';";
+            //}
+
             public static string ModDevice(DeviceInfo dinfo)
             {
                 string DevType = LEDTypeCD_Default;
@@ -479,13 +545,25 @@ namespace IctSKLEDServer
                 return $"UPDATE tb_equip_info SET " +
                     $"SITE_NO = '{dinfo.SiteID}', " +
                     $"EQUIP_SE_CD = '{DevType}', " +
-                    $"EQUIP_NAME = '{dinfo.Name}', " +
                     $"IP = '{dinfo.IP}', " +
-                    $"PORT = '{dinfo.Port}', " +
-                    $"MOD_ID = 'admin', " +
-                    $"MOD_DATE = '{dinfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}' " +
+                    $"PORT = '{dinfo.Port}' " +
                     $"WHERE EQUIP_NO = '{dinfo.ID}';";
             }
+
+            //public static string GetDeviceID(DeviceInfo dinfo)
+            //{
+            //    string DevType = LEDTypeCD_Default;
+
+            //    return $"SELECT " +
+            //        $"EQUIP_NO AS {CommonColumnName.Device_ID} " +
+            //        $"FROM tb_equip_info WHERE " +
+            //        $"SITE_NO ='{dinfo.SiteID}' " +
+            //        $"AND EQUIP_SE_CD = '{DevType}' " +
+            //        $"AND EQUIP_NAME = '{dinfo.Name}' " +
+            //        $"AND IP = '{dinfo.IP}' " +
+            //        $"AND PORT = '{dinfo.Port}' " +
+            //        $"AND REG_DATE = '{dinfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}';";
+            //}
 
             public static string GetDeviceID(DeviceInfo dinfo)
             {
@@ -496,10 +574,8 @@ namespace IctSKLEDServer
                     $"FROM tb_equip_info WHERE " +
                     $"SITE_NO ='{dinfo.SiteID}' " +
                     $"AND EQUIP_SE_CD = '{DevType}' " +
-                    $"AND EQUIP_NAME = '{dinfo.Name}' " +
                     $"AND IP = '{dinfo.IP}' " +
-                    $"AND PORT = '{dinfo.Port}' " +
-                    $"AND REG_DATE = '{dinfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}';";
+                    $"AND PORT = '{dinfo.Port}';";
             }
         }
 
@@ -609,33 +685,112 @@ namespace IctSKLEDServer
                 }
             }
 
+            //public static readonly string GetDevice = "SELECT DISTINCT " +
+            //    $"DEVICE_ID AS {CommonColumnName.Device_ID}, " +
+            //    $"SITE_ID AS {CommonColumnName.Site_ID}, " +
+            //    $"DEVICE_NAME AS {CommonColumnName.Device_Name}, " +
+            //    $"DEVICE_IP AS {CommonColumnName.Device_IP}, " +
+            //    $"DEVICE_PORT AS {CommonColumnName.Device_Port}, " +
+            //    $"REG_DATE_TIME AS {CommonColumnName.Reg_Date}, " +
+            //    $"MOD_DATE_TIME AS {CommonColumnName.Mod_Date} " +
+            //    "FROM tb_device_info " +
+            //    $"WHERE DEVICE_TYPE_CD IN ({LEDTypeCD})" +
+            //    $"AND SITE_ID REGEXP '{SiteIDCD}';";
+
+
             public static readonly string GetDevice = "SELECT DISTINCT " +
-                $"DEVICE_ID AS {CommonColumnName.Device_ID}, " +
-                $"SITE_ID AS {CommonColumnName.Site_ID}, " +
-                $"DEVICE_NAME AS {CommonColumnName.Device_Name}, " +
-                $"DEVICE_IP AS {CommonColumnName.Device_IP}, " +
-                $"DEVICE_PORT AS {CommonColumnName.Device_Port}, " +
-                $"REG_DATE_TIME AS {CommonColumnName.Reg_Date}, " +
-                $"MOD_DATE_TIME AS {CommonColumnName.Mod_Date} " +
-                "FROM tb_device_info " +
-                $"WHERE DEVICE_TYPE_CD IN ({LEDTypeCD})" +
-                $"AND SITE_ID REGEXP '{SiteIDCD}';";
+            $"DEVICE_ID AS {CommonColumnName.Device_ID}, " +
+            $"SITE_ID AS {CommonColumnName.Site_ID}, " +
+            $"DEVICE_NAME AS {CommonColumnName.Device_Name}, " +
+            $"DEVICE_IP AS {CommonColumnName.Device_IP}, " +
+            $"DEVICE_PORT AS {CommonColumnName.Device_Port} " +
+            "FROM tb_device_info " +
+            $"WHERE DEVICE_TYPE_CD IN ({LEDTypeCD})" +
+            $"AND SITE_ID REGEXP '{SiteIDCD}';";
+
+            public static readonly string GetPCLEDDevice = "SELECT DISTINCT " +
+            $"DEVICE_ID AS {CommonColumnName.Device_ID}, " +
+            $"SITE_ID AS {CommonColumnName.Site_ID}, " +
+            $"DEVICE_NAME AS {CommonColumnName.Device_Name}, " +
+            $"DEVICE_IP AS {CommonColumnName.Device_IP}, " +
+            $"DEVICE_PORT AS {CommonColumnName.Device_Port} " +
+            "FROM tb_device_info " +
+            $"WHERE DEVICE_TYPE_CD IN (006)" +
+            $"AND SITE_ID REGEXP '{SiteIDCD}';";
+
+            public static readonly string GetNonPCLEDDevice = "SELECT DISTINCT " +
+            $"DEVICE_ID AS {CommonColumnName.Device_ID}, " +
+            $"SITE_ID AS {CommonColumnName.Site_ID}, " +
+            $"DEVICE_NAME AS {CommonColumnName.Device_Name}, " +
+            $"DEVICE_IP AS {CommonColumnName.Device_IP}, " +
+            $"DEVICE_PORT AS {CommonColumnName.Device_Port} " +
+            "FROM tb_device_info " +
+            $"WHERE DEVICE_TYPE_CD IN (030, 031)" +
+            $"AND SITE_ID REGEXP '{SiteIDCD}';";
+
+            //public static readonly string GetSite = "SELECT DISTINCT " +
+            //    $"tb_site_info.SITE_ID AS {CommonColumnName.Site_ID}, " +
+            //    $"SITE_NAME AS {CommonColumnName.Site_Name}, " +
+            //    $"SITE_ADDR_NEW AS {CommonColumnName.Site_Addr}, " +
+            //    $"SITE_ADDR_OLD AS {CommonColumnName.Site_Addr_Old}, " +
+            //    $"tb_site_info.REG_DATE_TIME AS {CommonColumnName.Reg_Date}, " +
+            //    $"tb_site_info.MOD_DATE_TIME  AS {CommonColumnName.Mod_Date} " +
+            //    "FROM tb_site_info " +
+            //    $"WHERE tb_site_info.SITE_ID REGEXP '{SiteIDCD}';";
 
             public static readonly string GetSite = "SELECT DISTINCT " +
-                $"tb_site_info.SITE_ID AS {CommonColumnName.Site_ID}, " +
-                $"SITE_NAME AS {CommonColumnName.Site_Name}, " +
-                $"SITE_ADDR_NEW AS {CommonColumnName.Site_Addr}, " +
-                $"SITE_ADDR_OLD AS {CommonColumnName.Site_Addr_Old}, " +
-                $"tb_site_info.REG_DATE_TIME AS {CommonColumnName.Reg_Date}, " +
-                $"tb_site_info.MOD_DATE_TIME  AS {CommonColumnName.Mod_Date} " +
-                "FROM tb_site_info " +
-                $"WHERE tb_site_info.SITE_ID REGEXP '{SiteIDCD}';";
+            $"tb_site_info.SITE_ID AS {CommonColumnName.Site_ID}, " +
+            $"SITE_NAME AS {CommonColumnName.Site_Name}, " +
+            $"SITE_ADDR_NEW AS {CommonColumnName.Site_Addr}, " +
+            $"SITE_ADDR_OLD AS {CommonColumnName.Site_Addr_Old} " +
+            "FROM tb_site_info " +
+            $"WHERE tb_site_info.SITE_ID REGEXP '{SiteIDCD}';";
             //"FROM tb_site_info " +
             //"LEFT JOIN tb_device_info " +
             //"ON tb_device_info.SITE_ID = tb_site_info.SITE_ID " +
             // $"WHERE tb_device_info.DEVICE_TYPE_CD IN ({LEDTypeCD}) " +
             //$"AND tb_site_info.SITE_ID REGEXP '{SiteIDCD}';";
 
+
+            //public static string AddDevice(DeviceInfo dinfo)
+            //{
+            //    string DevType = LEDTypeCD_Default;
+
+            //    switch (dinfo.SiteID[0].ToString())
+            //    {
+            //        case "S":
+            //            {
+            //                DevType = LEDTypeCD_Default;
+            //                break;
+            //            }
+            //        case "D":
+            //            {
+            //                DevType = LEDTypeCD_DFS;
+            //                break;
+            //            }
+            //        case "P":
+            //            {
+            //                DevType = LEDTypeCD_PeopleCnt;
+            //                break;
+            //            }
+            //    }
+
+            //    return $"INSERT INTO tb_device_info " +
+            //        $"(SITE_ID, DEVICE_TYPE_CD, DEVICE_IP, DEVICE_PORT, DEVICE_NAME, COMPANY_CD, MODEL_NAME, REG_USER_ID, REG_DATE_TIME, MOD_USER_ID, MOD_DATE_TIME) " +
+            //        $"VALUES (" +
+            //        $"'{dinfo.SiteID}', " +
+            //        $"'{DevType}', " +
+            //        $"'{dinfo.IP}', " +
+            //        $"'{dinfo.Port}', " +
+            //        $"'{dinfo.Name}', " +
+            //        $"'001', " +
+            //        $"'LED', " +
+            //        $"'admin', " +
+            //        $"'{dinfo.RegDate.ToString("yyyy/MM/dd HH:mm:ss")}', " +
+            //        $"'admin', " +
+            //        $"'{dinfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}'" +
+            //        $");";
+            //}
 
             public static string AddDevice(DeviceInfo dinfo)
             {
@@ -661,7 +816,7 @@ namespace IctSKLEDServer
                 }
 
                 return $"INSERT INTO tb_device_info " +
-                    $"(SITE_ID, DEVICE_TYPE_CD, DEVICE_IP, DEVICE_PORT, DEVICE_NAME, COMPANY_CD, MODEL_NAME, REG_USER_ID, REG_DATE_TIME, MOD_USER_ID, MOD_DATE_TIME) " +
+                    $"(SITE_ID, DEVICE_TYPE_CD, DEVICE_IP, DEVICE_PORT, DEVICE_NAME, COMPANY_CD, MODEL_NAME) " +
                     $"VALUES (" +
                     $"'{dinfo.SiteID}', " +
                     $"'{DevType}', " +
@@ -669,11 +824,7 @@ namespace IctSKLEDServer
                     $"'{dinfo.Port}', " +
                     $"'{dinfo.Name}', " +
                     $"'001', " +
-                    $"'LED', " +
-                    $"'admin', " +
-                    $"'{dinfo.RegDate.ToString("yyyy/MM/dd HH:mm:ss")}', " +
-                    $"'admin', " +
-                    $"'{dinfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}'" +
+                    $"'LED' " +
                     $");";
             }
 
@@ -681,6 +832,42 @@ namespace IctSKLEDServer
             {
                 return $"DELETE FROM tb_device_info WHERE DEVICE_ID = '{dinfo.ID}';";
             }
+
+            //public static string ModDevice(DeviceInfo dinfo)
+            //{
+            //    string DevType = LEDTypeCD_Default;
+
+            //    switch (dinfo.SiteID[0].ToString())
+            //    {
+            //        case "S":
+            //            {
+            //                DevType = LEDTypeCD_Default;
+            //                break;
+            //            }
+            //        case "D":
+            //            {
+            //                DevType = LEDTypeCD_DFS;
+            //                break;
+            //            }
+            //        case "P":
+            //            {
+            //                DevType = LEDTypeCD_PeopleCnt;
+            //                break;
+            //            }
+            //    }
+
+            //    return $"UPDATE tb_device_info SET " +
+            //        $"SITE_ID = '{dinfo.SiteID}', " +
+            //        $"DEVICE_TYPE_CD = '{DevType}', " +
+            //        $"DEVICE_IP = '{dinfo.IP}', " +
+            //        $"DEVICE_PORT = '{dinfo.Port}', " +
+            //        $"DEVICE_NAME = '{dinfo.Name}', " +
+            //        $"COMPANY_CD = '001', " +
+            //        $"MODEL_NAME = 'LED', " +
+            //        $"MOD_USER_ID = 'amdin', " +
+            //        $"MOD_DATE_TIME = '{dinfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}' " +
+            //        $"WHERE DEVICE_ID = '{dinfo.ID}';";
+            //}
 
             public static string ModDevice(DeviceInfo dinfo)
             {
@@ -712,11 +899,43 @@ namespace IctSKLEDServer
                     $"DEVICE_PORT = '{dinfo.Port}', " +
                     $"DEVICE_NAME = '{dinfo.Name}', " +
                     $"COMPANY_CD = '001', " +
-                    $"MODEL_NAME = 'LED', " +
-                    $"MOD_USER_ID = 'amdin', " +
-                    $"MOD_DATE_TIME = '{dinfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}' " +
+                    $"MODEL_NAME = 'LED' " +
                     $"WHERE DEVICE_ID = '{dinfo.ID}';";
             }
+
+            //public static string GetDeviceID(DeviceInfo dinfo)
+            //{
+            //    string DevType = LEDTypeCD_Default;
+
+            //    switch (dinfo.SiteID[0].ToString())
+            //    {
+            //        case "S":
+            //            {
+            //                DevType = LEDTypeCD_Default;
+            //                break;
+            //            }
+            //        case "D":
+            //            {
+            //                DevType = LEDTypeCD_DFS;
+            //                break;
+            //            }
+            //        case "P":
+            //            {
+            //                DevType = LEDTypeCD_PeopleCnt;
+            //                break;
+            //            }
+            //    }
+
+            //    return $"SELECT " +
+            //        $"DEVICE_ID AS {CommonColumnName.Device_ID} " +
+            //        $"FROM tb_device_info WHERE " +
+            //        $"SITE_ID ='{dinfo.SiteID}' " +
+            //        $"AND DEVICE_TYPE_CD = '{DevType}' " +
+            //        $"AND DEVICE_NAME = '{dinfo.Name}' " +
+            //        $"AND DEVICE_IP = '{dinfo.IP}' " +
+            //        $"AND DEVICE_PORT = '{dinfo.Port}' " +
+            //        $"AND REG_DATE_TIME = '{dinfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}';";
+            //}
 
             public static string GetDeviceID(DeviceInfo dinfo)
             {
@@ -748,8 +967,7 @@ namespace IctSKLEDServer
                     $"AND DEVICE_TYPE_CD = '{DevType}' " +
                     $"AND DEVICE_NAME = '{dinfo.Name}' " +
                     $"AND DEVICE_IP = '{dinfo.IP}' " +
-                    $"AND DEVICE_PORT = '{dinfo.Port}' " +
-                    $"AND REG_DATE_TIME = '{dinfo.ModDate.ToString("yyyy/MM/dd HH:mm:ss")}';";
+                    $"AND DEVICE_PORT = '{dinfo.Port}';";
             }
         }
 
@@ -879,8 +1097,8 @@ namespace IctSKLEDServer
                 uinfo.ID = sqldata.Data["USER_ID"][i];
                 uinfo.PWD = AESEnc.Dec(sqldata.Data["USER_PWD"][i]);
                 uinfo.Name = sqldata.Data["USER_NAME"][i];
-                uinfo.RegDateTime = DateTime.Parse(sqldata.Data["REG_DATE_TIME"][i]);
-                uinfo.ModDateTime = DateTime.Parse(sqldata.Data["MOD_DATE_TIME"][i]);
+                //uinfo.RegDateTime = DateTime.Parse(sqldata.Data["REG_DATE_TIME"][i]);
+                //uinfo.ModDateTime = DateTime.Parse(sqldata.Data["MOD_DATE_TIME"][i]);
 
                 UserInfos.Add(uinfo);
             }

@@ -207,6 +207,7 @@ namespace IctSKLEDDisplay.Model
                     StopLine = 1000,
                     DFS = 1001,
                     PassNet = 1002,
+                    WeatherFineDust = 2000,
                 }
 
                 [JsonProperty("traffic_status")]
@@ -229,6 +230,18 @@ namespace IctSKLEDDisplay.Model
 
                 [JsonProperty("car_decibel")]
                 public string EC_CarDecibel { get; set; }
+
+                [JsonProperty("weather_code")]
+                public string Weather_Code { get; set; }
+
+                [JsonProperty("finedust_code")]
+                public string FineDust_Code { get; set; }
+
+                [JsonProperty("microfinedust_code")]
+                public string MicroFineDust_Code { get; set; }
+
+                [JsonProperty("weather_temp")]
+                public string Weather_Temp { get; set; }
 
                 #endregion
 
@@ -305,6 +318,11 @@ namespace IctSKLEDDisplay.Model
                                 Name = "보행자 검지";
                                 break;
                             }
+                        case EventCodeType.WeatherFineDust:
+                            {
+                                Name = "지오멕스";
+                                break;
+                            }
                     }
 
                     return Name;
@@ -349,6 +367,11 @@ namespace IctSKLEDDisplay.Model
                         case "보행자 검지":
                             {
                                 EventCode = EventCodeType.DetectPerson;
+                                break;
+                            }
+                        case "지오멕스":
+                            {
+                                EventCode = EventCodeType.WeatherFineDust;
                                 break;
                             }
                     }

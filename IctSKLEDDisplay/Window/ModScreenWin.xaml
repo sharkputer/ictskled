@@ -1296,6 +1296,24 @@
                                 <iconPacks:PackIconIonicons Kind="AddCircleOutlineiOS" />
                             </telerik:RadButton>
 
+                            <telerik:RadDropDownButton VerticalAlignment="Center"
+                                               Width="60"
+                                               Height="30"
+                                               Margin="10,0,0,0"
+                                               ToolTip="특수 문구 추가">
+                                <iconPacks:PackIconUnicons Kind="BrightnessPlus" />
+                                <telerik:RadDropDownButton.DropDownContent>
+                                    <StackPanel Orientation="Vertical">
+                                        <telerik:RadButton Content="날씨 문구"
+                                                           Command="{Binding AddWeatherPictureCmd}"/>
+                                        <telerik:RadButton Content="미세먼지 문구"
+                                                           Command="{Binding AddFineDustPictureCmd}"/>
+                                        <telerik:RadButton Content="초미세먼지 문구"
+                                                           Command="{Binding AddMicroFineDustPictureCmd}"/>
+                                    </StackPanel>
+                                </telerik:RadDropDownButton.DropDownContent>
+                            </telerik:RadDropDownButton>
+
                             <telerik:RadButton VerticalAlignment="Center"
                                                Width="30"
                                                Height="30"
