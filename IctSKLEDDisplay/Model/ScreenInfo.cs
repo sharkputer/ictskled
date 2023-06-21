@@ -165,6 +165,7 @@ namespace IctSKLEDDisplay.Model
         public ScreenConfig.DetectCarView ViewDetectCar = null;
         public ScreenConfig.DetectPersonView ViewDetectPerson = null;
         public ScreenConfig.DetectMotorBikeView ViewDetectMotorBike = null;
+        public ScreenConfig.DeveloperTest ViewDeveloperTest = null;
 
         #endregion
 
@@ -350,6 +351,16 @@ namespace IctSKLEDDisplay.Model
                         {
                             Log($"(WeatherFineDust Event)");
                             DoWeatherFineDust(ReqData);
+                            break;
+                        }
+                    case Data.RequestInfo.EventCodeType.DeveloperTest:
+                        {
+                            Log($"(DeveloperTest Event)");
+
+                            if (ReqData.Request.Mode == "1") 
+                                ViewDeveloperTest.AddEvent(ReqData);
+                            else if(ReqData.Request.Mode == "2")
+                                ViewDeveloperTest.Clear(ReqData);
                             break;
                         }
                 }
@@ -605,6 +616,10 @@ namespace IctSKLEDDisplay.Model
             ViewDetectMotorBike = new DetectMotorBikeView(this);
             ViewDetectMotorBike.ZIndex = 6;
             Viewers.Add(ViewDetectMotorBike);
+
+            ViewDeveloperTest = new DeveloperTest(this);
+            ViewDeveloperTest.ZIndex = 7;
+            Viewers.Add(ViewDeveloperTest);
         }
 
         public void ModEvent(JObject Jreq)
@@ -968,6 +983,13 @@ namespace IctSKLEDDisplay.Model
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectMotorBike.AfterSignPictureFolder(Name));
 
+            // 개발자 전용 테스트 화면
+            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DeveloperTest.ResultFolder(Name));
+            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DeveloperTest.EventScreenFolder(Name));
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DeveloperTest.EventScreenBackgroundImage(Name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DeveloperTest.EventScreenAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DeveloperTest.EventScreenEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+
             SaveInfoJson();
         }
 
@@ -1089,6 +1111,12 @@ namespace IctSKLEDDisplay.Model
             J_ViewDetectMotorBike["IsActivateAfterSignPicture"] = ViewDetectMotorBike.IsActivateAfterSignPicture.ToString();
             Json["J_ViewDetectMotorBike"] = J_ViewDetectMotorBike;
 
+            JObject J_ViewDeveloperTest = new JObject();
+            J_ViewDeveloperTest["EventType"] = ViewDeveloperTest.EventType.ToString();
+            J_ViewDeveloperTest["ZIndex"] = ViewDeveloperTest.ZIndex.ToString();
+            J_ViewDeveloperTest["IsActivate"] = ViewDeveloperTest.IsActivate.ToString();
+            Json["J_ViewDeveloperTest"] = J_ViewDeveloperTest;
+
             return Json;
         }
 
@@ -1173,6 +1201,11 @@ namespace IctSKLEDDisplay.Model
             ViewDetectMotorBike.ZIndex = int.Parse(J_ViewDetectMotorBike["ZIndex"].ToString());
             ViewDetectMotorBike.IsActivate = bool.Parse(J_ViewDetectMotorBike["IsActivate"].ToString());
             ViewDetectMotorBike.IsActivateAfterSignPicture = bool.Parse(J_ViewDetectMotorBike["IsActivateAfterSignPicture"].ToString());
+
+            JObject J_ViewDeveloperTest = Json["J_ViewDeveloperTest"] as JObject;
+            ViewDeveloperTest.EventType = (Data.RequestInfo.EventCodeType)Enum.Parse(typeof(Data.RequestInfo.EventCodeType), J_ViewDeveloperTest["EventType"].ToString());
+            ViewDeveloperTest.ZIndex = int.Parse(J_ViewDeveloperTest["ZIndex"].ToString());
+            ViewDeveloperTest.IsActivate = bool.Parse(J_ViewDeveloperTest["IsActivate"].ToString());
 
         }
 
@@ -1376,6 +1409,8 @@ namespace IctSKLEDDisplay.Model
             ViewDetectPerson.Signs.Clear();
 
             ViewDetectMotorBike.Signs.Clear();
+
+            ViewDeveloperTest.Signs.Clear();
 
             ViewBasicPicture.RestartRotation(0);
         }
@@ -2520,6 +2555,52 @@ namespace IctSKLEDDisplay.Model
             public DetectMotorBikeView(ScreenInfo screen) : base(screen)
             {
                 EventType = Data.RequestInfo.EventCodeType.DetectMotorBike;
+            }
+        }
+
+        public class DeveloperTest : BaseViewConfig
+        {
+            public void AddEvent(EventInfo.Data ReqData)
+            {
+                if (!IsActivate)
+                    return;
+
+                string LastTempPath = $@"{PathInfo.Root.Screen.Event.DeveloperTest.ResultFolder(Screen.Name)}\LastTemp.png";
+
+                DateTime Now = DateTime.Now;
+                string SaveFolder = $@"{PathInfo.Root.Screen.Event.DeveloperTest.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
+                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+
+                PathInfo.ConfirmAndCreateFolder(SaveFolder);
+
+                byte[] filedata = Convert.FromBase64String(ReqData.Request.EC_Image_Base64);
+
+                File.WriteAllBytes(LastTempPath, filedata);
+
+                // 암호화 데이터 저장 (Base64)
+                string Base64Str = Convert.ToBase64String(filedata);
+                File.WriteAllText(SaveFilePath, Base64Str);
+
+                PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
+                eventsign.UseOnce = bool.Parse(ReqData.Request.UseOnce);
+                eventsign.ViewHoldingTimeSec = int.Parse(ReqData.Request.WaitSec);
+                Signs.Add(eventsign);
+
+                RestartRotation(true);
+
+            }
+
+            public void Clear(EventInfo.Data ReqData)
+            {
+                Screen.ViewBasicPicture.RestartRotation(0);
+                Signs.Clear();
+                StopRotation();
+            }
+
+
+            public DeveloperTest(ScreenInfo screen) : base(screen)
+            {
+                EventType = Data.RequestInfo.EventCodeType.DeveloperTest;
             }
         }
 

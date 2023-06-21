@@ -189,6 +189,7 @@ namespace IctSKLEDDisplay.Model
 
                 public enum EventCodeType
                 {
+                    DeveloperTest = -1,
                     None = 0,
                     JejuShinkwang1 = 1,
                     JejuShinkwang2 = 2,
@@ -242,6 +243,15 @@ namespace IctSKLEDDisplay.Model
 
                 [JsonProperty("weather_temp")]
                 public string Weather_Temp { get; set; }
+
+                [JsonProperty("waitsec")]
+                public string WaitSec { get; set; }
+
+                [JsonProperty("useonce")]
+                public string UseOnce { get; set; }
+
+                [JsonProperty("mode")]
+                public string Mode { get; set; }
 
                 #endregion
 
@@ -323,6 +333,11 @@ namespace IctSKLEDDisplay.Model
                                 Name = "지오멕스";
                                 break;
                             }
+                        case EventCodeType.DeveloperTest:
+                            {
+                                Name = "개발자 화면";
+                                break;
+                            }
                     }
 
                     return Name;
@@ -372,6 +387,11 @@ namespace IctSKLEDDisplay.Model
                         case "지오멕스":
                             {
                                 EventCode = EventCodeType.WeatherFineDust;
+                                break;
+                            }
+                        case "개발자 화면":
+                            {
+                                EventCode = EventCodeType.DeveloperTest;
                                 break;
                             }
                     }
