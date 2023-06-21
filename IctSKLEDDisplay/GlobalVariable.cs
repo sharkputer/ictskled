@@ -342,6 +342,15 @@ namespace IctSKLEDDisplay
 
                     }
 
+                    public static class DeveloperTest
+                    {
+                        public static string ResultFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectCar)}\Result"; }
+                        public static string EventScreenFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectCar)}\EventScreen"; }
+                        public static string EventScreenAllJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.AllJson}"; }
+                        public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
+                        public static string EventScreenEventAreaJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
+                    }
+
                     //public static class DetectMotorBikeSpeed
                     //{
                     //    public static string ResultFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectMotorBikeSpeed)}\Result"; }
