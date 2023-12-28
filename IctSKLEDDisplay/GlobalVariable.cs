@@ -214,9 +214,25 @@ namespace IctSKLEDDisplay
                 ConfirmAndCreateFolder(Folder);
                 ConfirmAndCreateFolder(RootServer.Folder);
                 ConfirmAndCreateFolder(RootScreen.Folder);
-                ConfirmAndCreateFolder(ExData.Folder);
+                ConfirmAndCreateFolder(RootServer.Folder);
+                ConfirmAndCreateFolder(DisposableData.MainFolder);
                 //ConfirmAndCreateFile(RootServer.ServerInfosJson);
                 //ConfirmAndCreateFile(RootScreen.ScreenInfosJson);
+            }
+
+            /// <summary>
+            /// 일회용 데이터
+            /// </summary>
+            public static class DisposableData
+            {
+                public static readonly string MainFolder = $@"{Root.Folder}\DisposableData";
+                public static string NameFolder(string Name) { return $@"{DisposableData.MainFolder}\{Name}"; }
+                public static string NameResultFolder(string Name) { return $@"{NameFolder(Name)}\Result"; }
+                public static string NameEventScreenFolder(string Name) { return $@"{NameFolder(Name)}\EventScreen"; }
+                public static string NameEventScreenAllJson(string Name) { return $@"{NameEventScreenFolder(Name)}\{Screen.Event.EventScreen.AllJson}"; }
+                public static string NameEventScreenBackgroundImage(string Name) { return $@"{NameEventScreenFolder(Name)}\{Screen.Event.EventScreen.BackgroundImage}"; }
+                public static string NameEventScreenEventAreaJson(string Name) { return $@"{NameEventScreenFolder(Name)}\{Screen.Event.EventScreen.EventAreaJson}"; }
+
             }
 
             public static class ExData
@@ -274,6 +290,8 @@ namespace IctSKLEDDisplay
                         public static string EventScreenEventAreaJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
                         public static string StopSignPictureFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.StopLine)}\StopSignPicture"; }
                         public static string StopSignPictureInfoJson(string Name) { return $@"{StopSignPictureFolder(Name)}\StopSignPictureInfo.json"; }
+                        public static string NoIntrudeCarPictureFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.StopLine)}\NoIntrudeCarPicture"; }
+                        public static string NoIntrudeCarPictureInfoJson(string Name) { return $@"{NoIntrudeCarPictureFolder(Name)}\NoIntrudeCarPictureInfo.json"; }
                     }
 
                     public static class DFS
@@ -306,6 +324,12 @@ namespace IctSKLEDDisplay
                         public static string EventScreenAllJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.AllJson}"; }
                         public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
                         public static string EventScreenEventAreaJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
+
+                        public static string EventOptionScreenResultFolder(string Name, int Index) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectJayWalk)}\EventOptionScreen\{Index}\Result"; }
+                        public static string EventOptionScreenFolder(string Name, int Index) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectJayWalk)}\EventOptionScreen\{Index}\EventScreen"; }
+                        public static string EventOptionScreenAllJson(string Name, int Index) { return $@"{EventOptionScreenFolder(Name, Index)}\{EventScreen.AllJson}"; }
+                        public static string EventOptionScreenBackgroundImage(string Name, int Index) { return $@"{EventOptionScreenFolder(Name, Index)}\{EventScreen.BackgroundImage}"; }
+                        public static string EventOptionScreenEventAreaJson(string Name, int Index) { return $@"{EventOptionScreenFolder(Name, Index)}\{EventScreen.EventAreaJson}"; }
                     }
 
                     public static class DetectCar
@@ -315,12 +339,33 @@ namespace IctSKLEDDisplay
                         public static string EventScreenAllJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.AllJson}"; }
                         public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
                         public static string EventScreenEventAreaJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
+
+                        public static string EventOptionScreenResultFolder(string Name, int Index) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectCar)}\EventOptionScreen\{Index}\Result"; }
+                        public static string EventOptionScreenFolder(string Name, int Index) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectCar)}\EventOptionScreen\{Index}\EventScreen"; }
+                        public static string EventOptionScreenAllJson(string Name, int Index) { return $@"{EventOptionScreenFolder(Name, Index)}\{EventScreen.AllJson}"; }
+                        public static string EventOptionScreenBackgroundImage(string Name, int Index) { return $@"{EventOptionScreenFolder(Name, Index)}\{EventScreen.BackgroundImage}"; }
+                        public static string EventOptionScreenEventAreaJson(string Name, int Index) { return $@"{EventOptionScreenFolder(Name, Index)}\{EventScreen.EventAreaJson}"; }
                     }
 
                     public static class DetectPerson
                     {
                         public static string ResultFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectPerson)}\Result"; }
                         public static string EventScreenFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectPerson)}\EventScreen"; }
+                        public static string EventScreenAllJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.AllJson}"; }
+                        public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
+                        public static string EventScreenEventAreaJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
+
+                        public static string EventOptionScreenResultFolder(string Name, int Index) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectPerson)}\EventOptionScreen\{Index}\Result"; }
+                        public static string EventOptionScreenFolder(string Name, int Index) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectPerson)}\EventOptionScreen\{Index}\EventScreen"; }
+                        public static string EventOptionScreenAllJson(string Name, int Index) { return $@"{EventOptionScreenFolder(Name, Index)}\{EventScreen.AllJson}"; }
+                        public static string EventOptionScreenBackgroundImage(string Name, int Index) { return $@"{EventOptionScreenFolder(Name, Index)}\{EventScreen.BackgroundImage}"; }
+                        public static string EventOptionScreenEventAreaJson(string Name, int Index) { return $@"{EventOptionScreenFolder(Name, Index)}\{EventScreen.EventAreaJson}"; }
+                    }
+
+                    public static class DetectBicycle
+                    {
+                        public static string ResultFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectBicycle)}\Result"; }
+                        public static string EventScreenFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectBicycle)}\EventScreen"; }
                         public static string EventScreenAllJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.AllJson}"; }
                         public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
                         public static string EventScreenEventAreaJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
@@ -333,10 +378,22 @@ namespace IctSKLEDDisplay
                         public static string EventScreenAllJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.AllJson}"; }
                         public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
                         public static string EventScreenEventAreaJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
+
+                        public static string EventScreenBlinkFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectMotorBike)}\EventScreenBlink"; }
+                        public static string EventScreenBlinkAllJson(string Name) { return $@"{EventScreenBlinkFolder(Name)}\{EventScreen.AllJson}"; }
+                        public static string EventScreenBlinkBackgroundImage(string Name) { return $@"{EventScreenBlinkFolder(Name)}\{EventScreen.BackgroundImage}"; }
+                        public static string EventScreenBlinkEventAreaJson(string Name) { return $@"{EventScreenBlinkFolder(Name)}\{EventScreen.EventAreaJson}"; }
+
                         public static string EventDoubleInfoScreenFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectMotorBike)}\EventDoubleInfoScreen"; }
                         public static string EventDoubleInfoScreenAllJson(string Name) { return $@"{EventDoubleInfoScreenFolder(Name)}\{EventScreen.AllJson}"; }
                         public static string EventDoubleInfoScreenBackgroundImage(string Name) { return $@"{EventDoubleInfoScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
                         public static string EventDoubleInfoScreenEventAreaJson(string Name) { return $@"{EventDoubleInfoScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
+
+                        public static string EventDoubleInfoScreenBlinkFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectMotorBike)}\EventDoubleInfoScreenBlink"; }
+                        public static string EventDoubleInfoScreenBlinkAllJson(string Name) { return $@"{EventDoubleInfoScreenBlinkFolder(Name)}\{EventScreen.AllJson}"; }
+                        public static string EventDoubleInfoScreenBlinkBackgroundImage(string Name) { return $@"{EventDoubleInfoScreenBlinkFolder(Name)}\{EventScreen.BackgroundImage}"; }
+                        public static string EventDoubleInfoScreenBlinkEventAreaJson(string Name) { return $@"{EventDoubleInfoScreenBlinkFolder(Name)}\{EventScreen.EventAreaJson}"; }
+
                         public static string AfterSignPictureFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectMotorBike)}\AfterSignPicture"; }
                         public static string AfterSignPictureInfoJson(string Name) { return $@"{AfterSignPictureFolder(Name)}\AfterSignPictureInfo.json"; }
 
@@ -360,7 +417,7 @@ namespace IctSKLEDDisplay
                     //    public static string EventScreenEventAreaJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
                     //}
 
-                    static class EventScreen
+                    public static class EventScreen
                     {
                         public static readonly string AllJson = "AllJson.json";
                         public static readonly string BackgroundImage = "Background.png";

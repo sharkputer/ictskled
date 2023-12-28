@@ -1,0 +1,65 @@
+﻿<telerik:RadWindow x:Class="IctSKLEDDisplay.Window.AddOptionEventWin"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:local="clr-namespace:IctSKLEDDisplay.Window"
+                    mc:Ignorable="d"
+                    xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+                    xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
+                    Header="옵션 이벤트 추가" Height="200" Width="400"
+                   ResizeMode="NoResize">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid   Grid.Row="0"
+                Margin="5">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock  Text="이벤트 옵션 번호 :"
+                                                        VerticalAlignment="Center"
+                                                        HorizontalAlignment="Left"
+                                                        Grid.Column="0"/>
+
+            <telerik:RadNumericUpDown   Grid.Column="1"
+                                        Minimum="1"
+                                        SmallChange="1"
+                                        ShowButtons="False"
+                                        NumberDecimalDigits="0"
+                                        Value="{Binding Index}"/>
+
+        </Grid>
+
+        <Grid Grid.Row="1"
+              Margin="5">
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom">
+
+                <telerik:RadButton Width="50"
+                               Height="30"
+                               Content="추가"
+                               VerticalAlignment="Center"
+                               Command="{Binding AddCmd}"
+                               IsDefault="True"/>
+
+                <telerik:RadButton Width="50"
+                               Height="30"
+                               Content="취소"
+                               VerticalAlignment="Center"
+                               IsCancel="True"
+                               Margin="10,0,0,0"/>
+
+            </StackPanel>
+
+        </Grid>
+    </Grid>
+</telerik:RadWindow>
