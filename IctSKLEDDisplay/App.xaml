@@ -26,6 +26,7 @@
             <Style TargetType="{x:Type Win:AddServerWin}" BasedOn="{StaticResource RadWindowStyle}" />
             <Style TargetType="{x:Type Win:AddScreenWin}" BasedOn="{StaticResource RadWindowStyle}" />
             <Style TargetType="{x:Type Win:AddEventWin}" BasedOn="{StaticResource RadRibbonWindowStyle}" />
+            <Style TargetType="{x:Type Win:AddOptionEventWin}" BasedOn="{StaticResource RadWindowStyle}" />
             <Style TargetType="{x:Type Win:SaveEventWin}" BasedOn="{StaticResource RadWindowStyle}" />
             <Style TargetType="{x:Type Win:ModServerWin}" BasedOn="{StaticResource RadWindowStyle}" />
             <Style TargetType="{x:Type Win:ModScreenWin}" BasedOn="{StaticResource RadWindowStyle}" />

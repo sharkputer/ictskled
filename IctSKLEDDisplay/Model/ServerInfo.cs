@@ -8,6 +8,8 @@ using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -246,6 +248,40 @@ namespace IctSKLEDDisplay.Model
             return Json.ToString();
         }
 
+        string ReqControl_NoIntrudeCarPicture(JObject ReqJson)
+        {
+            string signcount = ReqJson[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignCount].ToString();
+
+            if (signcount == null) { throw new Exception("No Sign Count"); }
+
+
+            JObject serializeinfos = new JObject();
+            serializeinfos["count"] = signcount;
+
+            Dictionary<string, byte[]> signs = new Dictionary<string, byte[]>();
+
+            for (int i = 0; i < int.Parse(signcount); i++)
+            {
+                JObject fileinfo = JObject.Parse(ReqJson[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignIndex(i)].ToString());
+
+                FileInfo fi = new FileInfo(fileinfo[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignFileName].ToString());
+                signs.Add($"{i}{fi.Extension}", Convert.FromBase64String(fileinfo[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignFileBase64].ToString()));
+
+                serializeinfos[i.ToString()] = JObject.Parse(fileinfo[PCLED.RequestInfo.ToLEDDisplay.JsonKey.SignSerialize].ToString());
+            }
+
+            Thread thread = new Thread(() =>
+            {
+                ModNoIntrudeCarPicture(serializeinfos.ToString(), signs);
+            });
+
+            thread.IsBackground = true;
+            thread.Start();
+
+            JObject Json = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.Success);
+            return Json.ToString();
+        }
+
         string ReqControl_EventSign(JObject ReqJson)
         {
             Thread thread = new Thread(() =>
@@ -403,6 +439,11 @@ namespace IctSKLEDDisplay.Model
                             Response = ReqControl_StopSignalPicture(JReq);
                             break;
                         }
+                    case PCLED.RequestInfo.ToLEDDisplay.Code.ModNoIntrudeCarPicture:
+                        {
+                            Response = ReqControl_NoIntrudeCarPicture(JReq);
+                            break;
+                        }
                     case PCLED.RequestInfo.ToLEDDisplay.Code.ModStopLineEventSign:
                     case PCLED.RequestInfo.ToLEDDisplay.Code.ModDFSEventSign:
                     case PCLED.RequestInfo.ToLEDDisplay.Code.ModDFSWarningEventSign:
@@ -455,7 +496,100 @@ namespace IctSKLEDDisplay.Model
             }
         }
 
-        
+        async Task ReqImage(HttpContext ctx)
+        {
+            string Request = ctx.Request.DataAsString;
+            byte[] Response = null;
+            try
+            {
+                //JObject JReq = JObject.Parse(Request);
+
+                //Log($"(ReqControl Push)\nRequest from {ctx.Request.Source.IpAddress}:{ctx.Request.Source.Port}\nEvent Code : {JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.Code].ToString()}");
+
+
+                //Response = ServerScreenInfos[0].Screen.GetFrameImage();
+                Rectangle? led_rect = null;
+
+                try
+                {
+                    if (ServerScreenInfos[0].IsActivate)
+                    {
+                        int x = ServerScreenInfos[0].Screen.ScreenRect.ScreenRect.X + ServerScreenInfos[0].Screen.ScreenRect.MonitorRect.X;
+                        int y = ServerScreenInfos[0].Screen.ScreenRect.ScreenRect.Y + ServerScreenInfos[0].Screen.ScreenRect.MonitorRect.Y;
+                        int width = ServerScreenInfos[0].Screen.ScreenRect.ScreenRect.Width;
+                        int height = ServerScreenInfos[0].Screen.ScreenRect.ScreenRect.Height;
+                        led_rect = new Rectangle(x, y, width, height);
+                    }
+                        
+                }
+                catch
+                {
+                    led_rect = null;
+                }
+
+                // 주화면의 크기 정보 읽기
+                Rectangle rect = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
+                // 2nd screen = Screen.AllScreens[1]
+
+                // 픽셀 포맷 정보 얻기 (Optional)
+                int bitsPerPixel = System.Windows.Forms.Screen.PrimaryScreen.BitsPerPixel;
+                PixelFormat pixelFormat = PixelFormat.Format32bppArgb;
+                if (bitsPerPixel <= 16)
+                {
+                    pixelFormat = PixelFormat.Format16bppRgb565;
+                }
+                if (bitsPerPixel == 24)
+                {
+                    pixelFormat = PixelFormat.Format24bppRgb;
+                }
+
+                // 화면 크기만큼의 Bitmap 생성
+                Bitmap bmp = null;
+
+                if (led_rect != null)
+                    bmp = new Bitmap(led_rect.Value.Width, led_rect.Value.Height, pixelFormat);
+                else
+                    bmp = new Bitmap(rect.Width, rect.Height, pixelFormat);
+
+
+                // Bitmap 이미지 변경을 위해 Graphics 객체 생성
+                using (Graphics gr = Graphics.FromImage(bmp))
+                {
+                    // 화면을 그대로 카피해서 Bitmap 메모리에 저장
+                    if (led_rect != null)
+                        gr.CopyFromScreen(led_rect.Value.Left, led_rect.Value.Top, 0, 0, led_rect.Value.Size);
+                    else
+                        gr.CopyFromScreen(rect.Left, rect.Top, 0, 0, rect.Size);
+                }
+
+                MemoryStream stream = new MemoryStream();
+                bmp.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
+                Response = stream.ToArray();
+                stream.Close();
+                stream.Dispose();
+
+
+                // Bitmap 데이타를 파일로 저장
+                //bmp.Save(outputFilename);
+                //bmp.Dispose();
+
+
+            }
+            catch (Exception ex)
+            {
+                //Response = PCLED.ResponseInfo.FromLEDDisplay.GetResult(PCLED.ResponseInfo.FromLEDDisplay.Code.RequestError, ex).ToString();
+
+                Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}\n(Request)\n{Request}");
+                return;
+            }
+            finally
+            {
+                ctx.Response.StatusCode = 200;
+                ctx.Response.StatusDescription = "OK";
+                await ctx.Response.Send(Response);
+            }
+        }
+
 
         #endregion
 
@@ -464,6 +598,7 @@ namespace IctSKLEDDisplay.Model
             WebSvr = new Server(IP, Port, false, HomeIndex);
             WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/(.*)$"), ReqLED);
             WebSvr.Routes.Dynamic.Add(HttpMethod.POST, new Regex(@"^/ReqControl(.*)$"), ReqControl);
+            WebSvr.Routes.Dynamic.Add(HttpMethod.GET, new Regex(@"^/ReqImage(.*)$"), ReqImage);
 
             WebSvr.Start();
 
@@ -548,6 +683,40 @@ namespace IctSKLEDDisplay.Model
             }
         }
 
+        public void ModNoIntrudeCarPicture(/*JObject ReqJson*/string serializeinfos, Dictionary<string, byte[]> signs)
+        {
+            foreach (var svrscreen in ServerScreenInfos)
+            {
+                if (svrscreen.IsActivate)
+                {
+                    try
+                    {
+                        ScreenInfo screen = svrscreen.Screen;
+                        bool IsActivate = screen.IsActivate;
+                        screen.IsActivate = false;
+
+                        screen.ClearNoIntrudeCarPictures();
+                        string NoIntrudeCarPictureFolder = PathInfo.Root.Screen.Event.StopLine.NoIntrudeCarPictureFolder(screen.Name);
+
+                        File.WriteAllText(PathInfo.Root.Screen.Event.StopLine.NoIntrudeCarPictureInfoJson(screen.Name), serializeinfos.ToString());
+
+                        foreach (var sign in signs)
+                        {
+                            File.WriteAllBytes($@"{NoIntrudeCarPictureFolder}\{sign.Key}", sign.Value);
+                        }
+
+                        screen.LoadStopSignPictures();
+                        screen.IsActivate = IsActivate;
+                        
+                    }
+                    catch (Exception ex)
+                    {
+                        Log($"ReqControl\n(Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                    }
+                }
+            }
+        }
+
         public void ModStopSignalPicture(/*JObject ReqJson*/string serializeinfos, Dictionary<string, byte[]> signs)
         {
             foreach (var svrscreen in ServerScreenInfos)
@@ -572,7 +741,7 @@ namespace IctSKLEDDisplay.Model
 
                         screen.LoadStopSignPictures();
                         screen.IsActivate = IsActivate;
-                        
+
                     }
                     catch (Exception ex)
                     {

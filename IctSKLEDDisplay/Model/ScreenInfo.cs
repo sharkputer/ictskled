@@ -83,6 +83,7 @@ namespace IctSKLEDDisplay.Model
                     ViewDetectCar.RestartRotation();
                     ViewDetectPerson.RestartRotation();
                     ViewDetectJayWalk.RestartRotation();
+                    ViewDetectBicycle.RestartRotation();
                     ViewBasicPicture.RestartRotation(0);
                     Msg = "표출 활성화 상태";
                 }
@@ -96,6 +97,7 @@ namespace IctSKLEDDisplay.Model
                     ViewDetectCar.StopRotation();
                     ViewDetectPerson.StopRotation();
                     ViewDetectJayWalk.StopRotation();
+                    ViewDetectBicycle.StopRotation();
                     Msg = "표출 비활성화 상태";
                 }
 
@@ -164,6 +166,7 @@ namespace IctSKLEDDisplay.Model
         public ScreenConfig.DetectJayWalkView ViewDetectJayWalk = null;
         public ScreenConfig.DetectCarView ViewDetectCar = null;
         public ScreenConfig.DetectPersonView ViewDetectPerson = null;
+        public ScreenConfig.DetectBicycleView ViewDetectBicycle = null;
         public ScreenConfig.DetectMotorBikeView ViewDetectMotorBike = null;
         public ScreenConfig.DeveloperTest ViewDeveloperTest = null;
 
@@ -238,6 +241,52 @@ namespace IctSKLEDDisplay.Model
             {
                 MonitorRefreshTimer.Start();
             }
+        }
+
+        public byte[] GetFrameImage()
+        {
+            byte[] data = null;
+
+            SaveAsPng(GetBitmapFromControl(Screen.Screen), data);
+
+            return data;
+        }
+
+        public static RenderTargetBitmap GetBitmapFromControl(Grid view)
+        {
+            System.Windows.Size size = new System.Windows.Size(view.ActualWidth, view.ActualHeight);
+            if (size.IsEmpty)
+                return null;
+
+            RenderTargetBitmap result = new RenderTargetBitmap((int)size.Width, (int)size.Height, 96, 96, PixelFormats.Pbgra32);
+
+            DrawingVisual drawingvisual = new DrawingVisual();
+            using (DrawingContext context = drawingvisual.RenderOpen())
+            {
+                context.DrawRectangle(new VisualBrush(view), null, new System.Windows.Rect(new System.Windows.Point(), size));
+                context.Close();
+            }
+
+            result.Render(drawingvisual);
+
+            return result;
+        }
+
+        // Bitmap 이미지를 png로 저장.
+        public static void SaveAsPng(RenderTargetBitmap src, byte[] data)
+        {
+            //string filePath = "/*파일의 경로와 이름+확장자를 입력하세요*/";
+
+            MemoryStream stream = new MemoryStream(data);
+
+            PngBitmapEncoder encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(src));
+
+            encoder.Save(stream);
+
+            stream.Close();
+
+            stream.Dispose();
         }
 
         #endregion
@@ -320,31 +369,60 @@ namespace IctSKLEDDisplay.Model
                     case Data.RequestInfo.EventCodeType.Illigalparking:
                         {
                             Log($"(Illigalparking Event)\nCar Text : {GlobalVariable.GetCarTextString(ReqData.Request.EC_CarText)}");
-                            ViewIlligalParking.AddEvent(ReqData);
+
+                            if (ReqData.Request.ParkingSpace_Name1 != null)
+                            {
+                                ViewIlligalParking.AddParkingEvent(ReqData);
+                            }
+                            else
+                            {
+                                ViewIlligalParking.AddEvent(ReqData);
+                            }
+
+
+                            
                             break;
                         }
                     case Data.RequestInfo.EventCodeType.DetectJayWalk:
                         {
                             Log($"(DetectJayWalk Event)");
-                            ViewDetectJayWalk.AddEvent(ReqData);
+
+                            if (ReqData.Request.Option != null) 
+                                ViewDetectJayWalk.AddOptionEvent(ReqData);
+                            else
+                                ViewDetectJayWalk.AddEvent(ReqData);
+
+
                             break;
                         }
                     case Data.RequestInfo.EventCodeType.DetectCar:
                         {
                             Log($"(DetectCar Event)");
-                            ViewDetectCar.AddEvent(ReqData);
+                            if (ReqData.Request.Option != null)
+                                ViewDetectCar.AddOptionEvent(ReqData);
+                            else
+                                ViewDetectCar.AddEvent(ReqData);
                             break;
                         }
                     case Data.RequestInfo.EventCodeType.DetectPerson:
                         {
                             Log($"(DetectPerson Event)");
-                            ViewDetectPerson.AddEvent(ReqData);
+                            if (ReqData.Request.Option != null)
+                                ViewDetectPerson.AddOptionEvent(ReqData);
+                            else
+                                ViewDetectPerson.AddEvent(ReqData);
                             break;
                         }
                     case Data.RequestInfo.EventCodeType.DetectMotorBike:
                         {
                             Log($"(DetectMotorBike Event)");
                             ViewDetectMotorBike.AddEvent(ReqData);
+                            break;
+                        }
+                    case Data.RequestInfo.EventCodeType.DetectBicycle:
+                        {
+                            Log($"(DetectBicycle Event)");
+                            ViewDetectBicycle.AddEvent(ReqData);
                             break;
                         }
                     case Data.RequestInfo.EventCodeType.WeatherFineDust:
@@ -381,7 +459,9 @@ namespace IctSKLEDDisplay.Model
                     Log($"(LedMode(Car Stop Sign) Event)\nLedMode : {ReqData.Request.LedMode}");
                     ViewStopLine.IsStopSign = true;
                     ViewStopLine.LastStopSignTime = DateTime.Now;
-                    ViewStopLine.DoStopSign();
+
+                    if (ViewStopLine.IsActivateStopSignPicture) 
+                        ViewStopLine.DoStopSign();
 
                     if (ViewIlligalParking.IsActivateOnlyShowRedSign)
                     {
@@ -396,6 +476,14 @@ namespace IctSKLEDDisplay.Model
                     ViewBasicPicture.RestartRotation(0);
                     ViewStopLine.Signs.Clear();              
                     ViewStopLine.StopRotation();                    
+                }
+                else if (ReqData.Request.LedMode == "-1")  // 정지차선위반 미 검지 신호
+                {
+                    Log($"(LedMode(NoIntrudeCar) Event)\nLedMode : {ReqData.Request.LedMode}");
+                    ViewStopLine.IsStopSign = true;
+
+                    if (ViewStopLine.IsActivateNoIntrudeCarPicture) 
+                        ViewStopLine.DoNoIntrudeCar();
                 }
             }
             catch(Exception ex)
@@ -613,12 +701,16 @@ namespace IctSKLEDDisplay.Model
             ViewDetectPerson.ZIndex = 5;
             Viewers.Add(ViewDetectPerson);
 
+            ViewDetectBicycle = new DetectBicycleView(this);
+            ViewDetectBicycle.ZIndex = 6;
+            Viewers.Add(ViewDetectBicycle);
+
             ViewDetectMotorBike = new DetectMotorBikeView(this);
-            ViewDetectMotorBike.ZIndex = 6;
+            ViewDetectMotorBike.ZIndex = 7;
             Viewers.Add(ViewDetectMotorBike);
 
             ViewDeveloperTest = new DeveloperTest(this);
-            ViewDeveloperTest.ZIndex = 7;
+            ViewDeveloperTest.ZIndex = 8;
             Viewers.Add(ViewDeveloperTest);
         }
 
@@ -663,6 +755,11 @@ namespace IctSKLEDDisplay.Model
                     ViewDetectPerson.IsActivate = isactivate;
                     ViewDetectPerson.ZIndex = position;
                 }
+                else if (typename == PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventType_DetectBicycle)
+                {
+                    ViewDetectPerson.IsActivate = isactivate;
+                    ViewDetectPerson.ZIndex = position;
+                }
                 else if (typename == PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventType_DetectMotorBike)
                 {
                     ViewDetectMotorBike.IsActivate = isactivate;
@@ -677,6 +774,7 @@ namespace IctSKLEDDisplay.Model
             log += $"(DetectJayWalk) -> IsActivate : {ViewDetectJayWalk.IsActivate}, ZIndex : {ViewDetectJayWalk.ZIndex}";
             log += $"(DetectCar) -> IsActivate : {ViewDetectCar.IsActivate}, ZIndex : {ViewDetectCar.ZIndex}";
             log += $"(DetectPerson) -> IsActivate : {ViewDetectPerson.IsActivate}, ZIndex : {ViewDetectPerson.ZIndex}";
+            log += $"(DetectBicycle) -> IsActivate : {ViewDetectBicycle.IsActivate}, ZIndex : {ViewDetectBicycle.ZIndex}";
             log += $"(DetectMotorBike) -> IsActivate : {ViewDetectMotorBike.IsActivate}, ZIndex : {ViewDetectMotorBike.ZIndex}";
 
             Log(log);
@@ -749,6 +847,16 @@ namespace IctSKLEDDisplay.Model
 
             string log = "(Event Setting : DetectPerson)\n";
             log += $"DetectPerson : {ViewDetectPerson.ViewHoldingTimeSec}";
+
+            Log(log);
+        }
+
+        public void ModDetectBicycle(JObject Jreq)
+        {
+            ViewDetectBicycle.ViewHoldingTimeSec = double.Parse(Jreq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.DetectBicycle_HoldingTimeSec].ToString());
+
+            string log = "(Event Setting : DetectBicycle)\n";
+            log += $"DetectBicycle : {ViewDetectBicycle.ViewHoldingTimeSec}";
 
             Log(log);
         }
@@ -840,18 +948,36 @@ namespace IctSKLEDDisplay.Model
         {
             string ResultFolder = $@"{PathInfo.Root.Screen.Event.DetectJayWalk.ResultFolder(Name)}";
             ConfirmResult(ResultFolder);
+
+            foreach (var op_view in ViewDetectJayWalk.OptionViewers)
+            {
+                string Op_ResultFolder = $@"{PathInfo.Root.Screen.Event.DetectJayWalk.ResultFolder(Name)}";
+                ConfirmResult(Op_ResultFolder);
+            }
         }
 
         void ConfirmDetectCarResult()
         {
             string ResultFolder = $@"{PathInfo.Root.Screen.Event.DetectCar.ResultFolder(Name)}";
             ConfirmResult(ResultFolder);
+
+            foreach (var op_view in ViewDetectCar.OptionViewers)
+            {
+                string Op_ResultFolder = $@"{PathInfo.Root.Screen.Event.DetectCar.ResultFolder(Name)}";
+                ConfirmResult(Op_ResultFolder);
+            }
         }
 
         void ConfirmDetectPersonResult()
         {
             string ResultFolder = $@"{PathInfo.Root.Screen.Event.DetectPerson.ResultFolder(Name)}";
             ConfirmResult(ResultFolder);
+
+            foreach (var op_view in ViewDetectPerson.OptionViewers)
+            {
+                string Op_ResultFolder = $@"{PathInfo.Root.Screen.Event.DetectPerson.ResultFolder(Name)}";
+                ConfirmResult(Op_ResultFolder);
+            }
         }
 
         void ConfirmDetectMotorBikeResult()
@@ -931,6 +1057,7 @@ namespace IctSKLEDDisplay.Model
             File.WriteAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
             File.WriteAllText(PathInfo.Root.Screen.Event.StopLine.EventScreenEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.StopLine.StopSignPictureFolder(Name));
+            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.StopLine.NoIntrudeCarPictureFolder(Name));
 
             // DFS
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DFS.ResultFolder(Name));
@@ -971,16 +1098,35 @@ namespace IctSKLEDDisplay.Model
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
 
+            // 자전거
+            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectBicycle.ResultFolder(Name));
+            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenFolder(Name));
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenBackgroundImage(Name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+
             // 이륜차
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectMotorBike.ResultFolder(Name));
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenFolder(Name));            
             File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBackgroundImage(Name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenFolder(Name));
             File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBackgroundImage(Name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+
+            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkFolder(Name));
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkBackgroundImage(Name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+
+            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBlinkFolder(Name));
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBlinkBackgroundImage(Name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBlinkAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBlinkEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectMotorBike.AfterSignPictureFolder(Name));
 
             // 개발자 전용 테스트 화면
@@ -998,6 +1144,7 @@ namespace IctSKLEDDisplay.Model
             SaveInfoJson();
             SaveBasicPictures();
             SaveStopSignPictures();
+            SaveNoIntrudeCarPictures();
             SaveAfterSignPictures();
         }
 
@@ -1012,6 +1159,7 @@ namespace IctSKLEDDisplay.Model
             Deserialize(Json);
             LoadBasicPictures();
             LoadStopSignPictures();
+            LoadNoIntrudeCarPictures();
             LoadAfterSignPictures();
             RestartDeleteResult();
 
@@ -1056,6 +1204,7 @@ namespace IctSKLEDDisplay.Model
             J_ViewStopLine["ViewHoldingTimeSec"] = ViewStopLine.ViewHoldingTimeSec.ToString();
             J_ViewStopLine["SignalDataCheckTimeSec"] = ViewStopLine.SignalDataCheckTimeSec.ToString();
             J_ViewStopLine["IsActivateStopSignPicture"] = ViewStopLine.IsActivateStopSignPicture.ToString();
+            J_ViewStopLine["IsActivateNoIntrudeCarPicture"] = ViewStopLine.IsActivateNoIntrudeCarPicture.ToString();
             J_ViewStopLine["EventType"] = ViewStopLine.EventType.ToString();
             J_ViewStopLine["ZIndex"] = ViewStopLine.ZIndex.ToString();
             J_ViewStopLine["IsActivate"] = ViewStopLine.IsActivate.ToString();
@@ -1073,6 +1222,7 @@ namespace IctSKLEDDisplay.Model
 
             JObject J_ViewIlligalParking = new JObject();
             J_ViewIlligalParking["ViewHoldingTimeSec"] = ViewIlligalParking.ViewHoldingTimeSec.ToString();
+            J_ViewIlligalParking["EventOneParkingView_HoldingTimeMilliSec"] = ViewIlligalParking.EventOneParkingView_HoldingTimeMilliSec.ToString();
             J_ViewIlligalParking["EventType"] = ViewIlligalParking.EventType.ToString();
             J_ViewIlligalParking["ZIndex"] = ViewIlligalParking.ZIndex.ToString();
             J_ViewIlligalParking["IsActivate"] = ViewIlligalParking.IsActivate.ToString();
@@ -1086,6 +1236,7 @@ namespace IctSKLEDDisplay.Model
             J_ViewDetectJayWalk["EventType"] = ViewDetectJayWalk.EventType.ToString();
             J_ViewDetectJayWalk["ZIndex"] = ViewDetectJayWalk.ZIndex.ToString();
             J_ViewDetectJayWalk["IsActivate"] = ViewDetectJayWalk.IsActivate.ToString();
+            J_ViewDetectJayWalk["OptionViews"] = ViewDetectJayWalk.SaveOpViewer();
             Json["J_ViewDetectJayWalk"] = J_ViewDetectJayWalk;
 
             JObject J_ViewDetectCar = new JObject();
@@ -1093,6 +1244,7 @@ namespace IctSKLEDDisplay.Model
             J_ViewDetectCar["EventType"] = ViewDetectCar.EventType.ToString();
             J_ViewDetectCar["ZIndex"] = ViewDetectCar.ZIndex.ToString();
             J_ViewDetectCar["IsActivate"] = ViewDetectCar.IsActivate.ToString();
+            J_ViewDetectCar["OptionViews"] = ViewDetectCar.SaveOpViewer();
             Json["J_ViewDetectCar"] = J_ViewDetectCar;
 
             JObject J_ViewDetectPerson = new JObject();
@@ -1100,7 +1252,15 @@ namespace IctSKLEDDisplay.Model
             J_ViewDetectPerson["EventType"] = ViewDetectPerson.EventType.ToString();
             J_ViewDetectPerson["ZIndex"] = ViewDetectPerson.ZIndex.ToString();
             J_ViewDetectPerson["IsActivate"] = ViewDetectPerson.IsActivate.ToString();
+            J_ViewDetectPerson["OptionViews"] = ViewDetectPerson.SaveOpViewer();
             Json["J_ViewDetectPerson"] = J_ViewDetectPerson;
+
+            JObject J_ViewDetectBicycle = new JObject();
+            J_ViewDetectBicycle["ViewHoldingTimeSec"] = ViewDetectBicycle.ViewHoldingTimeSec.ToString();
+            J_ViewDetectBicycle["EventType"] = ViewDetectBicycle.EventType.ToString();
+            J_ViewDetectBicycle["ZIndex"] = ViewDetectBicycle.ZIndex.ToString();
+            J_ViewDetectBicycle["IsActivate"] = ViewDetectBicycle.IsActivate.ToString();
+            Json["J_ViewDetectBicycle"] = J_ViewDetectBicycle;
 
             JObject J_ViewDetectMotorBike = new JObject();
             J_ViewDetectMotorBike["ViewHoldingTimeSec"] = ViewDetectMotorBike.ViewHoldingTimeSec.ToString();
@@ -1108,6 +1268,10 @@ namespace IctSKLEDDisplay.Model
             J_ViewDetectMotorBike["EventType"] = ViewDetectMotorBike.EventType.ToString();
             J_ViewDetectMotorBike["ZIndex"] = ViewDetectMotorBike.ZIndex.ToString();
             J_ViewDetectMotorBike["IsActivate"] = ViewDetectMotorBike.IsActivate.ToString();
+            J_ViewDetectMotorBike["IsScreenBlink"] = ViewDetectMotorBike.IsScreenBlink.ToString();
+            J_ViewDetectMotorBike["ScreenBlinkIntervalMilliSec"] = ViewDetectMotorBike.ScreenBlinkIntervalMilliSec.ToString();
+            J_ViewDetectMotorBike["IsDoubleScreenBlink"] = ViewDetectMotorBike.IsDoubleScreenBlink.ToString();
+            J_ViewDetectMotorBike["DoubleScreenBlinkIntervalMilliSec"] = ViewDetectMotorBike.DoubleScreenBlinkIntervalMilliSec.ToString();
             J_ViewDetectMotorBike["IsActivateAfterSignPicture"] = ViewDetectMotorBike.IsActivateAfterSignPicture.ToString();
             Json["J_ViewDetectMotorBike"] = J_ViewDetectMotorBike;
 
@@ -1154,6 +1318,7 @@ namespace IctSKLEDDisplay.Model
             ViewStopLine.ViewHoldingTimeSec = double.Parse(J_ViewStopLine["ViewHoldingTimeSec"].ToString());
             ViewStopLine.SignalDataCheckTimeSec = double.Parse(J_ViewStopLine["SignalDataCheckTimeSec"].ToString());
             ViewStopLine.IsActivateStopSignPicture = bool.Parse(J_ViewStopLine["IsActivateStopSignPicture"].ToString());
+            ViewStopLine.IsActivateNoIntrudeCarPicture = bool.Parse(J_ViewStopLine["IsActivateNoIntrudeCarPicture"].ToString());
             ViewStopLine.EventType = (Data.RequestInfo.EventCodeType)Enum.Parse(typeof(Data.RequestInfo.EventCodeType), J_ViewStopLine["EventType"].ToString());
             ViewStopLine.ZIndex = int.Parse(J_ViewStopLine["ZIndex"].ToString());
             ViewStopLine.IsActivate = bool.Parse(J_ViewStopLine["IsActivate"].ToString());
@@ -1169,6 +1334,7 @@ namespace IctSKLEDDisplay.Model
 
             JObject J_ViewIlligalParking = Json["J_ViewIlligalParking"] as JObject;
             ViewIlligalParking.ViewHoldingTimeSec = double.Parse(J_ViewIlligalParking["ViewHoldingTimeSec"].ToString());
+            ViewIlligalParking.EventOneParkingView_HoldingTimeMilliSec = double.Parse(J_ViewIlligalParking["EventOneParkingView_HoldingTimeMilliSec"].ToString());
             ViewIlligalParking.EventType = (Data.RequestInfo.EventCodeType)Enum.Parse(typeof(Data.RequestInfo.EventCodeType), J_ViewIlligalParking["EventType"].ToString());
             ViewIlligalParking.ZIndex = int.Parse(J_ViewIlligalParking["ZIndex"].ToString());
             ViewIlligalParking.IsActivate = bool.Parse(J_ViewIlligalParking["IsActivate"].ToString());
@@ -1180,19 +1346,28 @@ namespace IctSKLEDDisplay.Model
             ViewDetectJayWalk.ViewHoldingTimeSec = double.Parse(J_ViewDetectJayWalk["ViewHoldingTimeSec"].ToString());
             ViewDetectJayWalk.EventType = (Data.RequestInfo.EventCodeType)Enum.Parse(typeof(Data.RequestInfo.EventCodeType), J_ViewDetectJayWalk["EventType"].ToString());
             ViewDetectJayWalk.ZIndex = int.Parse(J_ViewDetectJayWalk["ZIndex"].ToString());
+            ViewDetectJayWalk.LoadOpViewer(JArray.Parse(J_ViewDetectJayWalk["OptionViews"].ToString()));
             ViewDetectJayWalk.IsActivate = bool.Parse(J_ViewDetectJayWalk["IsActivate"].ToString());
 
             JObject J_ViewDetectCar = Json["J_ViewDetectCar"] as JObject;
             ViewDetectCar.ViewHoldingTimeSec = double.Parse(J_ViewDetectCar["ViewHoldingTimeSec"].ToString());
             ViewDetectCar.EventType = (Data.RequestInfo.EventCodeType)Enum.Parse(typeof(Data.RequestInfo.EventCodeType), J_ViewDetectCar["EventType"].ToString());
             ViewDetectCar.ZIndex = int.Parse(J_ViewDetectCar["ZIndex"].ToString());
+            ViewDetectCar.LoadOpViewer(JArray.Parse(J_ViewDetectCar["OptionViews"].ToString()));
             ViewDetectCar.IsActivate = bool.Parse(J_ViewDetectCar["IsActivate"].ToString());
 
             JObject J_ViewDetectPerson = Json["J_ViewDetectPerson"] as JObject;
             ViewDetectPerson.ViewHoldingTimeSec = double.Parse(J_ViewDetectPerson["ViewHoldingTimeSec"].ToString());
             ViewDetectPerson.EventType = (Data.RequestInfo.EventCodeType)Enum.Parse(typeof(Data.RequestInfo.EventCodeType), J_ViewDetectPerson["EventType"].ToString());
             ViewDetectPerson.ZIndex = int.Parse(J_ViewDetectPerson["ZIndex"].ToString());
+            ViewDetectPerson.LoadOpViewer(JArray.Parse(J_ViewDetectPerson["OptionViews"].ToString()));
             ViewDetectPerson.IsActivate = bool.Parse(J_ViewDetectPerson["IsActivate"].ToString());
+
+            JObject J_ViewDetectBicycle = Json["J_ViewDetectBicycle"] as JObject;
+            ViewDetectBicycle.ViewHoldingTimeSec = double.Parse(J_ViewDetectBicycle["ViewHoldingTimeSec"].ToString());
+            ViewDetectBicycle.EventType = (Data.RequestInfo.EventCodeType)Enum.Parse(typeof(Data.RequestInfo.EventCodeType), J_ViewDetectBicycle["EventType"].ToString());
+            ViewDetectBicycle.ZIndex = int.Parse(J_ViewDetectBicycle["ZIndex"].ToString());
+            ViewDetectBicycle.IsActivate = bool.Parse(J_ViewDetectBicycle["IsActivate"].ToString());
 
             JObject J_ViewDetectMotorBike = Json["J_ViewDetectMotorBike"] as JObject;
             ViewDetectMotorBike.ViewHoldingTimeSec = double.Parse(J_ViewDetectMotorBike["ViewHoldingTimeSec"].ToString());
@@ -1200,6 +1375,10 @@ namespace IctSKLEDDisplay.Model
             ViewDetectMotorBike.EventType = (Data.RequestInfo.EventCodeType)Enum.Parse(typeof(Data.RequestInfo.EventCodeType), J_ViewDetectMotorBike["EventType"].ToString());
             ViewDetectMotorBike.ZIndex = int.Parse(J_ViewDetectMotorBike["ZIndex"].ToString());
             ViewDetectMotorBike.IsActivate = bool.Parse(J_ViewDetectMotorBike["IsActivate"].ToString());
+            ViewDetectMotorBike.IsScreenBlink = bool.Parse(J_ViewDetectMotorBike["IsScreenBlink"].ToString());
+            ViewDetectMotorBike.ScreenBlinkIntervalMilliSec = double.Parse(J_ViewDetectMotorBike["ScreenBlinkIntervalMilliSec"].ToString());
+            ViewDetectMotorBike.IsDoubleScreenBlink = bool.Parse(J_ViewDetectMotorBike["IsDoubleScreenBlink"].ToString());
+            ViewDetectMotorBike.DoubleScreenBlinkIntervalMilliSec = double.Parse(J_ViewDetectMotorBike["DoubleScreenBlinkIntervalMilliSec"].ToString());
             ViewDetectMotorBike.IsActivateAfterSignPicture = bool.Parse(J_ViewDetectMotorBike["IsActivateAfterSignPicture"].ToString());
 
             JObject J_ViewDeveloperTest = Json["J_ViewDeveloperTest"] as JObject;
@@ -1302,6 +1481,24 @@ namespace IctSKLEDDisplay.Model
             PathInfo.WriteNewFile(PathInfo.Root.Screen.Event.StopLine.StopSignPictureInfoJson(Name), Json.ToString());
         }
 
+        public void SaveNoIntrudeCarPictures()
+        {
+            string FolderPath = PathInfo.Root.Screen.Event.StopLine.NoIntrudeCarPictureFolder(Name);
+            JObject Json = new JObject();
+
+            for (int i = 0; i < ViewStopLine.NoIntrudeCarSigns.Count; i++)
+            {
+                //string FilePath = $@"{FolderPath}\{i}.{ViewStopLine.StopSignFiles[i].FileTail}";
+                //JObject info = ViewStopLine.StopSignFiles[i].SaveData(FilePath);
+                JObject info = ViewStopLine.NoIntrudeCarSigns[i].SerializeJson();
+                Json[i.ToString()] = info;
+            }
+
+            Json["count"] = ViewStopLine.NoIntrudeCarSigns.Count.ToString();
+
+            PathInfo.WriteNewFile(PathInfo.Root.Screen.Event.StopLine.NoIntrudeCarPictureInfoJson(Name), Json.ToString());
+        }
+
         public void LoadStopSignPictures()
         {
             string FolderPath = PathInfo.Root.Screen.Event.StopLine.StopSignPictureFolder(Name);
@@ -1321,12 +1518,39 @@ namespace IctSKLEDDisplay.Model
             }
         }
 
+        public void LoadNoIntrudeCarPictures()
+        {
+            string FolderPath = PathInfo.Root.Screen.Event.StopLine.NoIntrudeCarPictureFolder(Name);
+            JObject Json = JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.StopLine.NoIntrudeCarPictureInfoJson(Name)));
+
+            int count = int.Parse(Json["count"].ToString());
+            string[] files = Directory.GetFiles(FolderPath);
+
+            for (int i = 0; i < count; i++)
+            {
+                string filepath = files.FirstOrDefault(x => x.Contains($@"{FolderPath}\{i}."));
+                JObject info = Json[i.ToString()] as JObject;
+
+                PCLED.SignInfo signinfo = new PCLED.SignInfo(filepath, info);
+                //filecfg.LoadData(filepath, info);
+                ViewStopLine.NoIntrudeCarSigns.Add(signinfo);
+            }
+        }
+
         public void ClearStopSignalPictures()
         {
             ViewStopLine.StopSignalSigns = new ConcurrentList<PCLED.SignInfo>();
             string StopSignalPictureFolder = PathInfo.Root.Screen.Event.StopLine.StopSignPictureFolder(Name);
             Directory.Delete(StopSignalPictureFolder, true);
             PathInfo.ConfirmAndCreateFolder(StopSignalPictureFolder);
+        }
+
+        public void ClearNoIntrudeCarPictures()
+        {
+            ViewStopLine.NoIntrudeCarSigns = new ConcurrentList<PCLED.SignInfo>();
+            string NoIntrudeCarPictureFolder = PathInfo.Root.Screen.Event.StopLine.NoIntrudeCarPictureFolder(Name);
+            Directory.Delete(NoIntrudeCarPictureFolder, true);
+            PathInfo.ConfirmAndCreateFolder(NoIntrudeCarPictureFolder);
         }
 
         #endregion
@@ -1407,6 +1631,8 @@ namespace IctSKLEDDisplay.Model
             ViewDetectCar.Signs.Clear();
 
             ViewDetectPerson.Signs.Clear();
+
+            ViewDetectBicycle.Signs.Clear();
 
             ViewDetectMotorBike.Signs.Clear();
 
@@ -1736,9 +1962,13 @@ namespace IctSKLEDDisplay.Model
             public double SignalDataCheckTimeSec = 180;
 
             public bool IsActivateStopSignPicture = false;
+            public bool IsActivateNoIntrudeCarPicture = false;
 
             [JsonIgnore]
             public ConcurrentList<PCLED.SignInfo> StopSignalSigns = new ConcurrentList<PCLED.SignInfo>();
+
+            [JsonIgnore]
+            public ConcurrentList<PCLED.SignInfo> NoIntrudeCarSigns = new ConcurrentList<PCLED.SignInfo>();
 
             //public EventScreen EScreen = new EventScreen();
 
@@ -1854,6 +2084,41 @@ namespace IctSKLEDDisplay.Model
                 }
 
                 RestartRotation(0);
+
+            }
+
+            public void DoNoIntrudeCar()
+            {
+                if (!IsActivateStopSignPicture)
+                {
+                    ClearTemp();
+                    Signs.Clear();
+                    IsRunStopSign = true;
+
+                    if (NoIntrudeCarSigns.Count == 0)
+                        return;
+
+                    StopRotation();
+
+
+                    for (int i = 0; i < NoIntrudeCarSigns.Count; i++)
+                    {
+                        Signs.Add(NoIntrudeCarSigns[i]);
+                    }
+
+                    RestartRotation(0);
+                }
+                else
+                {
+                    if (NoIntrudeCarSigns.Count == 0)
+                        return;
+
+                    for (int i = 0; i < NoIntrudeCarSigns.Count; i++)
+                    {
+                        Signs.Add(NoIntrudeCarSigns[i]);
+                    }
+                }
+
 
             }
 
@@ -2008,9 +2273,12 @@ namespace IctSKLEDDisplay.Model
 
                 bool RestartRotationFlag = false;
 
+                DateTime Now_L = DateTime.Now;
                 foreach (Data.RequestInfo.Road RoadInfo in ReqData.Request.Roads)
                 {
                     
+
+
                     bool IsWarningSpeed = true;
 
                     if (int.Parse(RoadInfo.CarSpeed) >= EventWarningViewMinimum)
@@ -2063,6 +2331,7 @@ namespace IctSKLEDDisplay.Model
                     string LastTempPath = $@"{PathInfo.Root.Screen.Event.DFS.ResultFolder(Screen.Name)}\LastTemp.png";
 
                     DateTime Now = DateTime.Now;
+                    Now_L = Now;
                     string SaveFolder = $@"{PathInfo.Root.Screen.Event.DFS.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
                     string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
 
@@ -2095,6 +2364,9 @@ namespace IctSKLEDDisplay.Model
 
                 if (RestartRotationFlag) 
                     RestartRotation(true);
+
+                LogFile.WriteLog($"Screen : {Screen.Name} DFSView  AddEvent  DateTime : {Now_L.ToString("yyyy-MM-dd HH-mm-dd-fff")}");
+                LastAddEvent = Now_L;
             }
 
             public void ModEventScreen(JObject JReq)
@@ -2140,6 +2412,7 @@ namespace IctSKLEDDisplay.Model
             #region [ Prop ]
 
             public double ViewHoldingTimeSec = 7;
+            public double EventOneParkingView_HoldingTimeMilliSec = 2000;
             public bool IsActivateEventSound = false;
             public string _EventSoundPath = "";
             public string EventSoundPath
@@ -2180,9 +2453,24 @@ namespace IctSKLEDDisplay.Model
 
                 PathInfo.ConfirmAndCreateFolder(SaveFolder);
 
-                byte[] filedata = MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText,
+                byte[] filedata = null;
+
+                if (ReqData.Request.EC_CarText2 == null)
+                {
+                    // 일반 주정차
+                    filedata = MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText, 
                         File.ReadAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(Screen.Name)),
                         JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(Screen.Name))));
+                }
+                else
+                {
+                    // 주차 지도명 까지 표시
+                    filedata = MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText, ReqData.Request.EC_CarText2, null,
+                        File.ReadAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(Screen.Name)),
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(Screen.Name))));
+                }
+
+              
 
                 File.WriteAllBytes(LastTempPath, filedata);
 
@@ -2201,6 +2489,63 @@ namespace IctSKLEDDisplay.Model
 
                 if (IsActivateEventSound) 
                     StartEventSound();
+            }
+
+            public void AddParkingEvent(EventInfo.Data ReqData)
+            {
+                if (!IsActivate)
+                    return;
+
+                if (IsActivateOnlyShowRedSign)
+                {
+                    if (Screen.ViewStopLine.IsStopSign)
+                        return;
+                }
+
+                string LastTempPath = $@"{PathInfo.Root.Screen.Event.IlligalParking.ResultFolder(Screen.Name)}\LastTemp.png";
+                string LastBlinkTempPath = $@"{PathInfo.Root.Screen.Event.IlligalParking.ResultFolder(Screen.Name)}\LastBlinkTemp.png";
+
+                DateTime Now = DateTime.Now;
+                string SaveFolder = $@"{PathInfo.Root.Screen.Event.IlligalParking.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
+                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+
+                PathInfo.ConfirmAndCreateFolder(SaveFolder);
+
+                byte[] filedata = null;
+                byte[] fileblinkdata = null;
+                double blinkinterval = 0;
+
+                filedata = MakeEventImage(ReqData.Request.ParkingSpace_Picture1, ReqData.Request.ParkingSpace_RemainingCount1, ReqData.Request.EC_CarText, ReqData.Request.ParkingSpace_Name1, null,
+                        File.ReadAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(Screen.Name)),
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(Screen.Name))), true);
+
+                fileblinkdata = MakeEventImage(ReqData.Request.ParkingSpace_Picture2, ReqData.Request.ParkingSpace_RemainingCount2, ReqData.Request.EC_CarText, ReqData.Request.ParkingSpace_Name2, null,
+                        File.ReadAllBytes(PathInfo.Root.Screen.Event.IlligalParking.EventScreenBackgroundImage(Screen.Name)),
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(Screen.Name))), true);
+
+                blinkinterval = EventOneParkingView_HoldingTimeMilliSec;
+
+
+                File.WriteAllBytes(LastTempPath, filedata);
+                File.WriteAllBytes(LastBlinkTempPath, fileblinkdata);
+
+                // 암호화 데이터 저장
+                string Base64Str = Convert.ToBase64String(filedata);
+                //AESEncrypt aes = new AESEncrypt();
+                //string AESEnc = aes.Enc(Base64Str); // 표출 지연
+                File.WriteAllText(SaveFilePath, Base64Str);
+
+                Signs.Clear();
+
+                PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
+                eventsign.UseOnce = true;
+                eventsign.ViewHoldingTimeSec = ViewHoldingTimeSec;
+                eventsign.SignBlinkFile = fileblinkdata == null ? null : new FileInfo(LastBlinkTempPath);
+                eventsign.Itype = fileblinkdata == null ? PCLED.ImageType.Stop : PCLED.ImageType.Blink;
+                eventsign.BlinkIntervalMilliSec = blinkinterval;
+                Signs.Add(eventsign);
+
+                RestartRotation(true);
             }
 
             public void ModEventScreen(JObject JReq)
@@ -2278,6 +2623,43 @@ namespace IctSKLEDDisplay.Model
                 RestartRotation(true);
             }
 
+            public void AddOptionEvent(EventInfo.Data ReqData)
+            {
+                DetectJayWalkView view = (DetectJayWalkView)OptionViewers.FirstOrDefault((e) => e.OptionIndex.ToString() == ReqData.Request.Option);
+                if (view == null)
+                    return;
+
+                int index = view.OptionIndex;
+
+                if (!view.IsActivate)
+                    return;
+
+                string LastTempPath = $@"{PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenResultFolder(Screen.Name, index)}\LastTemp.png";
+
+                DateTime Now = DateTime.Now;
+                string SaveFolder = $@"{PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenResultFolder(Screen.Name, index)}\{Now.ToString("yyyy-MM-dd")}";
+                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+
+                PathInfo.ConfirmAndCreateFolder(SaveFolder);
+
+                byte[] filedata = MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText,
+                        File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenBackgroundImage(Screen.Name, index)),
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenEventAreaJson(Screen.Name, index))));
+
+                File.WriteAllBytes(LastTempPath, filedata);
+
+                // 암호화 데이터 저장 (Base64)
+                string Base64Str = Convert.ToBase64String(filedata);
+                File.WriteAllText(SaveFilePath, Base64Str);
+
+                PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
+                eventsign.UseOnce = true;
+                eventsign.ViewHoldingTimeSec = view.ViewHoldingTimeSec;
+                view.Signs.Add(eventsign);
+
+                view.RestartRotation(true);
+            }
+
             public void ModEventScreen(JObject JReq)
             {
                 JObject AllJson = JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignAllJson] as JObject;
@@ -2340,6 +2722,45 @@ namespace IctSKLEDDisplay.Model
                 Signs.Add(eventsign);
 
                 RestartRotation(true);
+            }
+
+            public void AddOptionEvent(EventInfo.Data ReqData)
+            {
+                DetectCarView view = (DetectCarView)OptionViewers.FirstOrDefault((e) => e.OptionIndex.ToString() == ReqData.Request.Option);
+                if (view == null)
+                    return;
+
+                int index = view.OptionIndex;
+
+                if (!view.IsActivate)
+                    return;
+
+                string LastTempPath = $@"{PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenResultFolder(Screen.Name, index)}\LastTemp.png";
+
+                DateTime Now = DateTime.Now;
+                string SaveFolder = $@"{PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenResultFolder(Screen.Name, index)}\{Now.ToString("yyyy-MM-dd")}";
+                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+
+                PathInfo.ConfirmAndCreateFolder(SaveFolder);
+
+                byte[] filedata = MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText,
+                        File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenBackgroundImage(Screen.Name, index)),
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenEventAreaJson(Screen.Name, index))));
+
+                File.WriteAllBytes(LastTempPath, filedata);
+
+                // 암호화 데이터 저장 (Base64)
+                string Base64Str = Convert.ToBase64String(filedata);
+                File.WriteAllText(SaveFilePath, Base64Str);
+
+                PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
+                eventsign.UseOnce = true;
+                eventsign.ViewHoldingTimeSec = view.ViewHoldingTimeSec;
+                view.Signs.Add(eventsign);
+
+                view.RestartRotation(true);
+
+               
             }
 
             public void ModEventScreen(JObject JReq)
@@ -2406,6 +2827,46 @@ namespace IctSKLEDDisplay.Model
                 RestartRotation(true);
             }
 
+            public void AddOptionEvent(EventInfo.Data ReqData)
+            {
+                DetectPersonView view = (DetectPersonView)OptionViewers.FirstOrDefault((e) => e.OptionIndex.ToString() == ReqData.Request.Option);
+                if (view == null)
+                    return;
+
+                int index = view.OptionIndex;
+
+                if (!view.IsActivate)
+                    return;
+
+                string LastTempPath = $@"{PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenResultFolder(Screen.Name, index)}\LastTemp.png";
+
+                DateTime Now = DateTime.Now;
+                string SaveFolder = $@"{PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenResultFolder(Screen.Name, index)}\{Now.ToString("yyyy-MM-dd")}";
+                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+
+                PathInfo.ConfirmAndCreateFolder(SaveFolder);
+
+                byte[] filedata = MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText,
+                        File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenBackgroundImage(Screen.Name, index)),
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenEventAreaJson(Screen.Name, index))));
+
+                File.WriteAllBytes(LastTempPath, filedata);
+
+                // 암호화 데이터 저장 (Base64)
+                string Base64Str = Convert.ToBase64String(filedata);
+                File.WriteAllText(SaveFilePath, Base64Str);
+
+                PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
+                eventsign.UseOnce = true;
+                eventsign.ViewHoldingTimeSec = view.ViewHoldingTimeSec;
+                view.Signs.Add(eventsign);
+
+                view.RestartRotation(true);
+
+                LogFile.WriteLog($"Screen : {Screen.Name} DetectPersonView  AddOptionEvent Index : {index}, DateTime : {Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}");
+                LastAddEvent = Now;
+            }
+
             public void ModEventScreen(JObject JReq)
             {
                 JObject AllJson = JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignAllJson] as JObject;
@@ -2429,11 +2890,85 @@ namespace IctSKLEDDisplay.Model
             }
         }
 
+        public class DetectBicycleView : BaseViewConfig
+        {
+            #region [ Prop ]
+
+            public double ViewHoldingTimeSec = 7;
+
+            #endregion
+
+            #region [ Func ]
+
+            public void AddEvent(EventInfo.Data ReqData)
+            {
+                if (!IsActivate)
+                    return;
+
+                string LastTempPath = $@"{PathInfo.Root.Screen.Event.DetectBicycle.ResultFolder(Screen.Name)}\LastTemp.png";
+
+                DateTime Now = DateTime.Now;
+                string SaveFolder = $@"{PathInfo.Root.Screen.Event.DetectBicycle.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
+                string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";
+
+                PathInfo.ConfirmAndCreateFolder(SaveFolder);
+
+                byte[] filedata = MakeEventImage(ReqData.Request.EC_Image_Base64, null, ReqData.Request.EC_CarText,
+                        File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenBackgroundImage(Screen.Name)),
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenEventAreaJson(Screen.Name))));
+
+                File.WriteAllBytes(LastTempPath, filedata);
+
+                // 암호화 데이터 저장 (Base64)
+                string Base64Str = Convert.ToBase64String(filedata);
+                File.WriteAllText(SaveFilePath, Base64Str);
+
+                PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
+                eventsign.UseOnce = true;
+                eventsign.ViewHoldingTimeSec = ViewHoldingTimeSec;
+                Signs.Add(eventsign);
+
+                RestartRotation(true);
+            }
+
+            public void ModEventScreen(JObject JReq)
+            {
+                JObject AllJson = JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignAllJson] as JObject;
+                JObject EventJson = JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignEventJson] as JObject;
+                byte[] BackgroundImage = Convert.FromBase64String(JReq[PCLED.RequestInfo.ToLEDDisplay.JsonKey.EventSignBackgroundImageBase64].ToString());
+
+                string AllJsonPath = PathInfo.Root.Screen.Event.DetectBicycle.EventScreenAllJson(Screen.Name);
+                string EventJsonPath = PathInfo.Root.Screen.Event.DetectBicycle.EventScreenEventAreaJson(Screen.Name);
+                string BackgroundImagePath = PathInfo.Root.Screen.Event.DetectBicycle.EventScreenBackgroundImage(Screen.Name);
+
+                File.WriteAllText(AllJsonPath, AllJson.ToString());
+                File.WriteAllText(EventJsonPath, EventJson.ToString());
+                File.WriteAllBytes(BackgroundImagePath, BackgroundImage);
+            }
+
+            #endregion
+
+            public DetectBicycleView(ScreenInfo screen) : base(screen)
+            {
+                EventType = Data.RequestInfo.EventCodeType.DetectBicycle;
+            }
+        }
+
         public class DetectMotorBikeView : BaseViewConfig
         {
             #region [ Prop ]
 
             public double ViewHoldingTimeSec = 7;
+
+            #region [ Blink ]
+
+            public bool IsScreenBlink = false;
+            public double ScreenBlinkIntervalMilliSec = 500;
+
+            public bool IsDoubleScreenBlink = false;
+            public double DoubleScreenBlinkIntervalMilliSec = 500;
+
+            #endregion
 
             #region [ DoubleInfoMode ]
 
@@ -2470,14 +3005,17 @@ namespace IctSKLEDDisplay.Model
                     return;
 
                 string LastTempPath = $@"{PathInfo.Root.Screen.Event.DetectMotorBike.ResultFolder(Screen.Name)}\LastTemp.png";
+                string LastBlinkTempPath = $@"{PathInfo.Root.Screen.Event.DetectMotorBike.ResultFolder(Screen.Name)}\LastBlinkTemp.png";
 
-                
+
                 string SaveFolder = $@"{PathInfo.Root.Screen.Event.DetectMotorBike.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
                 string SaveFilePath = $@"{SaveFolder}\{DateTime.Now.ToString("yyyy-MM-dd HH-mm-dd-fff")}.SKDATA";                
 
                 PathInfo.ConfirmAndCreateFolder(SaveFolder);
 
                 byte[] filedata = null;
+                byte[] fileblinkdata = null;
+                double blinkinterval = 0;
 
                 if (IsDoubleInfoMode)
                 {
@@ -2485,9 +3023,19 @@ namespace IctSKLEDDisplay.Model
                     if ((DateTime.Compare(LastEventDT.AddSeconds(ViewHoldingTimeSec), Now) >= 0) &&
                         (Prev_CarText != null)) 
                     {
-                        filedata = MakeEventImage(ReqData.Request.EC_Image_Base64, Prev_CatSpeed, ReqData.Request.EC_CarSpeed, Prev_CarText, ReqData.Request.EC_CarText, 
+                        filedata = MakeEventImage(ReqData.Request.EC_Image_Base64, Prev_CatSpeed, ReqData.Request.EC_CarSpeed, Prev_CarText, ReqData.Request.EC_CarText, null,
                         File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBackgroundImage(Screen.Name)),
                         JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenEventAreaJson(Screen.Name))));
+
+
+                        if (IsDoubleScreenBlink)
+                        {
+                            fileblinkdata = MakeEventImage(ReqData.Request.EC_Image_Base64, Prev_CatSpeed, ReqData.Request.EC_CarSpeed, Prev_CarText, ReqData.Request.EC_CarText, null,
+                        File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBlinkBackgroundImage(Screen.Name)),
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBlinkEventAreaJson(Screen.Name))));
+                            blinkinterval = DoubleScreenBlinkIntervalMilliSec;
+                        }
+                        
                     }
                     // 1대가 지나갈 경우
                     else
@@ -2495,6 +3043,16 @@ namespace IctSKLEDDisplay.Model
                         filedata = MakeEventImage(ReqData.Request.EC_Image_Base64, ReqData.Request.EC_CarSpeed, ReqData.Request.EC_CarText, ReqData.Request.EC_CarDecibel,
                         File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBackgroundImage(Screen.Name)),
                         JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenEventAreaJson(Screen.Name))));
+
+                        if (IsScreenBlink)
+                        {
+                            fileblinkdata = MakeEventImage(ReqData.Request.EC_Image_Base64, ReqData.Request.EC_CarSpeed, ReqData.Request.EC_CarText, ReqData.Request.EC_CarDecibel,
+                        File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkBackgroundImage(Screen.Name)),
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkEventAreaJson(Screen.Name))));
+                            blinkinterval = ScreenBlinkIntervalMilliSec;
+                        }
+
+                            
                     }
 
                     LastEventDT = Now;
@@ -2505,10 +3063,24 @@ namespace IctSKLEDDisplay.Model
                 {
                     filedata = MakeEventImage(ReqData.Request.EC_Image_Base64, ReqData.Request.EC_CarSpeed, ReqData.Request.EC_CarText, ReqData.Request.EC_CarDecibel,
                         File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBackgroundImage(Screen.Name)),
-                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenEventAreaJson(Screen.Name))));                    
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenEventAreaJson(Screen.Name))));
+
+                    if (IsScreenBlink)
+                    {
+                        fileblinkdata = MakeEventImage(ReqData.Request.EC_Image_Base64, ReqData.Request.EC_CarSpeed, ReqData.Request.EC_CarText, ReqData.Request.EC_CarDecibel,
+                        File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkBackgroundImage(Screen.Name)),
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkEventAreaJson(Screen.Name))));
+                        blinkinterval = ScreenBlinkIntervalMilliSec;
+                    }
+                    
                 }
 
                 File.WriteAllBytes(LastTempPath, filedata);
+
+                if (fileblinkdata != null)
+                {
+                    File.WriteAllBytes(LastBlinkTempPath, fileblinkdata);
+                }
 
                 // 암호화 데이터 저장 (Base64)
                 string Base64Str = Convert.ToBase64String(filedata);
@@ -2519,6 +3091,9 @@ namespace IctSKLEDDisplay.Model
                 PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                 eventsign.UseOnce = true;
                 eventsign.ViewHoldingTimeSec = ViewHoldingTimeSec;
+                eventsign.SignBlinkFile = fileblinkdata == null ? null : new FileInfo(LastBlinkTempPath);
+                eventsign.Itype = fileblinkdata == null ? PCLED.ImageType.Stop : PCLED.ImageType.Blink;
+                eventsign.BlinkIntervalMilliSec = blinkinterval;
                 Signs.Add(eventsign);
 
                 if (IsActivateAfterSignPicture)
@@ -2584,6 +3159,9 @@ namespace IctSKLEDDisplay.Model
                 PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                 eventsign.UseOnce = bool.Parse(ReqData.Request.UseOnce);
                 eventsign.ViewHoldingTimeSec = int.Parse(ReqData.Request.WaitSec);
+                eventsign.Itype = bool.Parse(ReqData.Request.UseSlide) ? PCLED.ImageType.Slide : PCLED.ImageType.Stop;
+                if (eventsign.Itype == PCLED.ImageType.Slide)
+                    eventsign.ViewSlideSpeed = (PCLED.SlideTime)int.Parse(ReqData.Request.SlideSpeed);
                 Signs.Add(eventsign);
 
                 RestartRotation(true);
@@ -2609,6 +3187,7 @@ namespace IctSKLEDDisplay.Model
             #region [ Prop ]
 
             VideoCapture VideoBuffer = null;
+            public DateTime LastAddEvent = DateTime.Now;
 
             public bool IsActivate = true;
 
@@ -2698,9 +3277,217 @@ namespace IctSKLEDDisplay.Model
                 set { _View = value; OnPropertyChanged("View"); }
             }
 
+            #region [ OptionViewer ]
+            // 특정 이벤트 코드의 옵션 문구를 표출하기 위한 뷰어 리스트
+
+            private int _OptionIndex = -1;
+            public int OptionIndex
+            {
+                get { return _OptionIndex; }
+                set { _OptionIndex = value; OnPropertyChanged("OptionIndex"); }
+            }
+
+            ObservableCollection<ScreenConfig.BaseViewConfig> _OptionViewers = new ObservableCollection<ScreenConfig.BaseViewConfig>();
+            [JsonIgnore]
+            public ObservableCollection<ScreenConfig.BaseViewConfig> OptionViewers
+            {
+                get { return _OptionViewers; }
+                set { _OptionViewers = value; OnPropertyChanged("OptionViewers"); }
+            }
+
+            #endregion
+
             #endregion
 
             #region [ Func ]
+
+            #region [ OptionViewer ]
+
+            public void CreateOpViewer(int index)
+            {
+                OptionIndex = index;
+
+                switch(EventType)
+                {
+                    case Data.RequestInfo.EventCodeType.DetectJayWalk:
+                        {
+                            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenResultFolder(Screen.Name, OptionIndex));
+                            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenFolder(Screen.Name, OptionIndex));
+                            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenBackgroundImage(Screen.Name, OptionIndex), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+                            File.WriteAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenAllJson(Screen.Name, OptionIndex), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+                            File.WriteAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenEventAreaJson(Screen.Name, OptionIndex), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+                            break;
+                        }
+
+                    case Data.RequestInfo.EventCodeType.DetectCar:
+                        {
+                            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenResultFolder(Screen.Name, OptionIndex));
+                            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenFolder(Screen.Name, OptionIndex));
+                            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenBackgroundImage(Screen.Name, OptionIndex), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+                            File.WriteAllText(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenAllJson(Screen.Name, OptionIndex), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+                            File.WriteAllText(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenEventAreaJson(Screen.Name, OptionIndex), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+                            break;
+                        }
+
+                    case Data.RequestInfo.EventCodeType.DetectPerson:
+                        {
+                            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenResultFolder(Screen.Name, OptionIndex));
+                            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenFolder(Screen.Name, OptionIndex));
+                            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenBackgroundImage(Screen.Name, OptionIndex), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+                            File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenAllJson(Screen.Name, OptionIndex), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+                            File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenEventAreaJson(Screen.Name, OptionIndex), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+                            break;
+                        }
+                }
+            }
+
+            public void DeleteOpViewer()
+            {
+                string path = "";
+
+                switch(EventType)
+                {
+                    case Data.RequestInfo.EventCodeType.DetectJayWalk:
+                        {
+                            path = PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenFolder(Screen.Name, OptionIndex);
+                            break;
+                        }
+                    case Data.RequestInfo.EventCodeType.DetectCar:
+                        {
+                            path = PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenFolder(Screen.Name, OptionIndex);
+                            break;
+                        }
+                    case Data.RequestInfo.EventCodeType.DetectPerson:
+                        {
+                            path = PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenFolder(Screen.Name, OptionIndex);
+                            break;
+                        }
+                }
+                DirectoryInfo di = new DirectoryInfo(path);
+                di.Delete(true);
+            }
+
+            public JArray SaveOpViewer()
+            {
+                JArray jarray = new JArray();
+
+                foreach (var view in OptionViewers)
+                {
+                    JObject viewjson = new JObject();
+
+                    double ViewHoldingTimeSec = 0;
+
+                    switch(view)
+                    {
+                        case DetectPersonView person:
+                            {
+                                ViewHoldingTimeSec = person.ViewHoldingTimeSec;
+                                break;
+                            }
+                        case DetectCarView car:
+                            {
+                                ViewHoldingTimeSec = car.ViewHoldingTimeSec;
+                                break;
+                            }
+                        case DetectJayWalkView jaywalk:
+                            {
+                                ViewHoldingTimeSec = jaywalk.ViewHoldingTimeSec;
+                                break;
+                            }
+                    }
+
+                    viewjson["ViewHoldingTimeSec"] = ViewHoldingTimeSec.ToString();
+                    viewjson["EventType"] = view.EventType.ToString();
+                    viewjson["ZIndex"] = view.ZIndex.ToString();
+                    viewjson["IsActivate"] = view.IsActivate.ToString();
+
+                    viewjson["OptionIndex"] = view.OptionIndex.ToString();
+
+                    jarray.Add(viewjson);
+                }
+
+                return jarray;
+            }
+
+            public void LoadOpViewer(JArray jarray)
+            {
+                foreach (JObject json in jarray)
+                {
+                    Data.RequestInfo.EventCodeType etype = (Data.RequestInfo.EventCodeType)Enum.Parse(typeof(Data.RequestInfo.EventCodeType), json["EventType"].ToString());
+
+                    switch(etype)
+                    {
+                        case Data.RequestInfo.EventCodeType.DetectCar:
+                            {
+                                DetectCarView view = new DetectCarView(Screen);
+                                view.ViewHoldingTimeSec = double.Parse(json["ViewHoldingTimeSec"].ToString());
+                                view.EventType = etype;
+                                view.ZIndex = int.Parse(json["ZIndex"].ToString());
+                                view.IsActivate = bool.Parse(json["IsActivate"].ToString());
+                                view.OptionIndex = int.Parse(json["OptionIndex"].ToString());
+
+                                OptionViewers.Add(view);
+                                break;
+                            }
+
+                        case Data.RequestInfo.EventCodeType.DetectPerson:
+                            {
+                                DetectPersonView view = new DetectPersonView(Screen);
+                                view.ViewHoldingTimeSec = double.Parse(json["ViewHoldingTimeSec"].ToString());
+                                view.EventType = etype;
+                                view.ZIndex = int.Parse(json["ZIndex"].ToString());
+                                view.IsActivate = bool.Parse(json["IsActivate"].ToString());
+                                view.OptionIndex = int.Parse(json["OptionIndex"].ToString());
+
+                                OptionViewers.Add(view);
+
+                                break;
+                            }
+
+                        case Data.RequestInfo.EventCodeType.DetectJayWalk:
+                            {
+                                DetectJayWalkView view = new DetectJayWalkView(Screen);
+                                view.ViewHoldingTimeSec = double.Parse(json["ViewHoldingTimeSec"].ToString());
+                                view.EventType = etype;
+                                view.ZIndex = int.Parse(json["ZIndex"].ToString());
+                                view.IsActivate = bool.Parse(json["IsActivate"].ToString());
+                                view.OptionIndex = int.Parse(json["OptionIndex"].ToString());
+
+                                OptionViewers.Add(view);
+
+                                break;
+                            }
+                    }
+                }
+            }
+
+            public double GetOptionView_ViewHoldingTimeSec()
+            {
+                double ret = -1;
+
+                switch(EventType)
+                {
+                    case Data.RequestInfo.EventCodeType.DetectJayWalk:
+                        {
+                            ret = ((DetectJayWalkView)this).ViewHoldingTimeSec;
+                            break;
+                        }
+                    case Data.RequestInfo.EventCodeType.DetectCar:
+                        {
+                            ret = ((DetectCarView)this).ViewHoldingTimeSec;
+                            break;
+                        }
+                    case Data.RequestInfo.EventCodeType.DetectPerson:
+                        {
+                            ret = ((DetectPersonView)this).ViewHoldingTimeSec;
+                            break;
+                        }
+                }
+
+                return ret;
+            }
+
+            #endregion
 
             #region [ Rotation Thread ]
 
@@ -2849,6 +3636,11 @@ namespace IctSKLEDDisplay.Model
                                             ShowSlide(sign);
                                             break;
                                         }
+                                    case PCLED.ImageType.Blink:
+                                        {
+                                            ShowImageBlink(sign);
+                                            break;
+                                        }
                                 }
                             }
                             else
@@ -2871,6 +3663,24 @@ namespace IctSKLEDDisplay.Model
                         Screen.Log($"DoRotation (Error)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }                   
                 }
+            }
+
+            void LogInvoke()
+            {
+                switch (EventType)
+                {
+                    case Data.RequestInfo.EventCodeType.DFS:
+                        {
+                            LogFile.WriteLog($"Proc Invoke DFS LastDate : {LastAddEvent.ToString("yyyy-MM-dd HH-mm-dd-fff")}");
+                            break;
+                        }
+                    case Data.RequestInfo.EventCodeType.DetectPerson:
+                        {
+                            LogFile.WriteLog($"Proc Invoke DetectPerson LastDate : {LastAddEvent.ToString("yyyy-MM-dd HH-mm-dd-fff")}");
+                            break;
+                        }
+                }
+                
             }
 
             void ShowImage(PCLED.SignInfo sign)
@@ -2909,12 +3719,76 @@ namespace IctSKLEDDisplay.Model
                 View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
                 {
                     View.Source = ImageUtils.Byte2ControlsWriteableBitmap(signfile);
+                    LogInvoke();
                     //img = null;                 
                 }));
 
                 GC.Collect();
 
                 WaitNextImage(TimeSpan.FromSeconds(sign.ViewHoldingTimeSec));
+            }
+
+            void ShowImageBlink(PCLED.SignInfo sign)
+            {
+                byte[] signfile = null;
+                byte[] signblinkfile = null;
+
+                if (sign.SignType == PCLED.SignTypes.None)
+                {
+                    signfile = File.ReadAllBytes(sign.SignFile.FullName);
+                    signblinkfile = File.ReadAllBytes(sign.SignBlinkFile.FullName);
+
+                }
+                else
+                {
+                    switch (sign.SignType)
+                    {
+                        case PCLED.SignTypes.Weather:
+                            {
+                                signfile = Screen.LastWeatherBytes;
+                                break;
+                            }
+                        case PCLED.SignTypes.FineDust:
+                            {
+                                signfile = Screen.LastFineDustBytes;
+                                break;
+                            }
+                        case PCLED.SignTypes.MicroFineDust:
+                            {
+                                signfile = Screen.LastMicroFineDustBytes;
+                                break;
+                            }
+                    }
+                }
+
+                if (signfile == null)
+                    return;
+
+                DateTime EndTime = DateTime.Now.AddSeconds(sign.ViewHoldingTimeSec);
+
+                while(true)
+                {
+                    View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+                    {
+                        View.Source = ImageUtils.Byte2ControlsWriteableBitmap(signfile);
+                        //img = null;                 
+                    }));
+
+                    if (WaitNextImage(TimeSpan.FromMilliseconds((int)sign.BlinkIntervalMilliSec), EndTime))
+                        break;
+
+                    View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+                    {
+                        View.Source = ImageUtils.Byte2ControlsWriteableBitmap(signblinkfile);
+                        //img = null;                 
+                    }));
+
+                    if (WaitNextImage(TimeSpan.FromMilliseconds((int)sign.BlinkIntervalMilliSec), EndTime))
+                        break;
+                }
+
+                GC.Collect();
+
             }
 
             void ShowSlide(PCLED.SignInfo sign)
@@ -2949,20 +3823,25 @@ namespace IctSKLEDDisplay.Model
                     return;
 
                 Mat MatImage = Mat.FromImageData(signfile);
-                Cv2.Resize(MatImage, MatImage, new OpenCvSharp.Size(Screen.ScreenRect.ScreenRect.Width, Screen.ScreenRect.ScreenRect.Height), 0, 0, InterpolationFlags.Linear);
-                Mat LR_Background = new Mat(new OpenCvSharp.Size(MatImage.Width, MatImage.Height), MatType.CV_8UC3, new Scalar(0));
+
+                //화면의 세로 크기에 따라 비율에 맞춰 축소 or 확대
+
+                double ratio = (double)Screen.ScreenRect.ScreenRect.Height / (double)MatImage.Height;
+
+                Cv2.Resize(MatImage, MatImage, new OpenCvSharp.Size((int)((double)MatImage.Width * ratio), (int)((double)MatImage.Height * ratio)), 0, 0, InterpolationFlags.Linear);
+                Mat LR_Background = new Mat(new OpenCvSharp.Size(Screen.ScreenRect.ScreenRect.Width, Screen.ScreenRect.ScreenRect.Height), MatType.CV_8UC3, new Scalar(0));
                 Mat SlideImage = new Mat();
 
                 Cv2.HConcat(new Mat[] { LR_Background, MatImage, LR_Background }, SlideImage);
 
                 for (int i = 0; i < MatImage.Width * 2; i++)
                 {
-                    Mat ViewImage = SlideImage.SubMat(new OpenCvSharp.Rect(i, 0, MatImage.Width, MatImage.Height));
+                    Mat ViewImage = SlideImage.SubMat(new OpenCvSharp.Rect(i, 0, Screen.ScreenRect.ScreenRect.Width, Screen.ScreenRect.ScreenRect.Height));
                     //WriteableBitmap img = ImageUtils.Byte2ControlsWriteableBitmap(ViewImage.ToBytes());
 
                     View.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
                     {
-                        View.Source = ImageUtils.Byte2ControlsWriteableBitmap(ViewImage.ToBytes()); ;
+                        View.Source = ImageUtils.Byte2ControlsWriteableBitmap(ViewImage.ToBytes()); 
                         //img = null;
                     }));
 
@@ -3029,6 +3908,38 @@ namespace IctSKLEDDisplay.Model
                     }
 
                     if (!IsRotationThreadContinue)
+                    {
+                        IsSignFinish = true;
+                        break;
+                    }
+
+                    Task.Delay(TimeSpan.FromMilliseconds(10));
+                }
+
+                return IsSignFinish;
+            }
+
+            bool WaitNextImage(TimeSpan time, DateTime EndTimeMain)
+            {
+                bool IsSignFinish = false;
+
+                DateTime EndTime = DateTime.Now.Add(time);
+                while (DateTime.Compare(DateTime.Now, EndTime) <= 0)
+                {
+                    if (IsSkipFlag)
+                    {
+                        IsSkipFlag = false;
+                        IsSignFinish = true;
+                        break;
+                    }
+
+                    if (!IsRotationThreadContinue)
+                    {
+                        IsSignFinish = true;
+                        break;
+                    }
+
+                    if (DateTime.Compare(DateTime.Now, EndTimeMain) >= 0)
                     {
                         IsSignFinish = true;
                         break;
@@ -3280,7 +4191,7 @@ namespace IctSKLEDDisplay.Model
                 return BackgroundImage.ToBytes();
             }
 
-            public static byte[] MakeEventImage(string Image_Base64, string CarSpeed, string CarText_Base64, string CarText2_Base64, string Sound_dB_Base64, byte[] BackgroundImageBytes, JObject EventArea)
+            public static byte[] MakeEventImage(string Image_Base64, string CarSpeed, string CarText_Base64, string CarText2_Base64, string Sound_dB_Base64, byte[] BackgroundImageBytes, JObject EventArea, bool IsOnlyText = false)
             {
                 Mat BackgroundImage = Mat.FromImageData(BackgroundImageBytes);
                 JArray PictureAreas = JArray.Parse(EventArea["Picture"].ToString());
@@ -3301,7 +4212,10 @@ namespace IctSKLEDDisplay.Model
                 {
                     foreach (JObject SpeedArea in SpeedAreas)
                     {
-                        AddSpeed(BackgroundImage, SpeedArea, CarSpeed);
+                        if (IsOnlyText)
+                            AddLicensePlate(BackgroundImage, SpeedArea, CarSpeed);
+                        else
+                            AddSpeed(BackgroundImage, SpeedArea, CarSpeed);
                     }
                 }
 

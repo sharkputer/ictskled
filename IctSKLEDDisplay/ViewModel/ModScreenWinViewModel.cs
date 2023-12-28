@@ -164,7 +164,8 @@ namespace IctSKLEDDisplay.ViewModel
     {
         #region [ Prop ]
 
-        BaseViewConfig ViewCfg = null;
+        public BaseViewConfig ViewCfg = null;
+        bool IsOptionEvent = false;
 
         int _Position = 0;
         public int Position
@@ -187,6 +188,19 @@ namespace IctSKLEDDisplay.ViewModel
             set { _IsActivate = value; OnPropertyChanged("IsActivate"); }
         }
 
+        ObservableCollection<EventTile> _EventOptionTiles = new ObservableCollection<EventTile>();
+        public ObservableCollection<EventTile> EventOptionTiles
+        {
+            get { return _EventOptionTiles; }
+        }
+
+        EventTile _SelectedEventOptionTile = null;
+        public EventTile SelectedEventOptionTile
+        {
+            get { return _SelectedEventOptionTile; }
+            set { _SelectedEventOptionTile = value; OnPropertyChanged("SelectedEventOptionTile"); }
+        }
+
         #endregion
 
         #region [ Func ]
@@ -194,7 +208,7 @@ namespace IctSKLEDDisplay.ViewModel
         void InitUI()
         {
             Position = ViewCfg.ZIndex;
-            Name = Data.RequestInfo.GetEventCodeToName(ViewCfg.EventType);
+            Name = IsOptionEvent ? $"{Data.RequestInfo.GetEventCodeToName(ViewCfg.EventType)}_{ViewCfg.OptionIndex}" :  Data.RequestInfo.GetEventCodeToName(ViewCfg.EventType);
             IsActivate = ViewCfg.IsActivate;
         }
 
@@ -205,9 +219,10 @@ namespace IctSKLEDDisplay.ViewModel
             InitUI();
         }
 
-        public EventTile(BaseViewConfig viewcfg)
+        public EventTile(BaseViewConfig viewcfg, bool IsOptionEvent = false)
         {
             ViewCfg = viewcfg;
+            this.IsOptionEvent = IsOptionEvent;
             Init();
         }
     }
@@ -263,6 +278,34 @@ namespace IctSKLEDDisplay.ViewModel
         }
     }
 
+    public class OptionView : Notifier
+    {
+        #region [ Prop ]
+
+        private int _Index;
+        public int Index
+        {
+            get { return _Index; }
+            set { _Index = value; OnPropertyChanged("Index"); }
+        }
+
+        private double _EventViewHoldingTimeSec = 7;
+        public double EventViewHoldingTimeSec
+        {
+            get { return _EventViewHoldingTimeSec; }
+            set { _EventViewHoldingTimeSec = value; OnPropertyChanged("EventViewHoldingTimeSec"); }
+        }
+
+        private EventScreenCopy _EventScreen;
+        public EventScreenCopy EventScreen
+        {
+            get { return _EventScreen; }
+            set { _EventScreen = value; OnPropertyChanged("EventScreen"); }
+        }
+
+        #endregion
+    }
+
     public class ModScreenWinViewModel : Notifier
     {
         #region [ Prop ]
@@ -270,6 +313,7 @@ namespace IctSKLEDDisplay.ViewModel
         ScreenInfo SelectedScreen = null;
 
         ModScreenWin OwnerWin = null;
+        
 
         #region [ 일반 ]
 
@@ -486,6 +530,37 @@ namespace IctSKLEDDisplay.ViewModel
             }
         }
 
+        bool _StopLine_IsActivateNoIntrudeCarSignPicture = false;
+        public bool StopLine_IsActivateNoIntrudeCarSignPicture
+        {
+            get { return _StopLine_IsActivateNoIntrudeCarSignPicture; }
+            set { _StopLine_IsActivateNoIntrudeCarSignPicture = value; OnPropertyChanged("StopLine_IsActivateNoIntrudeCarSignPicture"); }
+        }
+
+        ObservableCollection<FileTile> _StopLine_NoIntrudeCarSignPictureTiles = new ObservableCollection<FileTile>();
+        public ObservableCollection<FileTile> StopLine_NoIntrudeCarSignPictureTiles
+        {
+            get { return _StopLine_NoIntrudeCarSignPictureTiles; }
+            set { _StopLine_NoIntrudeCarSignPictureTiles = value; OnPropertyChanged("StopLine_NoIntrudeCarSignPictureTiles"); }
+        }
+
+        FileTile _StopLine_NoIntrudeCarSignSelectedPictureTile = null;
+        public FileTile StopLine_NoIntrudeCarSignSelectedPictureTile
+        {
+            get { return _StopLine_NoIntrudeCarSignSelectedPictureTile; }
+            set
+            {
+                _StopLine_NoIntrudeCarSignSelectedPictureTile = value;
+
+                if (value != null)
+                {
+                    RefreshPropertyGrid(value.Sign.IsImage, (PCLED.ImageType)value.SelectedIndexImageType);
+                }
+
+                OnPropertyChanged("StopLine_NoIntrudeCarSignSelectedPictureTile");
+            }
+        }
+
         #endregion
 
         #region [ DFS ]
@@ -557,6 +632,13 @@ namespace IctSKLEDDisplay.ViewModel
             set { _IlligalParking_EventViewHoldingTimeSec = value; OnPropertyChanged("IlligalParking_EventViewHoldingTimeSec"); }
         }
 
+        double _IlligalParking_EventOneParkingView_HoldingTimeMilliSec = 0;
+        public double IlligalParking_EventOneParkingView_HoldingTimeMilliSec
+        {
+            get { return _IlligalParking_EventOneParkingView_HoldingTimeMilliSec; }
+            set { _IlligalParking_EventOneParkingView_HoldingTimeMilliSec = value; OnPropertyChanged("IlligalParking_EventOneParkingView_HoldingTimeMilliSec"); }
+        }
+
         bool _IlligalParking_IsActivateEventSound = false;
         public bool IlligalParking_IsActivateEventSound
         {
@@ -619,6 +701,19 @@ namespace IctSKLEDDisplay.ViewModel
             set { _DetectJayWalk_EventScreen = value; OnPropertyChanged("DetectJayWalk_EventScreen"); }
         }
 
+        private ObservableCollection<OptionView> _DetectJayWalk_OptionViews = new ObservableCollection<OptionView>();
+        public ObservableCollection<OptionView> DetectJayWalk_OptionViews
+        {
+            get { return _DetectJayWalk_OptionViews; }
+        }
+
+        private OptionView _DetectJayWalk_SelectedOptionview = null;
+        public OptionView DetectJayWalk_SelectedOptionview
+        {
+            get { return _DetectJayWalk_SelectedOptionview; }
+            set { _DetectJayWalk_SelectedOptionview = value; OnPropertyChanged("DetectJayWalk_SelectedOptionview"); }
+        }
+
         #endregion
 
         #region [ 운전자 검지 ]
@@ -637,6 +732,19 @@ namespace IctSKLEDDisplay.ViewModel
             set { _DetectCar_EventScreen = value; OnPropertyChanged("DetectCar_EventScreen"); }
         }
 
+        private ObservableCollection<OptionView> _DetectCar_OptionViews = new ObservableCollection<OptionView>();
+        public ObservableCollection<OptionView> DetectCar_OptionViews
+        {
+            get { return _DetectCar_OptionViews; }
+        }
+
+        private OptionView _DetectCar_SelectedOptionview = null;
+        public OptionView DetectCar_SelectedOptionview
+        {
+            get { return _DetectCar_SelectedOptionview; }
+            set { _DetectCar_SelectedOptionview = value; OnPropertyChanged("DetectCar_SelectedOptionview"); }
+        }
+
         #endregion
 
         #region [ 보행자 검지 ]
@@ -653,6 +761,37 @@ namespace IctSKLEDDisplay.ViewModel
         {
             get { return _DetectPerson_EventScreen; }
             set { _DetectPerson_EventScreen = value; OnPropertyChanged("DetectPerson_EventScreen"); }
+        }
+
+        private ObservableCollection<OptionView> _DetectPerson_OptionViews = new ObservableCollection<OptionView>();
+        public ObservableCollection<OptionView> DetectPerson_OptionViews
+        {
+            get { return _DetectPerson_OptionViews; }
+        }
+
+        private OptionView _DetectPerson_SelectedOptionview = null;
+        public OptionView DetectPerson_SelectedOptionview
+        {
+            get { return _DetectPerson_SelectedOptionview; }
+            set { _DetectPerson_SelectedOptionview = value; OnPropertyChanged("DetectPerson_SelectedOptionview"); }
+        }
+
+        #endregion
+
+        #region [ 자전거 검지 ]
+
+        double _DetectBicycle_EventViewHoldingTimeSec = 0;
+        public double DetectBicycle_EventViewHoldingTimeSec
+        {
+            get { return _DetectBicycle_EventViewHoldingTimeSec; }
+            set { _DetectBicycle_EventViewHoldingTimeSec = value; OnPropertyChanged("DetectBicycle_EventViewHoldingTimeSec"); }
+        }
+
+        EventScreenCopy _DetectBicycle_EventScreen = null;
+        public EventScreenCopy DetectBicycle_EventScreen
+        {
+            get { return _DetectBicycle_EventScreen; }
+            set { _DetectBicycle_EventScreen = value; OnPropertyChanged("DetectBicycle_EventScreen"); }
         }
 
         #endregion
@@ -680,11 +819,53 @@ namespace IctSKLEDDisplay.ViewModel
             set { _DetectMotorBike_EventScreen = value; OnPropertyChanged("DetectMotorBike_EventScreen"); }
         }
 
+        bool _DetectMotorBike_IsEventScreenBlink = false;
+        public bool DetectMotorBike_IsEventScreenBlink
+        {
+            get { return _DetectMotorBike_IsEventScreenBlink; }
+            set { _DetectMotorBike_IsEventScreenBlink = value; OnPropertyChanged("DetectMotorBike_IsEventScreenBlink"); }
+        }
+
+        double _DetectMotorBike_EventScreenBlinkIntervalMilliSec = 0;
+        public double DetectMotorBike_EventScreenBlinkIntervalMilliSec
+        {
+            get { return _DetectMotorBike_EventScreenBlinkIntervalMilliSec; }
+            set { _DetectMotorBike_EventScreenBlinkIntervalMilliSec = value; OnPropertyChanged("DetectMotorBike_EventScreenBlinkIntervalMilliSec"); }
+        }
+
+        EventScreenCopy _DetectMotorBike_EventScreenBlink = null;
+        public EventScreenCopy DetectMotorBike_EventScreenBlink
+        {
+            get { return _DetectMotorBike_EventScreenBlink; }
+            set { _DetectMotorBike_EventScreenBlink = value; OnPropertyChanged("DetectMotorBike_EventScreenBlink"); }
+        }
+
         EventScreenCopy _DetectMotorBike_EventDoubleInfoScreen = null;
         public EventScreenCopy DetectMotorBike_EventDoubleInfoScreen
         {
             get { return _DetectMotorBike_EventDoubleInfoScreen; }
             set { _DetectMotorBike_EventDoubleInfoScreen = value; OnPropertyChanged("DetectMotorBike_EventDoubleInfoScreen"); }
+        }
+
+        bool _DetectMotorBike_IsEventDoubleInfoScreenBlink = false;
+        public bool DetectMotorBike_IsEventDoubleInfoScreenBlink
+        {
+            get { return _DetectMotorBike_IsEventDoubleInfoScreenBlink; }
+            set { _DetectMotorBike_IsEventDoubleInfoScreenBlink = value; OnPropertyChanged("DetectMotorBike_IsEventDoubleInfoScreenBlink"); }
+        }
+
+        double _DetectMotorBike_EventDoubleInfoScreenBlinkIntervalMilliSec = 0;
+        public double DetectMotorBike_EventDoubleInfoScreenBlinkIntervalMilliSec
+        {
+            get { return _DetectMotorBike_EventDoubleInfoScreenBlinkIntervalMilliSec; }
+            set { _DetectMotorBike_EventDoubleInfoScreenBlinkIntervalMilliSec = value; OnPropertyChanged("DetectMotorBike_EventDoubleInfoScreenBlinkIntervalMilliSec"); }
+        }
+
+        EventScreenCopy _DetectMotorBike_EventDoubleInfoScreenBlink = null;
+        public EventScreenCopy DetectMotorBike_EventDoubleInfoScreenBlink
+        {
+            get { return _DetectMotorBike_EventDoubleInfoScreenBlink; }
+            set { _DetectMotorBike_EventDoubleInfoScreenBlink = value; OnPropertyChanged("DetectMotorBike_EventDoubleInfoScreenBlink"); }
         }
 
         bool _DetectMotorBike_IsActivateAfterSignPicture = false;
@@ -926,6 +1107,64 @@ namespace IctSKLEDDisplay.ViewModel
             }
         }
 
+        RelayCommand _StopLine_AddNoIntrudeCarSignPictureCmd = null;
+        public RelayCommand StopLine_AddNoIntrudeCarSignPictureCmd
+        {
+            get { return _StopLine_AddNoIntrudeCarSignPictureCmd ?? (_StopLine_AddNoIntrudeCarSignPictureCmd = new RelayCommand(OnStopLine_AddNoIntrudeCarSignPictureCmd)); }
+        }
+
+        void OnStopLine_AddNoIntrudeCarSignPictureCmd()
+        {
+            string Path = SimpleFileDialog.ToPath(new List<SimpleFileDialog.FileFilterList> { SimpleFileDialog.FileFilterList.SharkImageSet, SimpleFileDialog.FileFilterList.SharkVideoSet });
+
+            if (Path != "")
+            {
+                //PCLED.FileConfig filecfg = new PCLED.FileConfig();
+                //filecfg.LoadData(Path);
+
+                PCLED.SignInfo sign = new PCLED.SignInfo(Path);
+
+                FileTile ftile = new FileTile(StopLine_NoIntrudeCarSignPictureTiles.Count, sign, OwnerWin);
+                StopLine_NoIntrudeCarSignPictureTiles.Add(ftile);
+
+                StopLine_NoIntrudeCarSignSelectedPictureTile = ftile;
+            }
+        }
+
+        RelayCommand _StopLine_DelNoIntrudeCarSignPictureCmd = null;
+        public RelayCommand StopLine_DelNoIntrudeCarSignPictureCmd
+        {
+            get { return _StopLine_DelNoIntrudeCarSignPictureCmd ?? (_StopLine_DelNoIntrudeCarSignPictureCmd = new RelayCommand(OnStopLine_DelNoIntrudeCarSignPictureCmd)); }
+        }
+
+        void OnStopLine_DelNoIntrudeCarSignPictureCmd()
+        {
+            if (StopLine_NoIntrudeCarSignSelectedPictureTile == null)
+            {
+                string header = "경고";
+                string content = $"삭제하시려는 문구를 선택하여 주십시오.";
+                string okbuttoncontent = "확인";
+
+                IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+
+                return;
+            }
+
+            {
+                string header = "경고";
+                string content = $"해당 문구 데이터가 전부 삭제됩니다.\n정말로 삭제하시겠습니까?";
+                string okbuttoncontent = "확인";
+                string cancelbuttoncontent = "취소";
+
+                if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
+                {
+                    return;
+                }
+
+                StopLine_NoIntrudeCarSignPictureTiles.Remove(StopLine_NoIntrudeCarSignSelectedPictureTile);
+            }
+        }
+
         #endregion
 
         #region [ DFS ]
@@ -1006,6 +1245,111 @@ namespace IctSKLEDDisplay.ViewModel
             win.ShowDialog();
         }
 
+        // DetectJayWalk_OptionView_AddCmd
+        private RelayCommand _DetectJayWalk_OptionView_AddCmd = null;
+        public RelayCommand DetectJayWalk_OptionView_AddCmd
+        {
+            get { return _DetectJayWalk_OptionView_AddCmd ?? (_DetectJayWalk_OptionView_AddCmd = new RelayCommand(OnDetectJayWalk_OptionView_AddCmd)); }
+        }
+        void OnDetectJayWalk_OptionView_AddCmd()
+        {
+            AddOptionEventWin win = new AddOptionEventWin(DetectJayWalk_OptionViews);
+            win.Owner = OwnerWin;
+            win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            win.ShowDialog();
+
+            if (win.DialogResult == true)
+            {
+                OptionView view = new OptionView();
+
+                string name = $"OptionView_DetectJayWalk_{win.VM.Index}";                
+
+                PathInfo.ConfirmAndCreateFolder(PathInfo.Root.DisposableData.NameFolder(name));
+                PathInfo.ConfirmAndCreateFolder(PathInfo.Root.DisposableData.NameResultFolder(name));
+                PathInfo.ConfirmAndCreateFolder(PathInfo.Root.DisposableData.NameEventScreenFolder(name));
+                File.WriteAllBytes(PathInfo.Root.DisposableData.NameEventScreenBackgroundImage(name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+                File.WriteAllText(PathInfo.Root.DisposableData.NameEventScreenAllJson(name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+                File.WriteAllText(PathInfo.Root.DisposableData.NameEventScreenEventAreaJson(name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+
+                view.Index = win.VM.Index;
+                view.EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectJayWalk),
+                                                        JObject.Parse(File.ReadAllText(PathInfo.Root.DisposableData.NameEventScreenAllJson(name))),
+                                                        JObject.Parse(File.ReadAllText(PathInfo.Root.DisposableData.NameEventScreenEventAreaJson(name))),
+                                                        File.ReadAllBytes(PathInfo.Root.DisposableData.NameEventScreenBackgroundImage(name)));
+
+                EventTile et = EventTiles.First((e) => e.ViewCfg.EventType == Data.RequestInfo.EventCodeType.DetectJayWalk);
+
+                DetectJayWalkView view_v = new DetectJayWalkView(SelectedScreen);
+                view_v.OptionIndex = view.Index;
+                EventTile op_et = new EventTile(view_v, true);
+                op_et.Position = et.EventOptionTiles.Count;
+                et.EventOptionTiles.Add(op_et);
+
+                DetectJayWalk_OptionViews.Add(view);
+            }
+        }
+
+        // DetectJayWalk_OptionView_DelCmd
+        private RelayCommand _DetectJayWalk_OptionView_DelCmd = null;
+        public RelayCommand DetectJayWalk_OptionView_DelCmd
+        {
+            get { return _DetectJayWalk_OptionView_DelCmd ?? (_DetectJayWalk_OptionView_DelCmd = new RelayCommand(OnDetectJayWalk_OptionView_DelCmd)); }
+        }
+        void OnDetectJayWalk_OptionView_DelCmd()
+        {
+            if (DetectJayWalk_SelectedOptionview == null)
+            {
+                {
+                    string header = "경고";
+                    string content = "옵션 화면을 선택하여 주시기 바랍니다.";
+                    string okbuttoncontent = "확인";
+
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                    return;
+                }
+            }
+
+            {
+                string header = "확인";
+                string content = $"옵션 번호 : {DetectJayWalk_SelectedOptionview.Index}에 해당하는 화면을 삭제하시겠습니까?";
+                string okbuttoncontent = "확인";
+                string cancelbuttoncontent = "취소";
+
+                if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
+                {
+                    return;
+                }
+
+                DetectJayWalk_OptionViews.Remove(DetectJayWalk_SelectedOptionview);
+            }
+        }
+
+        // DetectJayWalk_OptionView_ModCmd
+        private RelayCommand _DetectJayWalk_OptionView_ModCmd = null;
+        public RelayCommand DetectJayWalk_OptionView_ModCmd
+        {
+            get { return _DetectJayWalk_OptionView_ModCmd ?? (_DetectJayWalk_OptionView_ModCmd = new RelayCommand(OnDetectJayWalk_OptionView_ModCmd)); }
+        }
+        void OnDetectJayWalk_OptionView_ModCmd()
+        {
+            if (DetectJayWalk_SelectedOptionview == null)
+            {
+                {
+                    string header = "경고";
+                    string content = "옵션 화면을 선택하여 주시기 바랍니다.";
+                    string okbuttoncontent = "확인";
+
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                    return;
+                }
+            }
+
+            AddEventWin win = new AddEventWin(DetectJayWalk_SelectedOptionview.EventScreen);
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+            win.ShowDialog();
+
+        }
+
         #endregion
 
         #region [ 운전자 단속 ]
@@ -1021,6 +1365,111 @@ namespace IctSKLEDDisplay.ViewModel
             AddEventWin win = new AddEventWin(DetectCar_EventScreen);
             win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
             win.ShowDialog();
+        }
+
+        // DetectCar_OptionView_AddCmd
+        private RelayCommand _DetectCar_OptionView_AddCmd = null;
+        public RelayCommand DetectCar_OptionView_AddCmd
+        {
+            get { return _DetectCar_OptionView_AddCmd ?? (_DetectCar_OptionView_AddCmd = new RelayCommand(OnDetectCar_OptionView_AddCmd)); }
+        }
+        void OnDetectCar_OptionView_AddCmd()
+        {
+            AddOptionEventWin win = new AddOptionEventWin(DetectCar_OptionViews);
+            win.Owner = OwnerWin;
+            win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            win.ShowDialog();
+
+            if (win.DialogResult == true)
+            {
+                OptionView view = new OptionView();
+
+                string name = $"OptionView_DetectCar_{win.VM.Index}";
+
+                PathInfo.ConfirmAndCreateFolder(PathInfo.Root.DisposableData.NameFolder(name));
+                PathInfo.ConfirmAndCreateFolder(PathInfo.Root.DisposableData.NameResultFolder(name));
+                PathInfo.ConfirmAndCreateFolder(PathInfo.Root.DisposableData.NameEventScreenFolder(name));
+                File.WriteAllBytes(PathInfo.Root.DisposableData.NameEventScreenBackgroundImage(name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+                File.WriteAllText(PathInfo.Root.DisposableData.NameEventScreenAllJson(name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+                File.WriteAllText(PathInfo.Root.DisposableData.NameEventScreenEventAreaJson(name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+
+                view.Index = win.VM.Index;
+                view.EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectCar),
+                                                        JObject.Parse(File.ReadAllText(PathInfo.Root.DisposableData.NameEventScreenAllJson(name))),
+                                                        JObject.Parse(File.ReadAllText(PathInfo.Root.DisposableData.NameEventScreenEventAreaJson(name))),
+                                                        File.ReadAllBytes(PathInfo.Root.DisposableData.NameEventScreenBackgroundImage(name)));
+
+                EventTile et = EventTiles.First((e) => e.ViewCfg.EventType == Data.RequestInfo.EventCodeType.DetectCar);
+
+                DetectCarView view_v = new DetectCarView(SelectedScreen);
+                view_v.OptionIndex = view.Index;
+                EventTile op_et = new EventTile(view_v, true);
+                op_et.Position = et.EventOptionTiles.Count;
+                et.EventOptionTiles.Add(op_et);
+
+                DetectCar_OptionViews.Add(view);
+            }
+        }
+
+        // DetectCar_OptionView_DelCmd
+        private RelayCommand _DetectCar_OptionView_DelCmd = null;
+        public RelayCommand DetectCar_OptionView_DelCmd
+        {
+            get { return _DetectCar_OptionView_DelCmd ?? (_DetectCar_OptionView_DelCmd = new RelayCommand(OnDetectCar_OptionView_DelCmd)); }
+        }
+        void OnDetectCar_OptionView_DelCmd()
+        {
+            if (DetectCar_SelectedOptionview == null)
+            {
+                {
+                    string header = "경고";
+                    string content = "옵션 화면을 선택하여 주시기 바랍니다.";
+                    string okbuttoncontent = "확인";
+
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                    return;
+                }
+            }
+
+            {
+                string header = "확인";
+                string content = $"옵션 번호 : {DetectCar_SelectedOptionview.Index}에 해당하는 화면을 삭제하시겠습니까?";
+                string okbuttoncontent = "확인";
+                string cancelbuttoncontent = "취소";
+
+                if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
+                {
+                    return;
+                }
+
+                DetectCar_OptionViews.Remove(DetectCar_SelectedOptionview);
+            }
+        }
+
+        // DetectCar_OptionView_ModCmd
+        private RelayCommand _DetectCar_OptionView_ModCmd = null;
+        public RelayCommand DetectCar_OptionView_ModCmd
+        {
+            get { return _DetectCar_OptionView_ModCmd ?? (_DetectCar_OptionView_ModCmd = new RelayCommand(OnDetectCar_OptionView_ModCmd)); }
+        }
+        void OnDetectCar_OptionView_ModCmd()
+        {
+            if (DetectCar_SelectedOptionview == null)
+            {
+                {
+                    string header = "경고";
+                    string content = "옵션 화면을 선택하여 주시기 바랍니다.";
+                    string okbuttoncontent = "확인";
+
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                    return;
+                }
+            }
+
+            AddEventWin win = new AddEventWin(DetectCar_SelectedOptionview.EventScreen);
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+            win.ShowDialog();
+
         }
 
         #endregion
@@ -1040,6 +1489,130 @@ namespace IctSKLEDDisplay.ViewModel
             win.ShowDialog();
         }
 
+        // DetectPerson_OptionView_AddCmd
+        private RelayCommand _DetectPerson_OptionView_AddCmd = null;
+        public RelayCommand DetectPerson_OptionView_AddCmd
+        {
+            get { return _DetectPerson_OptionView_AddCmd ?? (_DetectPerson_OptionView_AddCmd = new RelayCommand(OnDetectPerson_OptionView_AddCmd)); }
+        }
+        void OnDetectPerson_OptionView_AddCmd()
+        {
+            AddOptionEventWin win = new AddOptionEventWin(DetectPerson_OptionViews);
+            win.Owner = OwnerWin;
+            win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            win.ShowDialog();
+
+            if (win.DialogResult == true)
+            {
+                OptionView view = new OptionView();
+
+                string name = $"OptionView_DetectPerson_{win.VM.Index}";
+
+                PathInfo.ConfirmAndCreateFolder(PathInfo.Root.DisposableData.NameFolder(name));
+                PathInfo.ConfirmAndCreateFolder(PathInfo.Root.DisposableData.NameResultFolder(name));
+                PathInfo.ConfirmAndCreateFolder(PathInfo.Root.DisposableData.NameEventScreenFolder(name));
+                File.WriteAllBytes(PathInfo.Root.DisposableData.NameEventScreenBackgroundImage(name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+                File.WriteAllText(PathInfo.Root.DisposableData.NameEventScreenAllJson(name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+                File.WriteAllText(PathInfo.Root.DisposableData.NameEventScreenEventAreaJson(name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+
+                view.Index = win.VM.Index;
+                view.EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectPerson),
+                                                        JObject.Parse(File.ReadAllText(PathInfo.Root.DisposableData.NameEventScreenAllJson(name))),
+                                                        JObject.Parse(File.ReadAllText(PathInfo.Root.DisposableData.NameEventScreenEventAreaJson(name))),
+                                                        File.ReadAllBytes(PathInfo.Root.DisposableData.NameEventScreenBackgroundImage(name)));
+
+                EventTile et = EventTiles.First((e) => e.ViewCfg.EventType == Data.RequestInfo.EventCodeType.DetectPerson);
+
+                DetectPersonView view_v = new DetectPersonView(SelectedScreen);
+                view_v.OptionIndex = view.Index;
+                EventTile op_et = new EventTile(view_v, true);
+                op_et.Position = et.EventOptionTiles.Count;
+                et.EventOptionTiles.Add(op_et);
+
+                DetectPerson_OptionViews.Add(view);
+            }
+        }
+
+        // DetectPerson_OptionView_DelCmd
+        private RelayCommand _DetectPerson_OptionView_DelCmd = null;
+        public RelayCommand DetectPerson_OptionView_DelCmd
+        {
+            get { return _DetectPerson_OptionView_DelCmd ?? (_DetectPerson_OptionView_DelCmd = new RelayCommand(OnDetectPerson_OptionView_DelCmd)); }
+        }
+        void OnDetectPerson_OptionView_DelCmd()
+        {
+            if (DetectPerson_SelectedOptionview == null)
+            {
+                {
+                    string header = "경고";
+                    string content = "옵션 화면을 선택하여 주시기 바랍니다.";
+                    string okbuttoncontent = "확인";
+
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                    return;
+                }
+            }
+
+            {
+                string header = "확인";
+                string content = $"옵션 번호 : {DetectPerson_SelectedOptionview.Index}에 해당하는 화면을 삭제하시겠습니까?";
+                string okbuttoncontent = "확인";
+                string cancelbuttoncontent = "취소";
+
+                if (!IctSkCommon.Dialog.RadSimpleDialog.ConfirmOKCancel(OwnerWin, header, content, okbuttoncontent, cancelbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style))
+                {
+                    return;
+                }
+
+                DetectPerson_OptionViews.Remove(DetectPerson_SelectedOptionview);
+            }
+        }
+
+        // DetectPerson_OptionView_ModCmd
+        private RelayCommand _DetectPerson_OptionView_ModCmd = null;
+        public RelayCommand DetectPerson_OptionView_ModCmd
+        {
+            get { return _DetectPerson_OptionView_ModCmd ?? (_DetectPerson_OptionView_ModCmd = new RelayCommand(OnDetectPerson_OptionView_ModCmd)); }
+        }
+        void OnDetectPerson_OptionView_ModCmd()
+        {
+            if (DetectPerson_SelectedOptionview == null)
+            {
+                {
+                    string header = "경고";
+                    string content = "옵션 화면을 선택하여 주시기 바랍니다.";
+                    string okbuttoncontent = "확인";
+
+                    IctSkCommon.Dialog.RadSimpleDialog.Alert(OwnerWin, header, content, okbuttoncontent, Application.Current.Resources["RadWindowStyleKR"] as Style);
+                    return;
+                }
+            }
+
+            AddEventWin win = new AddEventWin(DetectPerson_SelectedOptionview.EventScreen);
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+            win.ShowDialog();
+
+        }
+
+        #endregion
+
+        #region [ 자전거 단속 ]
+
+        RelayCommand _DetectBicycle_SetEventScreen = null;
+        public RelayCommand DetectBicycle_SetEventScreen
+        {
+            get { return _DetectBicycle_SetEventScreen ?? (_DetectBicycle_SetEventScreen = new RelayCommand(OnDetectBicycle_SetEventScreen)); }
+        }
+
+        void OnDetectBicycle_SetEventScreen()
+        {
+            AddEventWin win = new AddEventWin(DetectBicycle_EventScreen);
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+            win.ShowDialog();
+        }
+
+
+
         #endregion
 
         #region [ 이륜차 단속 ]
@@ -1057,6 +1630,19 @@ namespace IctSKLEDDisplay.ViewModel
             win.ShowDialog();
         }
 
+        RelayCommand _DetectMotorBike_SetEventScreenBlink = null;
+        public RelayCommand DetectMotorBike_SetEventScreenBlink
+        {
+            get { return _DetectMotorBike_SetEventScreenBlink ?? (_DetectMotorBike_SetEventScreenBlink = new RelayCommand(OnDetectMotorBike_SetEventScreenBlink)); }
+        }
+
+        void OnDetectMotorBike_SetEventScreenBlink()
+        {
+            AddEventWin win = new AddEventWin(DetectMotorBike_EventScreenBlink);
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+            win.ShowDialog();
+        }
+
         RelayCommand _DetectMotorBike_SetEventDoubleInfoScreen = null;
         public RelayCommand DetectMotorBike_SetEventDoubleInfoScreen
         {
@@ -1066,6 +1652,19 @@ namespace IctSKLEDDisplay.ViewModel
         void OnDetectMotorBike_SetEventDoubleInfoScreen()
         {
             AddEventWin win = new AddEventWin(DetectMotorBike_EventDoubleInfoScreen);
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+            win.ShowDialog();
+        }
+
+        RelayCommand _DetectMotorBike_SetEventDoubleInfoScreenBlink = null;
+        public RelayCommand DetectMotorBike_SetEventDoubleInfoScreenBlink
+        {
+            get { return _DetectMotorBike_SetEventDoubleInfoScreenBlink ?? (_DetectMotorBike_SetEventDoubleInfoScreenBlink = new RelayCommand(OnDetectMotorBike_SetEventDoubleInfoScreenBlink)); }
+        }
+
+        void OnDetectMotorBike_SetEventDoubleInfoScreenBlink()
+        {
+            AddEventWin win = new AddEventWin(DetectMotorBike_EventDoubleInfoScreenBlink);
             win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
             win.ShowDialog();
         }
@@ -1195,6 +1794,11 @@ namespace IctSKLEDDisplay.ViewModel
             OwnerWin.PG_ImageSlide_Speed_StopLine.Visibility = Visibility.Collapsed;
             OwnerWin.PG_VideoSpeed_StopLine.Visibility = Visibility.Collapsed;
 
+            OwnerWin.PG_ImageFormat_StopLine_NoIntrudeCar.Visibility = Visibility.Collapsed;
+            OwnerWin.PG_ImageStop_HoldingTime_StopLine_NoIntrudeCar.Visibility = Visibility.Collapsed;
+            OwnerWin.PG_ImageSlide_Speed_StopLine_NoIntrudeCar.Visibility = Visibility.Collapsed;
+            OwnerWin.PG_VideoSpeed_StopLine_NoIntrudeCar.Visibility = Visibility.Collapsed;
+
             OwnerWin.PG_ImageFormat_DetectMotorBike.Visibility = Visibility.Collapsed;
             OwnerWin.PG_ImageStop_HoldingTime_DetectMotorBike.Visibility = Visibility.Collapsed;
             OwnerWin.PG_ImageSlide_Speed_DetectMotorBike.Visibility = Visibility.Collapsed;
@@ -1204,6 +1808,7 @@ namespace IctSKLEDDisplay.ViewModel
             {
                 OwnerWin.PG_ImageFormat.Visibility = Visibility.Visible;
                 OwnerWin.PG_ImageFormat_StopLine.Visibility = Visibility.Visible;
+                OwnerWin.PG_ImageFormat_StopLine_NoIntrudeCar.Visibility = Visibility.Visible;
                 OwnerWin.PG_ImageFormat_DetectMotorBike.Visibility = Visibility.Visible;
 
                 switch (itype)
@@ -1212,6 +1817,7 @@ namespace IctSKLEDDisplay.ViewModel
                         {
                             OwnerWin.PG_ImageStop_HoldingTime.Visibility = Visibility.Visible;
                             OwnerWin.PG_ImageStop_HoldingTime_StopLine.Visibility = Visibility.Visible;
+                            OwnerWin.PG_ImageStop_HoldingTime_StopLine_NoIntrudeCar.Visibility = Visibility.Visible;
                             OwnerWin.PG_ImageStop_HoldingTime_DetectMotorBike.Visibility = Visibility.Visible;
 
                             break;
@@ -1220,6 +1826,7 @@ namespace IctSKLEDDisplay.ViewModel
                         {
                             OwnerWin.PG_ImageSlide_Speed.Visibility = Visibility.Visible;
                             OwnerWin.PG_ImageSlide_Speed_StopLine.Visibility = Visibility.Visible;
+                            OwnerWin.PG_ImageSlide_Speed_StopLine_NoIntrudeCar.Visibility = Visibility.Visible;
                             OwnerWin.PG_ImageSlide_Speed_DetectMotorBike.Visibility = Visibility.Visible;
 
                             break;
@@ -1230,6 +1837,7 @@ namespace IctSKLEDDisplay.ViewModel
             {
                 OwnerWin.PG_VideoSpeed.Visibility = Visibility.Visible;
                 OwnerWin.PG_VideoSpeed_StopLine.Visibility = Visibility.Visible;
+                OwnerWin.PG_VideoSpeed_StopLine_NoIntrudeCar.Visibility = Visibility.Visible;
                 OwnerWin.PG_VideoSpeed_DetectMotorBike.Visibility = Visibility.Visible;
 
             }
@@ -1287,13 +1895,31 @@ namespace IctSKLEDDisplay.ViewModel
             EventTiles.Add(IllgalParkingTile);
 
             EventTile DetectJayWalkTile = new EventTile(SelectedScreen.ViewDetectJayWalk);
+            foreach (var optionview in SelectedScreen.ViewDetectJayWalk.OptionViewers)
+            {
+                EventTile op_et = new EventTile(optionview, true);
+                DetectJayWalkTile.EventOptionTiles.Add(op_et);
+            }
             EventTiles.Add(DetectJayWalkTile);
 
             EventTile DetectCarTile = new EventTile(SelectedScreen.ViewDetectCar);
+            foreach (var optionview in SelectedScreen.ViewDetectCar.OptionViewers)
+            {
+                EventTile op_et = new EventTile(optionview, true);
+                DetectCarTile.EventOptionTiles.Add(op_et);
+            }
             EventTiles.Add(DetectCarTile);
 
             EventTile DetectPersonTile = new EventTile(SelectedScreen.ViewDetectPerson);
+            foreach (var optionview in SelectedScreen.ViewDetectPerson.OptionViewers)
+            {
+                EventTile op_et = new EventTile(optionview, true);
+                DetectPersonTile.EventOptionTiles.Add(op_et);
+            }
             EventTiles.Add(DetectPersonTile);
+
+            EventTile DetectBicyclenTile = new EventTile(SelectedScreen.ViewDetectBicycle);
+            EventTiles.Add(DetectBicyclenTile);
 
             EventTile DetectMotorBikeTile = new EventTile(SelectedScreen.ViewDetectMotorBike);
             EventTiles.Add(DetectMotorBikeTile);
@@ -1334,6 +1960,14 @@ namespace IctSKLEDDisplay.ViewModel
                 StopLine_StopSignPictureTiles.Add(filetile);
             }
 
+            StopLine_IsActivateNoIntrudeCarSignPicture = SelectedScreen.ViewStopLine.IsActivateNoIntrudeCarPicture;
+
+            for (int i = 0; i < SelectedScreen.ViewStopLine.NoIntrudeCarSigns.Count; i++)
+            {
+                FileTile filetile = new FileTile(i, SelectedScreen.ViewStopLine.NoIntrudeCarSigns[i], OwnerWin);
+                StopLine_NoIntrudeCarSignPictureTiles.Add(filetile);
+            }
+
             #endregion
 
             #region [ DFS ]
@@ -1357,6 +1991,7 @@ namespace IctSKLEDDisplay.ViewModel
             #region [ 불법주정차 ]
 
             IlligalParking_EventViewHoldingTimeSec = SelectedScreen.ViewIlligalParking.ViewHoldingTimeSec;
+            IlligalParking_EventOneParkingView_HoldingTimeMilliSec = SelectedScreen.ViewIlligalParking.EventOneParkingView_HoldingTimeMilliSec;
             IlligalParking_EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.Illigalparking),
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenAllJson(SelectedScreen.Name))),
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(SelectedScreen.Name))),
@@ -1377,6 +2012,19 @@ namespace IctSKLEDDisplay.ViewModel
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventScreenEventAreaJson(SelectedScreen.Name))),
                 File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectJayWalk  .EventScreenBackgroundImage(SelectedScreen.Name)));
 
+            foreach (var optionview in SelectedScreen.ViewDetectJayWalk.OptionViewers)
+            {
+                OptionView op_view = new OptionView();
+                op_view.Index = optionview.OptionIndex;
+                op_view.EventViewHoldingTimeSec = optionview.GetOptionView_ViewHoldingTimeSec();
+                op_view.EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectJayWalk),
+                                                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenAllJson(SelectedScreen.Name, optionview.OptionIndex))),
+                                                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenEventAreaJson(SelectedScreen.Name, optionview.OptionIndex))),
+                                                        File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenBackgroundImage(SelectedScreen.Name, optionview.OptionIndex)));
+
+                DetectJayWalk_OptionViews.Add(op_view);
+            }
+
             #endregion
 
             #region [ 운전자 검지 ]
@@ -1387,6 +2035,19 @@ namespace IctSKLEDDisplay.ViewModel
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectCar.EventScreenEventAreaJson(SelectedScreen.Name))),
                 File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectCar.EventScreenBackgroundImage(SelectedScreen.Name)));
 
+            foreach (var optionview in SelectedScreen.ViewDetectCar.OptionViewers)
+            {
+                OptionView op_view = new OptionView();
+                op_view.Index = optionview.OptionIndex;
+                op_view.EventViewHoldingTimeSec = optionview.GetOptionView_ViewHoldingTimeSec();
+                op_view.EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectCar),
+                                                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenAllJson(SelectedScreen.Name, optionview.OptionIndex))),
+                                                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenEventAreaJson(SelectedScreen.Name, optionview.OptionIndex))),
+                                                        File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenBackgroundImage(SelectedScreen.Name, optionview.OptionIndex)));
+
+                DetectCar_OptionViews.Add(op_view);
+            }
+
             #endregion
 
             #region [ 보행자 검지 ]
@@ -1396,6 +2057,29 @@ namespace IctSKLEDDisplay.ViewModel
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenAllJson(SelectedScreen.Name))),
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenEventAreaJson(SelectedScreen.Name))),
                 File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBackgroundImage(SelectedScreen.Name)));
+
+            foreach (var optionview in SelectedScreen.ViewDetectPerson.OptionViewers)
+            {
+                OptionView op_view = new OptionView();
+                op_view.Index = optionview.OptionIndex;
+                op_view.EventViewHoldingTimeSec = optionview.GetOptionView_ViewHoldingTimeSec();
+                op_view.EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectPerson),
+                                                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenAllJson(SelectedScreen.Name, optionview.OptionIndex))),
+                                                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenEventAreaJson(SelectedScreen.Name, optionview.OptionIndex))),
+                                                        File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenBackgroundImage(SelectedScreen.Name, optionview.OptionIndex)));
+
+                DetectPerson_OptionViews.Add(op_view);
+            }
+
+            #endregion
+
+            #region [ 자전거 검지 ]
+
+            DetectBicycle_EventViewHoldingTimeSec = SelectedScreen.ViewDetectBicycle.ViewHoldingTimeSec;
+            DetectBicycle_EventScreen = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectBicycle),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenAllJson(SelectedScreen.Name))),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenEventAreaJson(SelectedScreen.Name))),
+                File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenBackgroundImage(SelectedScreen.Name)));
 
             #endregion
 
@@ -1411,6 +2095,20 @@ namespace IctSKLEDDisplay.ViewModel
                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenAllJson(SelectedScreen.Name))),
                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenEventAreaJson(SelectedScreen.Name))),
                File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBackgroundImage(SelectedScreen.Name)));
+
+            DetectMotorBike_IsEventScreenBlink = SelectedScreen.ViewDetectMotorBike.IsScreenBlink;
+            DetectMotorBike_EventScreenBlinkIntervalMilliSec = SelectedScreen.ViewDetectMotorBike.ScreenBlinkIntervalMilliSec;
+            DetectMotorBike_EventScreenBlink = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectMotorBike),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkAllJson(SelectedScreen.Name))),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkEventAreaJson(SelectedScreen.Name))),
+                File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkBackgroundImage(SelectedScreen.Name)));
+
+            DetectMotorBike_IsEventDoubleInfoScreenBlink = SelectedScreen.ViewDetectMotorBike.IsDoubleScreenBlink;
+            DetectMotorBike_EventDoubleInfoScreenBlinkIntervalMilliSec = SelectedScreen.ViewDetectMotorBike.DoubleScreenBlinkIntervalMilliSec;
+            DetectMotorBike_EventDoubleInfoScreenBlink = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectMotorBike),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBlinkAllJson(SelectedScreen.Name))),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBlinkEventAreaJson(SelectedScreen.Name))),
+                File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBlinkBackgroundImage(SelectedScreen.Name)));
 
             DetectMotorBike_IsActivateAfterSignPicture = SelectedScreen.ViewDetectMotorBike.IsActivateAfterSignPicture;
 

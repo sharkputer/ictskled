@@ -22,8 +22,46 @@
     <telerik:RadWindow.Resources>
 
         <ImageType:CollectTypes x:Key="TypeCollection"/>
-        
-        <!--conv-->
+
+        <DataTemplate x:Key="EventOption_Item">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="50"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid   Grid.Row="0"
+                                                                     Margin="5">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock  Text="이벤트 표출 유지 시간 (초) :"
+                                                                            VerticalAlignment="Center"
+                                                                            HorizontalAlignment="Left"
+                                                                            Grid.Column="0"/>
+
+                    <telerik:RadNumericUpDown   Grid.Column="1"
+                                                                            Minimum="0"
+                                                                            SmallChange="1"
+                                                                            NumberDecimalDigits="1"
+                                                                            Value="{Binding EventViewHoldingTimeSec}"/>
+
+                </Grid>
+
+                <telerik:GroupBox Grid.Row="1"
+                                                                              Margin="5"
+                                                                              Header="표출 예시">
+
+                    <Image Margin="5"
+                                                                        Source="{Binding EventScreen.EventScreenThumbNail}"/>
+
+                </telerik:GroupBox>
+            </Grid>
+
+
+        </DataTemplate>
 
 
         <Style TargetType="{x:Type telerik:RadTimeSpanPicker}" >
@@ -1486,7 +1524,9 @@
                             <Grid>
 
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="50"/>
+                                    <RowDefinition Height="30"/>
+                                    <RowDefinition Height="150"/>
+                                    <RowDefinition Height="30"/>
                                     <RowDefinition Height="150"/>
                                 </Grid.RowDefinitions>
 
@@ -1505,6 +1545,54 @@
                                                             DisplayMemberPath="Position"
                                                             ItemsSource="{Binding EventTiles}"
                                                             SelectedItem="{Binding SelectedEventTile}"
+                                                            SelectionMode="Single"
+                                                            IsSelectionEnabled="True"
+                                                            x:Name="RTV_EventTileOrder"
+                                                            HeaderStyle="{StaticResource TileViewItemHeaderStyleNoButton}"
+                                                            >
+
+                                        <telerik:RadTileView.ContentTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition/>
+                                                        <RowDefinition/>
+                                                    </Grid.RowDefinitions>
+
+                                                    <Grid Grid.Row="0"
+                                                          Margin="5">
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   VerticalAlignment="Center"/>
+                                                    </Grid>
+
+                                                    <Grid Grid.Row="1"
+                                                          Margin="5">
+                                                        <telerik:RadToggleSwitchButton IsChecked="{Binding IsActivate, Mode=TwoWay}"
+                                                                                       VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </telerik:RadTileView.ContentTemplate>
+
+                                    </telerik:RadTileView>
+                                </Grid>
+
+                                <Grid Grid.Row="2"
+                                      Margin="5">
+                                    <TextBlock Text="이벤트 별 옵션 표출 우선순위 및 활성화 / 비활성화"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <Grid Grid.Row="3">
+                                    <telerik:RadTileView    RowsCount="1"
+                                                            MaximizeMode="Zero"
+                                                            ColumnWidth="150"
+                                                            RowHeight="150"
+                                                            IsAutoScrollingEnabled="True"
+                                                            DisplayMemberPath="Position"
+                                                            ItemsSource="{Binding  ElementName=RTV_EventTileOrder, Path=SelectedItem.EventOptionTiles}"
+                                                            SelectedItem="{Binding ElementName=RTV_EventTileOrder, Path=SelectedItem.SelectedEventOptionTile}"
                                                             SelectionMode="Single"
                                                             IsSelectionEnabled="True"
                                                             HeaderStyle="{StaticResource TileViewItemHeaderStyleNoButton}"
@@ -1530,14 +1618,13 @@
                                                         <telerik:RadToggleSwitchButton IsChecked="{Binding IsActivate, Mode=TwoWay}"
                                                                                        VerticalAlignment="Center"/>
                                                     </Grid>
-                                                    
                                                 </Grid>
                                             </DataTemplate>
                                         </telerik:RadTileView.ContentTemplate>
 
                                     </telerik:RadTileView>
                                 </Grid>
-                                
+
                             </Grid>
                             
                         </telerik:RadTabItem>
@@ -1841,6 +1928,211 @@
 
                                 </telerik:RadTabItem>
 
+                                <telerik:RadTabItem Header="정지차선 미단속 문구">
+
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="50"/>
+                                            <RowDefinition Height="50"/>
+                                            <RowDefinition/>
+                                        </Grid.RowDefinitions>
+
+                                        <Grid   Grid.Row="0"
+                                    Margin="5">
+
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="250"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Text="정지차선 미단속 문구 활성화 / 비활성화 :"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Left"
+                                           Grid.Column="0"/>
+
+                                            <telerik:RadToggleSwitchButton  IsChecked="{Binding StopLine_IsActivateNoIntrudeCarSignPicture, Mode=TwoWay}"
+                                                                            Grid.Column="1"
+                                                                            Name="CB_StopLine_NoIntrudeCarSign"/>
+
+                                        </Grid>
+
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Right"
+                                                    Grid.Row="1"
+                                                    Margin="5"
+                                                    IsEnabled="{Binding ElementName=CB_StopLine_NoIntrudeCarSign, Path=IsChecked}">
+
+                                            <telerik:RadButton VerticalAlignment="Center"
+                                               Width="30"
+                                               Height="30"
+                                               Margin="10,0,0,0"
+                                               ToolTip="문구 추가"
+                                               Command="{Binding StopLine_AddNoIntrudeCarSignPictureCmd}">
+                                                <iconPacks:PackIconIonicons Kind="AddCircleOutlineiOS" />
+                                            </telerik:RadButton>
+
+                                            <telerik:RadButton VerticalAlignment="Center"
+                                               Width="30"
+                                               Height="30"
+                                               Margin="10,0,0,0"
+                                               ToolTip="문구 제거"
+                                               Command="{Binding StopLine_DelNoIntrudeCarSignPictureCmd}">
+                                                <iconPacks:PackIconIonicons Kind="RemoveCircleOutlineiOS" />
+                                            </telerik:RadButton>
+
+                                        </StackPanel>
+
+                                        <telerik:RadDocking HasDocumentHost="False"
+                                                            Grid.Row="2"
+                                                            IsEnabled="{Binding ElementName=CB_StopLine_NoIntrudeCarSign, Path=IsChecked}">
+                                            <telerik:RadSplitContainer x:Name="radSplitContainer_StopLine_NoIntrudeCar">
+                                                <telerik:RadPaneGroup telerik:ProportionalStackPanel.RelativeSize="2, 1"
+                                                  x:Name="RPG_TilePade_StopLine_NoIntrudeCar">
+                                                    <telerik:RadPane PaneHeaderVisibility="Collapsed">
+                                                        <telerik:RadTileView    ColumnsCount="1"
+                                                            MaximizeMode="Zero"
+                                                            ColumnWidth="{Binding ElementName=RPG_TilePade_StopLine_NoIntrudeCar, Path=ActualWidth}"
+                                                            RowHeight="{Binding ElementName=RPG_TilePade_StopLine_NoIntrudeCar, Path=ActualWidth}"
+                                                            IsAutoScrollingEnabled="True"
+                                                            DisplayMemberPath="Position"
+                                                            ItemsSource="{Binding StopLine_NoIntrudeCarSignPictureTiles}"
+                                                            SelectedItem="{Binding StopLine_NoIntrudeCarSignSelectedPictureTile}"
+                                                            SelectionMode="Single"
+                                                            IsSelectionEnabled="True"
+                                                            HeaderStyle="{StaticResource TileViewItemHeaderStyleNoButton}"
+                                                            x:Name="TileView_BasicPicture_StopLine_NoIntrudeCar">
+
+                                                            <telerik:RadTileView.ContentTemplate>
+                                                                <DataTemplate>
+                                                                    <Image Margin="5"
+                                                                           Stretch="Uniform"
+                                                                           Source="{Binding ThumbNail}"/>
+                                                                </DataTemplate>
+                                                            </telerik:RadTileView.ContentTemplate>
+
+                                                        </telerik:RadTileView>
+                                                    </telerik:RadPane>
+                                                </telerik:RadPaneGroup>
+
+                                                <telerik:RadPaneGroup telerik:ProportionalStackPanel.RelativeSize="5, 1">
+                                                    <telerik:RadPane PaneHeaderVisibility="Collapsed">
+                                                        <telerik:RadPropertyGrid AutoGeneratePropertyDefinitions="False"
+                                                             IsGrouped="True"
+                                                             Item="{Binding ElementName=TileView_BasicPicture_StopLine_NoIntrudeCar, Path=SelectedItem}"
+                                                             SortAndGroupButtonsVisibility="Collapsed"
+                                                             LabelColumnWidth="100">
+
+                                                            <telerik:RadPropertyGrid.PropertyDefinitions>
+
+                                                                <!--Common-->
+
+                                                                <telerik:PropertyDefinition DisplayName="문구 형태"
+                                                                Description="선택된 문구의 파일 형태 (이미지 or 영상) 입니다."
+                                                                                            IsReadOnly="True">
+                                                                    <telerik:PropertyDefinition.EditorTemplate>
+                                                                        <DataTemplate>
+                                                                            <!--<Grid>
+                                                                                <Grid.ColumnDefinitions>
+                                                                                    <ColumnDefinition/>
+                                                                                    <ColumnDefinition Width="50"/>
+                                                                                </Grid.ColumnDefinitions>
+
+                                                                                <TextBox Grid.Column="0"
+                                                                                         Text="{Binding FileForm}"
+                                                                                         VerticalAlignment="Center"
+                                                                                         IsReadOnly="True"/>
+
+                                                                                <telerik:RadButton Grid.Column="1"
+                                                                                                   Command="{Binding ViewOrg}">
+                                                                                    <iconPacks:PackIconFontAwesome Kind="EyeRegular" />
+                                                                                </telerik:RadButton>
+
+                                                                            </Grid>-->
+                                                                            <TextBox Text="{Binding FileForm}"/>
+                                                                        </DataTemplate>
+                                                                    </telerik:PropertyDefinition.EditorTemplate>
+                                                                </telerik:PropertyDefinition>
+
+                                                                <telerik:PropertyDefinition DisplayName="문구 확장자"
+                                                                                            Description="선택된 문구의 파일 확장자 문자열입니다."                                                                
+                                                                                            IsReadOnly="True">
+                                                                    <telerik:PropertyDefinition.EditorTemplate>
+                                                                        <DataTemplate>
+                                                                            <TextBox Text="{Binding FileTail}"/>
+                                                                        </DataTemplate>
+                                                                    </telerik:PropertyDefinition.EditorTemplate>
+                                                                </telerik:PropertyDefinition>
+
+                                                                <!--Image Common-->
+                                                                <telerik:PropertyDefinition DisplayName="입장 효과"
+                                                                Description="선택된 문구의 입장 효과입니다."
+                                                                GroupName="이미지"
+                                                                x:Name="PG_ImageFormat_StopLine_NoIntrudeCar">
+                                                                    <telerik:PropertyDefinition.EditorTemplate>
+                                                                        <DataTemplate>
+                                                                            <telerik:RadComboBox ItemsSource="{Binding Source={StaticResource TypeCollection}, Path=ImageTypes}"
+                                                                                                 SelectedIndex="{Binding SelectedIndexImageType, Mode=TwoWay}"/>
+                                                                        </DataTemplate>
+                                                                    </telerik:PropertyDefinition.EditorTemplate>
+                                                                </telerik:PropertyDefinition>
+
+                                                                <!--Image Stop-->
+                                                                <telerik:PropertyDefinition DisplayName="표출 시간 (초)"
+                                                                Description="선택된 문구를 정지 표출을 할 경우 표출 시간입니다."
+                                                                GroupName="일반 표출"
+                                                                x:Name="PG_ImageStop_HoldingTime_StopLine_NoIntrudeCar">
+                                                                    <telerik:PropertyDefinition.EditorTemplate>
+                                                                        <DataTemplate>
+                                                                            <telerik:RadNumericUpDown Minimum="1"
+                                                                                                      SmallChange="1"
+                                                                                                      NumberDecimalDigits="1"
+                                                                                                      Value="{Binding ViewHoldingTimeSec}"/>
+                                                                        </DataTemplate>
+                                                                    </telerik:PropertyDefinition.EditorTemplate>
+                                                                </telerik:PropertyDefinition>
+
+                                                                <!--Image Slide-->
+                                                                <telerik:PropertyDefinition DisplayName="슬라이드 속도"
+                                                                Description="선택된 문구를 슬라이드 할 경우 속도입니다.&#10;(1 ~ 5) 값을 가지며 높을 수록 빠르게 슬라이드 합니다."
+                                                                GroupName="슬라이드 표출"
+                                                                x:Name="PG_ImageSlide_Speed_StopLine_NoIntrudeCar">
+                                                                    <telerik:PropertyDefinition.EditorTemplate>
+                                                                        <DataTemplate>
+                                                                            <telerik:RadNumericUpDown Minimum="1"
+                                                                                                      Maximum="5"
+                                                                                                      SmallChange="1"
+                                                                                                      NumberDecimalDigits="0"
+                                                                                                      Value="{Binding SlideSpeed}"/>
+                                                                        </DataTemplate>
+                                                                    </telerik:PropertyDefinition.EditorTemplate>
+                                                                </telerik:PropertyDefinition>
+
+                                                                <!--Video Common-->
+                                                                <telerik:PropertyDefinition DisplayName="영상 속도 (배)"
+                                                                Description="선택된 문구의 영상 속도 입니다."
+                                                                GroupName="영상"
+                                                                x:Name="PG_VideoSpeed_StopLine_NoIntrudeCar">
+                                                                    <telerik:PropertyDefinition.EditorTemplate>
+                                                                        <DataTemplate>
+                                                                            <telerik:RadComboBox ItemsSource="{Binding Source={StaticResource TypeCollection}, Path=VideoSpeedRatios}"
+                                                                             SelectedItem="{Binding VideoSpeed}"/>
+                                                                        </DataTemplate>
+                                                                    </telerik:PropertyDefinition.EditorTemplate>
+                                                                </telerik:PropertyDefinition>
+
+                                                            </telerik:RadPropertyGrid.PropertyDefinitions>
+
+                                                        </telerik:RadPropertyGrid>
+                                                    </telerik:RadPane>
+                                                </telerik:RadPaneGroup>
+                                            </telerik:RadSplitContainer>
+                                        </telerik:RadDocking>
+                                    </Grid>
+
+
+
+                                </telerik:RadTabItem>
+
                             </telerik:RadTabControl>
                         </telerik:RadTabItem>
 
@@ -2037,6 +2329,7 @@
                                                 <RowDefinition Height="50"/>
                                                 <RowDefinition Height="50"/>
                                                 <RowDefinition Height="50"/>
+                                                <RowDefinition Height="50"/>
                                             </Grid.RowDefinitions>
 
                                             <Grid   Grid.Row="0"
@@ -2112,7 +2405,7 @@
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
 
-                                                <TextBlock Text="차량 주핸 중에만 표출 활성화 / 비활성화 :"
+                                                <TextBlock Text="차량 주행 중에만 표출 활성화 / 비활성화 :"
                                            VerticalAlignment="Center"
                                            HorizontalAlignment="Left"
                                            Grid.Column="0"/>
@@ -2120,6 +2413,27 @@
                                                 <telerik:RadToggleSwitchButton  IsChecked="{Binding IlligalParking_IsActivateOnlyShowRedSign, Mode=TwoWay}"
                                                                             Grid.Column="1"
                                                                                 />
+
+                                            </Grid>
+
+                                            <Grid   Grid.Row="4"
+                                            Margin="5">
+
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="250"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock  Text="주차장 표출 시 한 화면 표출 시간 (밀리초) :"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Left"
+                                                Grid.Column="0"/>
+
+                                                <telerik:RadNumericUpDown   Grid.Column="1"
+                                                                            Minimum="0"
+                                                                            SmallChange="1"
+                                                                            NumberDecimalDigits="0"
+                                                                            Value="{Binding IlligalParking_EventOneParkingView_HoldingTimeMilliSec}"/>
 
                                             </Grid>
 
@@ -2166,7 +2480,7 @@
                         </telerik:RadTabItem>
 
                         <telerik:RadTabItem Header="무단횡단 검지">
-                            <telerik:RadTabControl>
+                            <telerik:RadTabControl >
 
                                 <telerik:RadTabItem Header="일반">
 
@@ -2235,6 +2549,59 @@
 
                                     </Grid>
 
+                                </telerik:RadTabItem>
+
+                                <telerik:RadTabItem Header="이벤트 옵션 화면">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="50"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Right"
+                                                    Grid.Row="0"
+                                                    Margin="5">
+
+                                            <telerik:RadButton VerticalAlignment="Center"
+                                                                Width="30"
+                                                                Height="30"
+                                                                Margin="10,0,0,0"
+                                                                ToolTip="옵션 화면 추가"
+                                                                Command="{Binding DetectJayWalk_OptionView_AddCmd}">
+                                                <iconPacks:PackIconIonicons Kind="AddCircleOutlineiOS" />
+                                            </telerik:RadButton>
+
+                                            <telerik:RadButton VerticalAlignment="Center"
+                                                                Width="30"
+                                                                Height="30"
+                                                                Margin="10,0,0,0"
+                                                                ToolTip="옵션 화면 삭제"
+                                                                Command="{Binding DetectJayWalk_OptionView_DelCmd}">
+                                                <iconPacks:PackIconIonicons Kind="RemoveCircleOutlineiOS" />
+                                            </telerik:RadButton>
+
+                                            <telerik:RadButton VerticalAlignment="Center"
+                                                                Width="30"
+                                                                Height="30"
+                                                                Margin="10,0,0,0"
+                                                                ToolTip="옵션 화면 수정"
+                                                                Command="{Binding DetectJayWalk_OptionView_ModCmd}">
+                                                <iconPacks:PackIconIonicons Kind="InformationCircleOutlineiOS" />
+                                            </telerik:RadButton>
+
+                                        </StackPanel>
+
+                                        <Grid Grid.Row="1">
+                                            <telerik:RadTabControl ItemsSource="{Binding DetectJayWalk_OptionViews}"
+                                                                   SelectedItem="{Binding DetectJayWalk_SelectedOptionview}"
+                                                                   DisplayMemberPath="Index"
+                                                                   ContentTemplate="{StaticResource EventOption_Item}">
+                                            </telerik:RadTabControl>
+                                        </Grid>
+
+
+                                    </Grid>
                                 </telerik:RadTabItem>
 
                             </telerik:RadTabControl>
@@ -2312,6 +2679,59 @@
 
                                 </telerik:RadTabItem>
 
+                                <telerik:RadTabItem Header="이벤트 옵션 화면">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="50"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Right"
+                                                    Grid.Row="0"
+                                                    Margin="5">
+
+                                            <telerik:RadButton VerticalAlignment="Center"
+                                                                Width="30"
+                                                                Height="30"
+                                                                Margin="10,0,0,0"
+                                                                ToolTip="옵션 화면 추가"
+                                                                Command="{Binding DetectCar_OptionView_AddCmd}">
+                                                <iconPacks:PackIconIonicons Kind="AddCircleOutlineiOS" />
+                                            </telerik:RadButton>
+
+                                            <telerik:RadButton VerticalAlignment="Center"
+                                                                Width="30"
+                                                                Height="30"
+                                                                Margin="10,0,0,0"
+                                                                ToolTip="옵션 화면 삭제"
+                                                                Command="{Binding DetectCar_OptionView_DelCmd}">
+                                                <iconPacks:PackIconIonicons Kind="RemoveCircleOutlineiOS" />
+                                            </telerik:RadButton>
+
+                                            <telerik:RadButton VerticalAlignment="Center"
+                                                                Width="30"
+                                                                Height="30"
+                                                                Margin="10,0,0,0"
+                                                                ToolTip="옵션 화면 수정"
+                                                                Command="{Binding DetectCar_OptionView_ModCmd}">
+                                                <iconPacks:PackIconIonicons Kind="InformationCircleOutlineiOS" />
+                                            </telerik:RadButton>
+
+                                        </StackPanel>
+
+                                        <Grid Grid.Row="1">
+                                            <telerik:RadTabControl ItemsSource="{Binding DetectCar_OptionViews}"
+                                                                   SelectedItem="{Binding DetectCar_SelectedOptionview}"
+                                                                   DisplayMemberPath="Index"
+                                                                   ContentTemplate="{StaticResource EventOption_Item}">
+                                            </telerik:RadTabControl>
+                                        </Grid>
+
+
+                                    </Grid>
+                                </telerik:RadTabItem>
+
                             </telerik:RadTabControl>
                         </telerik:RadTabItem>
 
@@ -2382,6 +2802,134 @@
                                                            VerticalAlignment="Center"
                                                            Grid.Row="1"
                                                            Command="{Binding DetectPerson_SetEventScreen}"/>
+
+                                    </Grid>
+
+                                </telerik:RadTabItem>
+
+                                <telerik:RadTabItem Header="이벤트 옵션 화면">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="50"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Right"
+                                                    Grid.Row="0"
+                                                    Margin="5">
+
+                                            <telerik:RadButton VerticalAlignment="Center"
+                                                                Width="30"
+                                                                Height="30"
+                                                                Margin="10,0,0,0"
+                                                                ToolTip="옵션 화면 추가"
+                                                                Command="{Binding DetectPerson_OptionView_AddCmd}">
+                                                <iconPacks:PackIconIonicons Kind="AddCircleOutlineiOS" />
+                                            </telerik:RadButton>
+
+                                            <telerik:RadButton VerticalAlignment="Center"
+                                                                Width="30"
+                                                                Height="30"
+                                                                Margin="10,0,0,0"
+                                                                ToolTip="옵션 화면 삭제"
+                                                                Command="{Binding DetectPerson_OptionView_DelCmd}">
+                                                <iconPacks:PackIconIonicons Kind="RemoveCircleOutlineiOS" />
+                                            </telerik:RadButton>
+
+                                            <telerik:RadButton VerticalAlignment="Center"
+                                                                Width="30"
+                                                                Height="30"
+                                                                Margin="10,0,0,0"
+                                                                ToolTip="옵션 화면 수정"
+                                                                Command="{Binding DetectPerson_OptionView_ModCmd}">         
+                                                <iconPacks:PackIconIonicons Kind="InformationCircleOutlineiOS" />
+                                            </telerik:RadButton>
+
+                                        </StackPanel>
+
+                                        <Grid Grid.Row="1">
+                                            <telerik:RadTabControl ItemsSource="{Binding DetectPerson_OptionViews}"
+                                                                   SelectedItem="{Binding DetectPerson_SelectedOptionview}"
+                                                                   DisplayMemberPath="Index"
+                                                                   ContentTemplate="{StaticResource EventOption_Item}">
+                                            </telerik:RadTabControl>
+                                        </Grid>
+
+                                        
+                                    </Grid>
+                                </telerik:RadTabItem>
+
+                            </telerik:RadTabControl>
+                        </telerik:RadTabItem>
+
+                        <telerik:RadTabItem Header="자전거 검지">
+                            <telerik:RadTabControl>
+
+                                <telerik:RadTabItem Header="일반">
+
+                                    <ScrollViewer>
+
+                                        <Grid>
+
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="50"/>
+                                            </Grid.RowDefinitions>
+
+                                            <Grid   Grid.Row="0"
+                                            Margin="5">
+
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="200"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock  Text="이벤트 표출 유지 시간 (초) :"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Left"
+                                                Grid.Column="0"/>
+
+                                                <telerik:RadNumericUpDown   Grid.Column="1"
+                                                                            Minimum="0"
+                                                                            SmallChange="1"
+                                                                            NumberDecimalDigits="1"
+                                                                            Value="{Binding DetectBicycle_EventViewHoldingTimeSec}"/>
+
+                                            </Grid>
+
+                                        </Grid>
+
+
+                                    </ScrollViewer>
+
+                                </telerik:RadTabItem>
+
+                                <telerik:RadTabItem Header="이벤트 화면">
+
+                                    <Grid>
+
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/>
+                                            <RowDefinition Height="50"/>
+                                        </Grid.RowDefinitions>
+
+                                        <telerik:GroupBox Grid.Row="0"
+                                                          Margin="5"
+                                                          Header="표출 예시">
+
+                                            <Image Margin="5"
+                                               Source="{Binding Path=DetectBicycle_EventScreen.EventScreenThumbNail}"/>
+
+                                        </telerik:GroupBox>
+
+
+
+                                        <telerik:RadButton Width="70"
+                                                           Height="30"
+                                                           Content="편집하기"
+                                                           VerticalAlignment="Center"
+                                                           Grid.Row="1"
+                                                           Command="{Binding DetectBicycle_SetEventScreen}"/>
 
                                     </Grid>
 
@@ -2481,6 +3029,82 @@
 
                                 </telerik:RadTabItem>
 
+                                <telerik:RadTabItem Header="이벤트 깜빡임 화면">
+
+                                    <Grid>
+
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="50"/>
+                                            <RowDefinition Height="50"/>
+                                            <RowDefinition/>
+                                            <RowDefinition Height="50"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Grid   Grid.Row="0"
+                                    Margin="5">
+
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Text="활성화 / 비활성화 :"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Left"
+                                           Grid.Column="0"/>
+
+                                            <telerik:RadToggleSwitchButton  IsChecked="{Binding DetectMotorBike_IsEventScreenBlink, Mode=TwoWay}"
+                                                                            Grid.Column="1"
+                                                                            Name="CB_DetectMotorBike_EventScreenBlink"/>
+
+                                        </Grid>
+
+                                        <Grid   Grid.Row="1"
+                                            Margin="5"
+                                                IsEnabled="{Binding ElementName=CB_DetectMotorBike_EventScreenBlink, Path=IsChecked}">
+
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="200"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock  Text="깜빡임 주기 (밀리초) :"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Left"
+                                                Grid.Column="0"/>
+
+                                            <telerik:RadNumericUpDown   Grid.Column="1"
+                                                                            Minimum="0"
+                                                                            SmallChange="1"
+                                                                            NumberDecimalDigits="0"
+                                                                            Value="{Binding DetectMotorBike_EventScreenBlinkIntervalMilliSec}"/>
+
+                                        </Grid>
+
+                                        <telerik:GroupBox Grid.Row="2"
+                                                          Margin="5"
+                                                          Header="표출 예시"
+                                                          IsEnabled="{Binding ElementName=CB_DetectMotorBike_EventScreenBlink, Path=IsChecked}">
+
+                                            <Image Margin="5"
+                                               Source="{Binding Path=DetectMotorBike_EventScreenBlink.EventScreenThumbNail}"/>
+
+                                        </telerik:GroupBox>
+
+
+
+                                        <telerik:RadButton Width="70"
+                                                           Height="30"
+                                                           Content="편집하기"
+                                                           VerticalAlignment="Center"
+                                                           Grid.Row="3"
+                                                           Command="{Binding DetectMotorBike_SetEventScreenBlink}"
+                                                           IsEnabled="{Binding ElementName=CB_DetectMotorBike_EventScreenBlink, Path=IsChecked}"/>
+
+                                    </Grid>
+
+                                </telerik:RadTabItem>
+
                                 <telerik:RadTabItem Header="이벤트 동시 표출 화면">
 
                                     <Grid>
@@ -2507,6 +3131,82 @@
                                                            VerticalAlignment="Center"
                                                            Grid.Row="1"
                                                            Command="{Binding DetectMotorBike_SetEventDoubleInfoScreen}"/>
+
+                                    </Grid>
+
+                                </telerik:RadTabItem>
+
+                                <telerik:RadTabItem Header="이벤트 동시 표출 깜빡임 화면">
+
+                                    <Grid>
+
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="50"/>
+                                            <RowDefinition Height="50"/>
+                                            <RowDefinition/>
+                                            <RowDefinition Height="50"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Grid   Grid.Row="0"
+                                    Margin="5">
+
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Text="활성화 / 비활성화 :"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Left"
+                                           Grid.Column="0"/>
+
+                                            <telerik:RadToggleSwitchButton  IsChecked="{Binding DetectMotorBike_IsEventDoubleInfoScreenBlink, Mode=TwoWay}"
+                                                                            Grid.Column="1"
+                                                                            Name="CB_DetectMotorBike_EventDoubleInfoScreenBlink"/>
+
+                                        </Grid>
+
+                                        <Grid   Grid.Row="1"
+                                            Margin="5"
+                                                IsEnabled="{Binding ElementName=CB_DetectMotorBike_EventDoubleInfoScreenBlink, Path=IsChecked}">
+
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="200"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock  Text="깜빡임 주기 (밀리초) :"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Left"
+                                                Grid.Column="0"/>
+
+                                            <telerik:RadNumericUpDown   Grid.Column="1"
+                                                                            Minimum="0"
+                                                                            SmallChange="1"
+                                                                            NumberDecimalDigits="1"
+                                                                            Value="{Binding DetectMotorBike_EventDoubleInfoScreenBlinkIntervalMilliSec}"/>
+
+                                        </Grid>
+
+                                        <telerik:GroupBox Grid.Row="2"
+                                                          Margin="5"
+                                                          Header="표출 예시"
+                                                          IsEnabled="{Binding ElementName=CB_DetectMotorBike_EventDoubleInfoScreenBlink, Path=IsChecked}">
+
+                                            <Image Margin="5"
+                                               Source="{Binding Path=DetectMotorBike_EventDoubleInfoScreenBlink.EventScreenThumbNail}"/>
+
+                                        </telerik:GroupBox>
+
+
+
+                                        <telerik:RadButton Width="70"
+                                                           Height="30"
+                                                           Content="편집하기"
+                                                           VerticalAlignment="Center"
+                                                           Grid.Row="3"
+                                                           Command="{Binding DetectMotorBike_SetEventDoubleInfoScreenBlink}"
+                                                           IsEnabled="{Binding ElementName=CB_DetectMotorBike_EventDoubleInfoScreenBlink, Path=IsChecked}"/>
 
                                     </Grid>
 
@@ -2544,7 +3244,7 @@
                                                     HorizontalAlignment="Right"
                                                     Grid.Row="1"
                                                     Margin="5"
-                                                    IsEnabled="{Binding ElementName=CB_StopLine_AfterSign, Path=IsChecked}">
+                                                    IsEnabled="{Binding ElementName=CB_DetectMotorBike_AfterSign, Path=IsChecked}">
 
                                             <telerik:RadButton VerticalAlignment="Center"
                                                Width="30"
@@ -2568,7 +3268,7 @@
 
                                         <telerik:RadDocking HasDocumentHost="False"
                                                             Grid.Row="2"
-                                                            IsEnabled="{Binding ElementName=CB_DetectMotorBike_Afterign, Path=IsChecked}">
+                                                            IsEnabled="{Binding ElementName=CB_DetectMotorBike_AfterSign, Path=IsChecked}">
                                             <telerik:RadSplitContainer x:Name="radSplitContainer_DetectMotorBike">
                                                 <telerik:RadPaneGroup telerik:ProportionalStackPanel.RelativeSize="2, 1"
                                                   x:Name="RPG_TilePade_DetectMotorBike">

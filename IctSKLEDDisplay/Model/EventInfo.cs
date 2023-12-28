@@ -203,6 +203,7 @@ namespace IctSKLEDDisplay.Model
                     DetectJayWalk = 50,
                     DetectCar = 51,
                     DetectPerson = 52,
+                    DetectBicycle = 54,
                     DetectMotorBike = 53,
                     NaizDetect = 102,
                     StopLine = 1000,
@@ -222,6 +223,9 @@ namespace IctSKLEDDisplay.Model
 
                 [JsonProperty("car_text")]
                 public string EC_CarText { get; set; }
+
+                [JsonProperty("car_text2")]
+                public string EC_CarText2 { get; set; }
 
                 [JsonProperty("car_speed")]
                 public string EC_CarSpeed { get; set; }
@@ -250,8 +254,37 @@ namespace IctSKLEDDisplay.Model
                 [JsonProperty("useonce")]
                 public string UseOnce { get; set; }
 
+                [JsonProperty("useslide")]
+                public string UseSlide { get; set; }
+
+                [JsonProperty("slidespeed")]
+                public string SlideSpeed { get; set; }
+
                 [JsonProperty("mode")]
                 public string Mode { get; set; }
+
+                [JsonProperty("option")]
+                public string Option { get; set; }
+
+                [JsonProperty("parkingspace_name1")]
+                public string ParkingSpace_Name1 { get; set; }
+
+                [JsonProperty("parkingspace_picture1")]
+                public string ParkingSpace_Picture1 { get; set; }
+
+                [JsonProperty("parkingspace_remainingcount1")]
+                public string ParkingSpace_RemainingCount1 { get; set; }
+
+                [JsonProperty("parkingspace_name2")]
+                public string ParkingSpace_Name2 { get; set; }
+
+                [JsonProperty("parkingspace_picture2")]
+                public string ParkingSpace_Picture2 { get; set; }
+
+                [JsonProperty("parkingspace_remainingcount2")]
+                public string ParkingSpace_RemainingCount2 { get; set; }
+
+
 
                 #endregion
 
@@ -328,6 +361,11 @@ namespace IctSKLEDDisplay.Model
                                 Name = "보행자 검지";
                                 break;
                             }
+                        case EventCodeType.DetectBicycle:
+                            {
+                                Name = "자전거 검지";
+                                break;
+                            }
                         case EventCodeType.WeatherFineDust:
                             {
                                 Name = "지오멕스";
@@ -382,6 +420,11 @@ namespace IctSKLEDDisplay.Model
                         case "보행자 검지":
                             {
                                 EventCode = EventCodeType.DetectPerson;
+                                break;
+                            }
+                        case "자전거 검지":
+                            {
+                                EventCode = EventCodeType.DetectBicycle;
                                 break;
                             }
                         case "지오멕스":
@@ -441,8 +484,7 @@ namespace IctSKLEDDisplay.Model
                         }
                         else if (Code == EventCodeType.Illigalparking)
                         {
-                            if ((EC_CarImage_Base64 == null) ||
-                                (EC_CarText == null))
+                            if ((EC_CarText == null))
                                 return RequestConfirmType.NotFoundKey;
                         }
                         else if (Code == EventCodeType.DetectMotorBike)

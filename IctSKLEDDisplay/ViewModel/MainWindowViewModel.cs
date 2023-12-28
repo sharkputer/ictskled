@@ -13,6 +13,7 @@ using System.Windows;
 using IctSKLEDDisplay.Model.ScreenConfig;
 using System.IO;
 using IctSkCommon.LED;
+using IctSkCommon.Utils;
 
 namespace IctSKLEDDisplay.ViewModel
 {
@@ -600,6 +601,12 @@ namespace IctSKLEDDisplay.ViewModel
                             SelectedScreenInfo.ViewDetectPerson.IsActivate = etile.IsActivate;
                             break;
                         }
+                    case Data.RequestInfo.EventCodeType.DetectBicycle:
+                        {
+                            SelectedScreenInfo.ViewDetectBicycle.ZIndex = etile.Position;
+                            SelectedScreenInfo.ViewDetectBicycle.IsActivate = etile.IsActivate;
+                            break;
+                        }
                     case Data.RequestInfo.EventCodeType.DetectMotorBike:
                         {
                             SelectedScreenInfo.ViewDetectMotorBike.ZIndex = etile.Position;
@@ -653,6 +660,38 @@ namespace IctSKLEDDisplay.ViewModel
                 }
             }
 
+            SelectedScreenInfo.ViewStopLine.IsActivateNoIntrudeCarPicture = win.vm.StopLine_IsActivateNoIntrudeCarSignPicture;
+
+            SelectedScreenInfo.ViewStopLine.NoIntrudeCarSigns.Clear();
+            for (int i = 0; i < win.vm.StopLine_NoIntrudeCarSignPictureTiles.Count; i++)
+            {
+                FileTile ftile = win.vm.StopLine_NoIntrudeCarSignPictureTiles.FirstOrDefault(x => x.Position == i);
+
+                if (ftile != null)
+                {
+                    //PCLED.FileConfig fconfig = ftile.FileCfg;
+                    //fconfig.FileTail = ftile.FileTail;
+                    //fconfig.Itype = (PCLED.ImageType)ftile.SelectedIndexImageType;
+                    //fconfig.ViewHoldingTimeSec = ftile.ViewHoldingTimeSec;
+                    //fconfig.ViewSlideSpeed = PCLED.CollectConverter.Value2SlideTime(ftile.SlideSpeed);
+                    //fconfig.VideoSpeed = PCLED.CollectConverter.Value2VideoSpeedRatio(ftile.VideoSpeed);
+
+                    string filepath = $@"{PathInfo.Root.Screen.Event.StopLine.NoIntrudeCarPictureFolder(SelectedScreenInfo.Name)}\{i}{ftile.Sign.SignFile.Extension}";
+                    if (!ftile.Sign.SignFile.FullName.Contains(filepath))
+                    {
+                        File.Copy(ftile.Sign.SignFile.FullName, filepath, true);
+                    }
+
+                    PCLED.SignInfo sign = new PCLED.SignInfo(filepath);
+                    sign.Itype = (PCLED.ImageType)ftile.SelectedIndexImageType;
+                    sign.ViewHoldingTimeSec = ftile.ViewHoldingTimeSec;
+                    sign.ViewSlideSpeed = PCLED.CollectConverter.Value2SlideTime(ftile.SlideSpeed);
+                    sign.VideoSpeed = PCLED.CollectConverter.Value2VideoSpeedRatio(ftile.VideoSpeed);
+
+                    SelectedScreenInfo.ViewStopLine.NoIntrudeCarSigns.Add(sign);
+                }
+            }
+
             #endregion
 
             #region [ DFS ]
@@ -675,6 +714,7 @@ namespace IctSKLEDDisplay.ViewModel
             #region [ 불법주정차 ]
 
             SelectedScreenInfo.ViewIlligalParking.ViewHoldingTimeSec = win.vm.IlligalParking_EventViewHoldingTimeSec;
+            SelectedScreenInfo.ViewIlligalParking.EventOneParkingView_HoldingTimeMilliSec = win.vm.IlligalParking_EventOneParkingView_HoldingTimeMilliSec;
 
             File.WriteAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenAllJson(SelectedScreenInfo.Name), win.vm.IlligalParking_EventScreen.AllJson.ToString());
             File.WriteAllText(PathInfo.Root.Screen.Event.IlligalParking.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.IlligalParking_EventScreen.EventArea.ToString());
@@ -707,6 +747,44 @@ namespace IctSKLEDDisplay.ViewModel
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectJayWalk_EventScreen.EventArea.ToString());
             File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectJayWalk.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectJayWalk_EventScreen.BackgroundImage);
 
+            // 이벤트 옵션 화면 수정 후 결과는 3가지 (추가, 삭제, 수정)
+            foreach (var op_view in win.vm.DetectJayWalk_OptionViews)
+            {
+                if (SelectedScreenInfo.ViewDetectJayWalk.OptionViewers.Any((e) => e.OptionIndex == op_view.Index))
+                {
+                    // 이미 있는 화면을 수정
+                    DetectJayWalkView view = (DetectJayWalkView)SelectedScreenInfo.ViewDetectJayWalk.OptionViewers.First((e) => e.OptionIndex == op_view.Index);
+                    view.ViewHoldingTimeSec = op_view.EventViewHoldingTimeSec;
+                    File.WriteAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenAllJson(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.AllJson.ToString());
+                    File.WriteAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenEventAreaJson(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.EventArea.ToString());
+                    File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenBackgroundImage(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.BackgroundImage);
+                }
+                else
+                {
+                    // 화면 추가
+                    DetectJayWalkView view = new DetectJayWalkView(SelectedScreenInfo);
+                    view.CreateOpViewer(op_view.Index);
+                    view.ViewHoldingTimeSec = op_view.EventViewHoldingTimeSec;
+                    File.WriteAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenAllJson(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.AllJson.ToString());
+                    File.WriteAllText(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenEventAreaJson(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.EventArea.ToString());
+                    File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectJayWalk.EventOptionScreenBackgroundImage(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.BackgroundImage);
+
+                    SelectedScreenInfo.ViewDetectJayWalk.OptionViewers.Add(view);
+                }
+            }
+
+            foreach (var op_view in SelectedScreenInfo.ViewDetectJayWalk.OptionViewers)
+            {
+                if (!win.vm.DetectJayWalk_OptionViews.Any((e) => e.Index == op_view.OptionIndex))
+                {
+                    // 화면 삭제
+                    op_view.DeleteOpViewer();
+                    SelectedScreenInfo.ViewDetectJayWalk.OptionViewers.Remove(op_view);
+                }
+            }
+
+
+
             #endregion
 
             #region [ 운전자 검지 ]
@@ -717,6 +795,42 @@ namespace IctSKLEDDisplay.ViewModel
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectCar.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectCar_EventScreen.EventArea.ToString());
             File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectCar.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectCar_EventScreen.BackgroundImage);
 
+            // 이벤트 옵션 화면 수정 후 결과는 3가지 (추가, 삭제, 수정)
+            foreach (var op_view in win.vm.DetectCar_OptionViews)
+            {
+                if (SelectedScreenInfo.ViewDetectCar.OptionViewers.Any((e) => e.OptionIndex == op_view.Index))
+                {
+                    // 이미 있는 화면을 수정
+                    DetectCarView view = (DetectCarView)SelectedScreenInfo.ViewDetectCar.OptionViewers.First((e) => e.OptionIndex == op_view.Index);
+                    view.ViewHoldingTimeSec = op_view.EventViewHoldingTimeSec;
+                    File.WriteAllText(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenAllJson(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.AllJson.ToString());
+                    File.WriteAllText(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenEventAreaJson(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.EventArea.ToString());
+                    File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenBackgroundImage(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.BackgroundImage);
+                }
+                else
+                {
+                    // 화면 추가
+                    DetectCarView view = new DetectCarView(SelectedScreenInfo);
+                    view.CreateOpViewer(op_view.Index);
+                    view.ViewHoldingTimeSec = op_view.EventViewHoldingTimeSec;
+                    File.WriteAllText(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenAllJson(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.AllJson.ToString());
+                    File.WriteAllText(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenEventAreaJson(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.EventArea.ToString());
+                    File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectCar.EventOptionScreenBackgroundImage(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.BackgroundImage);
+
+                    SelectedScreenInfo.ViewDetectCar.OptionViewers.Add(view);
+                }
+            }
+
+            foreach (var op_view in SelectedScreenInfo.ViewDetectCar.OptionViewers)
+            {
+                if (!win.vm.DetectCar_OptionViews.Any((e) => e.Index == op_view.OptionIndex))
+                {
+                    // 화면 삭제
+                    op_view.DeleteOpViewer();
+                    SelectedScreenInfo.ViewDetectCar.OptionViewers.Remove(op_view);
+                }
+            }
+
             #endregion
 
             #region [ 보행자 검지 ]
@@ -726,6 +840,52 @@ namespace IctSKLEDDisplay.ViewModel
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenAllJson(SelectedScreenInfo.Name), win.vm.DetectPerson_EventScreen.AllJson.ToString());
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectPerson_EventScreen.EventArea.ToString());
             File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectPerson_EventScreen.BackgroundImage);
+
+            // 이벤트 옵션 화면 수정 후 결과는 3가지 (추가, 삭제, 수정)
+            foreach (var op_view in win.vm.DetectPerson_OptionViews)
+            {
+                if (SelectedScreenInfo.ViewDetectPerson.OptionViewers.Any((e) => e.OptionIndex == op_view.Index))
+                {
+                    // 이미 있는 화면을 수정
+                    DetectPersonView view = (DetectPersonView)SelectedScreenInfo.ViewDetectPerson.OptionViewers.First((e) => e.OptionIndex == op_view.Index);
+                    view.ViewHoldingTimeSec = op_view.EventViewHoldingTimeSec;
+                    File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenAllJson(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.AllJson.ToString());
+                    File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenEventAreaJson(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.EventArea.ToString());
+                    File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenBackgroundImage(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.BackgroundImage);
+                }
+                else
+                {
+                    // 화면 추가
+                    DetectPersonView view = new DetectPersonView(SelectedScreenInfo);
+                    view.CreateOpViewer(op_view.Index);
+                    view.ViewHoldingTimeSec = op_view.EventViewHoldingTimeSec;
+                    File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenAllJson(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.AllJson.ToString());
+                    File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenEventAreaJson(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.EventArea.ToString());
+                    File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventOptionScreenBackgroundImage(SelectedScreenInfo.Name, op_view.Index), op_view.EventScreen.BackgroundImage);
+
+                    SelectedScreenInfo.ViewDetectPerson.OptionViewers.Add(view);
+                }
+            }
+
+            foreach (var op_view in SelectedScreenInfo.ViewDetectPerson.OptionViewers)
+            {
+                if (!win.vm.DetectPerson_OptionViews.Any((e) => e.Index == op_view.OptionIndex))
+                {
+                    // 화면 삭제
+                    op_view.DeleteOpViewer();
+                    SelectedScreenInfo.ViewDetectPerson.OptionViewers.Remove(op_view);
+                }
+            }
+
+            #endregion
+
+            #region [ 자전거 검지 ]
+
+            SelectedScreenInfo.ViewDetectBicycle.ViewHoldingTimeSec = win.vm.DetectBicycle_EventViewHoldingTimeSec;
+
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenAllJson(SelectedScreenInfo.Name), win.vm.DetectBicycle_EventScreen.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectBicycle_EventScreen.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectBicycle_EventScreen.BackgroundImage);
 
             #endregion
 
@@ -742,18 +902,35 @@ namespace IctSKLEDDisplay.ViewModel
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventDoubleInfoScreen.EventArea.ToString());
             File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventDoubleInfoScreen.BackgroundImage);
 
+            SelectedScreenInfo.ViewDetectMotorBike.IsScreenBlink = win.vm.DetectMotorBike_IsEventScreenBlink;
+            SelectedScreenInfo.ViewDetectMotorBike.ScreenBlinkIntervalMilliSec = win.vm.DetectMotorBike_EventScreenBlinkIntervalMilliSec;
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkAllJson(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventScreenBlink.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventScreenBlink.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventScreenBlinkBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventScreenBlink.BackgroundImage);
+
+            SelectedScreenInfo.ViewDetectMotorBike.IsDoubleScreenBlink = win.vm.DetectMotorBike_IsEventDoubleInfoScreenBlink;
+            SelectedScreenInfo.ViewDetectMotorBike.DoubleScreenBlinkIntervalMilliSec = win.vm.DetectMotorBike_EventDoubleInfoScreenBlinkIntervalMilliSec;
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBlinkAllJson(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventDoubleInfoScreenBlink.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBlinkEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventDoubleInfoScreenBlink.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectMotorBike.EventDoubleInfoScreenBlinkBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectMotorBike_EventDoubleInfoScreenBlink.BackgroundImage);
+
             SelectedScreenInfo.ViewDetectMotorBike.IsActivateAfterSignPicture = win.vm.DetectMotorBike_IsActivateAfterSignPicture;
 
             SelectedScreenInfo.ViewDetectMotorBike.AfterSigns.Clear();
             for (int i = 0; i < win.vm.DetectMotorBike_AfterSignPictureTiles.Count; i++)
             {
+                
                 FileTile ftile = win.vm.DetectMotorBike_AfterSignPictureTiles.FirstOrDefault(x => x.Position == i);
 
                 if (ftile != null)
                 {
+                    
+
                     string filepath = $@"{PathInfo.Root.Screen.Event.DetectMotorBike.AfterSignPictureFolder(SelectedScreenInfo.Name)}\{i}{ftile.Sign.SignFile.Extension}";
-                    if (!ftile.Sign.SignFile.FullName.Contains(filepath))
+                    FileInfo fi = new FileInfo(filepath);
+                    if (!ftile.Sign.SignFile.FullName.Contains(fi.FullName))
                     {
+
                         File.Copy(ftile.Sign.SignFile.FullName, filepath, true);
                     }
 
@@ -774,7 +951,12 @@ namespace IctSKLEDDisplay.ViewModel
             SelectedScreenInfo.IsActivate = win.vm.IsActivate;
             SelectedScreenInfo.SaveAll();
 
+            DirectoryInfo di = new DirectoryInfo(PathInfo.Root.DisposableData.MainFolder);
 
+            foreach (var d_di in di.GetDirectories())
+            {
+                d_di.Delete(true);
+            }
         }
 
         #endregion

@@ -51,7 +51,7 @@ namespace IctSKLEDDisplay
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog("OnStartup() 오류 : " + ex.Message);
+                LogFile.WriteLog($"OnStartup Error\n(Msg)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                 Environment.Exit(0);
                 return;
             }
@@ -62,7 +62,7 @@ namespace IctSKLEDDisplay
 
         private void Dispatcher_UnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
         {
-            LogFile.WriteLog("Dispatcher_UnhandledException() 오류 : " + e.Exception.Message);
+            LogFile.WriteLog($"Dispatcher_UnhandledException Error\n(Msg)\n{e.Exception.Message}\n(StackTrace)\n{e.Exception.StackTrace}");
             e.Handled = true;
         }
     }
