@@ -404,8 +404,8 @@ namespace IctSKLEDServer
                     {
                         try
                         {
-                            string code = AppConfiguration.GetAppConfig("IlligalParking_DB_LEDTYPECD_Default") ?? "5";
-                            _LEDTypeCD_Default = string.Format("{0:D2}", int.Parse(code));
+                            _LEDTypeCD_Default = AppConfiguration.GetAppConfig("IlligalParking_DB_LEDTYPECD_Default") ?? "02";
+                            //_LEDTypeCD_Default = string.Format("{0:D2}", int.Parse(code));
                         }
                         catch { _LEDTypeCD_Default = "None"; }
                         
@@ -420,7 +420,19 @@ namespace IctSKLEDServer
             {
                 get
                 {
-                    return $"\"{(LEDTypeCD_Default == "" ? "" : LEDTypeCD_Default)}\"";
+                    string[] cds = LEDTypeCD_Default.Split(',');
+                    string ret = "";
+
+                    foreach (string cd in cds)
+                    {
+                        ret += $"\"{cd}\", ";
+                    }
+
+                    ret = ret.Substring(0, ret.Length - 2);
+
+                    //return $"\"{(LEDTypeCD_Default == "" ? "" : LEDTypeCD_Default)}\"";
+                    return ret;
+
                 }
             }
 

@@ -552,6 +552,7 @@ namespace IctSKLEDDisplay.ViewModel
                     sign.SignType = ftile.Sign.SignType;
 
                     SelectedScreenInfo.ViewBasicPicture.Signs.Add(sign);
+                    
                 }
             }
 
@@ -840,6 +841,12 @@ namespace IctSKLEDDisplay.ViewModel
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenAllJson(SelectedScreenInfo.Name), win.vm.DetectPerson_EventScreen.AllJson.ToString());
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectPerson_EventScreen.EventArea.ToString());
             File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectPerson_EventScreen.BackgroundImage);
+
+            SelectedScreenInfo.ViewDetectPerson.IsScreenBlink = win.vm.DetectPerson_IsEventScreenBlink;
+            SelectedScreenInfo.ViewDetectPerson.ScreenBlinkIntervalMilliSec = win.vm.DetectPerson_EventScreenBlinkIntervalMilliSec;
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBlinkAllJson(SelectedScreenInfo.Name), win.vm.DetectPerson_EventScreenBlink.AllJson.ToString());
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBlinkEventAreaJson(SelectedScreenInfo.Name), win.vm.DetectPerson_EventScreenBlink.EventArea.ToString());
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBlinkBackgroundImage(SelectedScreenInfo.Name), win.vm.DetectPerson_EventScreenBlink.BackgroundImage);
 
             // 이벤트 옵션 화면 수정 후 결과는 3가지 (추가, 삭제, 수정)
             foreach (var op_view in win.vm.DetectPerson_OptionViews)

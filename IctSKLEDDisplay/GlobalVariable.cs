@@ -355,6 +355,11 @@ namespace IctSKLEDDisplay
                         public static string EventScreenBackgroundImage(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.BackgroundImage}"; }
                         public static string EventScreenEventAreaJson(string Name) { return $@"{EventScreenFolder(Name)}\{EventScreen.EventAreaJson}"; }
 
+                        public static string EventScreenBlinkFolder(string Name) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectPerson)}\EventScreenBlink"; }
+                        public static string EventScreenBlinkAllJson(string Name) { return $@"{EventScreenBlinkFolder(Name)}\{EventScreen.AllJson}"; }
+                        public static string EventScreenBlinkBackgroundImage(string Name) { return $@"{EventScreenBlinkFolder(Name)}\{EventScreen.BackgroundImage}"; }
+                        public static string EventScreenBlinkEventAreaJson(string Name) { return $@"{EventScreenBlinkFolder(Name)}\{EventScreen.EventAreaJson}"; }
+
                         public static string EventOptionScreenResultFolder(string Name, int Index) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectPerson)}\EventOptionScreen\{Index}\Result"; }
                         public static string EventOptionScreenFolder(string Name, int Index) { return $@"{Folder(Name, Data.RequestInfo.EventCodeType.DetectPerson)}\EventOptionScreen\{Index}\EventScreen"; }
                         public static string EventOptionScreenAllJson(string Name, int Index) { return $@"{EventOptionScreenFolder(Name, Index)}\{EventScreen.AllJson}"; }

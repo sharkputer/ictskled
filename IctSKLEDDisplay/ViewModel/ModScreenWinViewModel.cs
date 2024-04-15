@@ -776,6 +776,27 @@ namespace IctSKLEDDisplay.ViewModel
             set { _DetectPerson_SelectedOptionview = value; OnPropertyChanged("DetectPerson_SelectedOptionview"); }
         }
 
+        bool _DetectPerson_IsEventScreenBlink = false;
+        public bool DetectPerson_IsEventScreenBlink
+        {
+            get { return _DetectPerson_IsEventScreenBlink; }
+            set { _DetectPerson_IsEventScreenBlink = value; OnPropertyChanged("DetectPerson_IsEventScreenBlink"); }
+        }
+
+        double _DetectPerson_EventScreenBlinkIntervalMilliSec = 0;
+        public double DetectPerson_EventScreenBlinkIntervalMilliSec
+        {
+            get { return _DetectPerson_EventScreenBlinkIntervalMilliSec; }
+            set { _DetectPerson_EventScreenBlinkIntervalMilliSec = value; OnPropertyChanged("DetectPerson_EventScreenBlinkIntervalMilliSec"); }
+        }
+
+        EventScreenCopy _DetectPerson_EventScreenBlink = null;
+        public EventScreenCopy DetectPerson_EventScreenBlink
+        {
+            get { return _DetectPerson_EventScreenBlink; }
+            set { _DetectPerson_EventScreenBlink = value; OnPropertyChanged("DetectPerson_EventScreenBlink"); }
+        }
+
         #endregion
 
         #region [ 자전거 검지 ]
@@ -1594,6 +1615,19 @@ namespace IctSKLEDDisplay.ViewModel
 
         }
 
+        RelayCommand _DetectPerson_SetEventScreenBlink = null;
+        public RelayCommand DetectPerson_SetEventScreenBlink
+        {
+            get { return _DetectPerson_SetEventScreenBlink ?? (_DetectPerson_SetEventScreenBlink = new RelayCommand(OnDetectPerson_SetEventScreenBlink)); }
+        }
+
+        void OnDetectPerson_SetEventScreenBlink()
+        {
+            AddEventWin win = new AddEventWin(DetectPerson_EventScreenBlink);
+            win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+            win.ShowDialog();
+        }
+
         #endregion
 
         #region [ 자전거 단속 ]
@@ -2057,6 +2091,13 @@ namespace IctSKLEDDisplay.ViewModel
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenAllJson(SelectedScreen.Name))),
                 JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenEventAreaJson(SelectedScreen.Name))),
                 File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBackgroundImage(SelectedScreen.Name)));
+
+            DetectPerson_IsEventScreenBlink = SelectedScreen.ViewDetectPerson.IsScreenBlink;
+            DetectPerson_EventScreenBlinkIntervalMilliSec = SelectedScreen.ViewDetectPerson.ScreenBlinkIntervalMilliSec;
+            DetectPerson_EventScreenBlink = new EventScreenCopy(SelectedScreen.Name, Data.RequestInfo.GetEventCodeToName(Data.RequestInfo.EventCodeType.DetectPerson),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBlinkAllJson(SelectedScreen.Name))),
+                JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBlinkEventAreaJson(SelectedScreen.Name))),
+                File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBlinkBackgroundImage(SelectedScreen.Name)));
 
             foreach (var optionview in SelectedScreen.ViewDetectPerson.OptionViewers)
             {
