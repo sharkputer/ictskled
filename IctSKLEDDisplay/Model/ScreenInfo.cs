@@ -1098,6 +1098,11 @@ namespace IctSKLEDDisplay.Model
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
             File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
 
+            PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBlinkFolder(Name));
+            File.WriteAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBlinkBackgroundImage(Name), IctSKLEDCommon.PathInfo.Resource.BaseBackground);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBlinkAllJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseAllJson);
+            File.WriteAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBlinkEventAreaJson(Name), IctSKLEDCommon.PathInfo.Resource.BaseEventArea);
+
             // 자전거
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectBicycle.ResultFolder(Name));
             PathInfo.ConfirmAndCreateFolder(PathInfo.Root.Screen.Event.DetectBicycle.EventScreenFolder(Name));
@@ -1252,6 +1257,8 @@ namespace IctSKLEDDisplay.Model
             J_ViewDetectPerson["EventType"] = ViewDetectPerson.EventType.ToString();
             J_ViewDetectPerson["ZIndex"] = ViewDetectPerson.ZIndex.ToString();
             J_ViewDetectPerson["IsActivate"] = ViewDetectPerson.IsActivate.ToString();
+            J_ViewDetectPerson["IsScreenBlink"] = ViewDetectPerson.IsScreenBlink.ToString();
+            J_ViewDetectPerson["ScreenBlinkIntervalMilliSec"] = ViewDetectPerson.ScreenBlinkIntervalMilliSec.ToString();
             J_ViewDetectPerson["OptionViews"] = ViewDetectPerson.SaveOpViewer();
             Json["J_ViewDetectPerson"] = J_ViewDetectPerson;
 
@@ -1360,6 +1367,8 @@ namespace IctSKLEDDisplay.Model
             ViewDetectPerson.ViewHoldingTimeSec = double.Parse(J_ViewDetectPerson["ViewHoldingTimeSec"].ToString());
             ViewDetectPerson.EventType = (Data.RequestInfo.EventCodeType)Enum.Parse(typeof(Data.RequestInfo.EventCodeType), J_ViewDetectPerson["EventType"].ToString());
             ViewDetectPerson.ZIndex = int.Parse(J_ViewDetectPerson["ZIndex"].ToString());
+            ViewDetectPerson.IsScreenBlink = bool.Parse(J_ViewDetectPerson["IsScreenBlink"].ToString());
+            ViewDetectPerson.ScreenBlinkIntervalMilliSec = double.Parse(J_ViewDetectPerson["ScreenBlinkIntervalMilliSec"].ToString());
             ViewDetectPerson.LoadOpViewer(JArray.Parse(J_ViewDetectPerson["OptionViews"].ToString()));
             ViewDetectPerson.IsActivate = bool.Parse(J_ViewDetectPerson["IsActivate"].ToString());
 
@@ -2792,6 +2801,13 @@ namespace IctSKLEDDisplay.Model
 
             public double ViewHoldingTimeSec = 7;
 
+            #region [ Blink ]
+
+            public bool IsScreenBlink = false;
+            public double ScreenBlinkIntervalMilliSec = 500;
+
+            #endregion
+
             #endregion
 
             #region [ Func ]
@@ -2802,6 +2818,7 @@ namespace IctSKLEDDisplay.Model
                     return;
 
                 string LastTempPath = $@"{PathInfo.Root.Screen.Event.DetectPerson.ResultFolder(Screen.Name)}\LastTemp.png";
+                string LastBlinkTempPath = $@"{PathInfo.Root.Screen.Event.DetectPerson.ResultFolder(Screen.Name)}\LastBlinkTemp.png";
 
                 DateTime Now = DateTime.Now;
                 string SaveFolder = $@"{PathInfo.Root.Screen.Event.DetectPerson.ResultFolder(Screen.Name)}\{Now.ToString("yyyy-MM-dd")}";
@@ -2812,16 +2829,41 @@ namespace IctSKLEDDisplay.Model
                 byte[] filedata = MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText,
                         File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBackgroundImage(Screen.Name)),
                         JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenEventAreaJson(Screen.Name))));
+                byte[] fileblinkdata = null;
+                double blinkinterval = 0;
+
+                if (IsScreenBlink)
+                {
+                    fileblinkdata = MakeEventImage(ReqData.Request.EC_CarImage_Base64, null, ReqData.Request.EC_CarText,
+                        File.ReadAllBytes(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBlinkBackgroundImage(Screen.Name)),
+                        JObject.Parse(File.ReadAllText(PathInfo.Root.Screen.Event.DetectPerson.EventScreenBlinkEventAreaJson(Screen.Name))));
+                    blinkinterval = ScreenBlinkIntervalMilliSec;
+                }
 
                 File.WriteAllBytes(LastTempPath, filedata);
+
+                if (fileblinkdata != null)
+                {
+                    File.WriteAllBytes(LastBlinkTempPath, fileblinkdata);
+                }
 
                 // 암호화 데이터 저장 (Base64)
                 string Base64Str = Convert.ToBase64String(filedata);
                 File.WriteAllText(SaveFilePath, Base64Str);
 
+                Signs.Clear();
+
+                //PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
+                //eventsign.UseOnce = true;
+                //eventsign.ViewHoldingTimeSec = ViewHoldingTimeSec;
+                //Signs.Add(eventsign);
+
                 PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                 eventsign.UseOnce = true;
                 eventsign.ViewHoldingTimeSec = ViewHoldingTimeSec;
+                eventsign.SignBlinkFile = fileblinkdata == null ? null : new FileInfo(LastBlinkTempPath);
+                eventsign.Itype = fileblinkdata == null ? PCLED.ImageType.Stop : PCLED.ImageType.Blink;
+                eventsign.BlinkIntervalMilliSec = blinkinterval;
                 Signs.Add(eventsign);
 
                 RestartRotation(true);
