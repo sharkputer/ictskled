@@ -2188,6 +2188,14 @@ namespace IctSKLEDDisplay.Model
                     //string AESEnc = aes.Enc(Base64Str); // 현장 전광판 PC 에서는 암호화 시 5초 소요
                     File.WriteAllText(SaveFilePath, Base64Str);
 
+                    //DB 업로드 부분
+                    if (GlobalVariable.Instance().UseUploadDBStatus)
+                    {
+                        foreach (UploadStatusInfo uinfo in GlobalVariable.Instance().UploadStatusInfos)
+                        {
+                            Task.Run(() => uinfo.UpdateLEDEvent(Base64Str));
+                        }
+                    }
                     
 
                     PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
@@ -2354,6 +2362,15 @@ namespace IctSKLEDDisplay.Model
                     //string AESEnc = aes.Enc(Base64Str); // 표출 지연 5초
                     File.WriteAllText(SaveFilePath, Base64Str);
 
+                    //DB 업로드 부분
+                    if (GlobalVariable.Instance().UseUploadDBStatus)
+                    {
+                        foreach (UploadStatusInfo uinfo in GlobalVariable.Instance().UploadStatusInfos)
+                        {
+                            Task.Run(() => uinfo.UpdateLEDEvent(Base64Str));
+                        }
+                    }
+
                     PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                     eventsign.UseOnce = true;
                     eventsign.ViewHoldingTimeSec = ViewHoldingTimeSec;
@@ -2488,6 +2505,15 @@ namespace IctSKLEDDisplay.Model
                 //AESEncrypt aes = new AESEncrypt();
                 //string AESEnc = aes.Enc(Base64Str); // 표출 지연
                 File.WriteAllText(SaveFilePath, Base64Str);
+
+                //DB 업로드 부분
+                if (GlobalVariable.Instance().UseUploadDBStatus)
+                {
+                    foreach (UploadStatusInfo uinfo in GlobalVariable.Instance().UploadStatusInfos)
+                    {
+                        Task.Run(() => uinfo.UpdateLEDEvent(Base64Str));
+                    }
+                }
 
                 PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                 eventsign.UseOnce = true;
@@ -2624,6 +2650,15 @@ namespace IctSKLEDDisplay.Model
                 string Base64Str = Convert.ToBase64String(filedata);
                 File.WriteAllText(SaveFilePath, Base64Str);
 
+                //DB 업로드 부분
+                if (GlobalVariable.Instance().UseUploadDBStatus)
+                {
+                    foreach (UploadStatusInfo uinfo in GlobalVariable.Instance().UploadStatusInfos)
+                    {
+                        Task.Run(() => uinfo.UpdateLEDEvent(Base64Str));
+                    }
+                }
+
                 PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                 eventsign.UseOnce = true;
                 eventsign.ViewHoldingTimeSec = ViewHoldingTimeSec;
@@ -2660,6 +2695,15 @@ namespace IctSKLEDDisplay.Model
                 // 암호화 데이터 저장 (Base64)
                 string Base64Str = Convert.ToBase64String(filedata);
                 File.WriteAllText(SaveFilePath, Base64Str);
+
+                //DB 업로드 부분
+                if (GlobalVariable.Instance().UseUploadDBStatus)
+                {
+                    foreach (UploadStatusInfo uinfo in GlobalVariable.Instance().UploadStatusInfos)
+                    {
+                        Task.Run(() => uinfo.UpdateLEDEvent(Base64Str));
+                    }
+                }
 
                 PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                 eventsign.UseOnce = true;
@@ -2725,6 +2769,15 @@ namespace IctSKLEDDisplay.Model
                 string Base64Str = Convert.ToBase64String(filedata);
                 File.WriteAllText(SaveFilePath, Base64Str);
 
+                //DB 업로드 부분
+                if (GlobalVariable.Instance().UseUploadDBStatus)
+                {
+                    foreach (UploadStatusInfo uinfo in GlobalVariable.Instance().UploadStatusInfos)
+                    {
+                        Task.Run(() => uinfo.UpdateLEDEvent(Base64Str));
+                    }
+                }
+
                 PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                 eventsign.UseOnce = true;
                 eventsign.ViewHoldingTimeSec = ViewHoldingTimeSec;
@@ -2761,6 +2814,15 @@ namespace IctSKLEDDisplay.Model
                 // 암호화 데이터 저장 (Base64)
                 string Base64Str = Convert.ToBase64String(filedata);
                 File.WriteAllText(SaveFilePath, Base64Str);
+
+                //DB 업로드 부분
+                if (GlobalVariable.Instance().UseUploadDBStatus)
+                {
+                    foreach (UploadStatusInfo uinfo in GlobalVariable.Instance().UploadStatusInfos)
+                    {
+                        Task.Run(() => uinfo.UpdateLEDEvent(Base64Str));
+                    }
+                }
 
                 PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                 eventsign.UseOnce = true;
@@ -2851,6 +2913,15 @@ namespace IctSKLEDDisplay.Model
                 string Base64Str = Convert.ToBase64String(filedata);
                 File.WriteAllText(SaveFilePath, Base64Str);
 
+                //DB 업로드 부분
+                if (GlobalVariable.Instance().UseUploadDBStatus)
+                {
+                    foreach (UploadStatusInfo uinfo in GlobalVariable.Instance().UploadStatusInfos)
+                    {
+                        Task.Run(() => uinfo.UpdateLEDEvent(Base64Str));
+                    }
+                }
+
                 Signs.Clear();
 
                 //PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
@@ -2897,6 +2968,15 @@ namespace IctSKLEDDisplay.Model
                 // 암호화 데이터 저장 (Base64)
                 string Base64Str = Convert.ToBase64String(filedata);
                 File.WriteAllText(SaveFilePath, Base64Str);
+
+                //DB 업로드 부분
+                if (GlobalVariable.Instance().UseUploadDBStatus)
+                {
+                    foreach (UploadStatusInfo uinfo in GlobalVariable.Instance().UploadStatusInfos)
+                    {
+                        Task.Run(() => uinfo.UpdateLEDEvent(Base64Str));
+                    }
+                }
 
                 PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                 eventsign.UseOnce = true;
@@ -2964,6 +3044,15 @@ namespace IctSKLEDDisplay.Model
                 // 암호화 데이터 저장 (Base64)
                 string Base64Str = Convert.ToBase64String(filedata);
                 File.WriteAllText(SaveFilePath, Base64Str);
+
+                //DB 업로드 부분
+                if (GlobalVariable.Instance().UseUploadDBStatus)
+                {
+                    foreach (UploadStatusInfo uinfo in GlobalVariable.Instance().UploadStatusInfos)
+                    {
+                        Task.Run(() => uinfo.UpdateLEDEvent(Base64Str));
+                    }
+                }
 
                 PCLED.SignInfo eventsign = new PCLED.SignInfo(LastTempPath);
                 eventsign.UseOnce = true;
@@ -3127,6 +3216,15 @@ namespace IctSKLEDDisplay.Model
                 // 암호화 데이터 저장 (Base64)
                 string Base64Str = Convert.ToBase64String(filedata);
                 File.WriteAllText(SaveFilePath, Base64Str);
+
+                //DB 업로드 부분
+                if (GlobalVariable.Instance().UseUploadDBStatus)
+                {
+                    foreach (UploadStatusInfo uinfo in GlobalVariable.Instance().UploadStatusInfos)
+                    {
+                        Task.Run(() => uinfo.UpdateLEDEvent(Base64Str));
+                    }
+                }
 
                 Signs.Clear();
 
