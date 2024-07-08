@@ -1,6 +1,9 @@
-﻿using IctSKLEDCommon.Proxy;
+﻿using IctSkCommon;
+using IctSkCommon.Utils;
+using IctSKLEDCommon.Proxy;
 using IctSKLEDDisplay.Model;
 using IctSKLEDDisplay.Model.EventInfo;
+using MySqlConnector;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -541,11 +544,19 @@ namespace IctSKLEDDisplay
 
         #region [ Prop ]
 
+        private DatabaseInfo _DBInfo;
+        public DatabaseInfo DBInfo
+        {
+            get { return (this._DBInfo) ?? (this._DBInfo = new DatabaseInfo()); }
+        }
+
         SystemInfo _SysInfo;
         public SystemInfo SysInfo
         {
             get { return (this._SysInfo) ?? (this._SysInfo = new SystemInfo()); }
         }
+
+        public bool UseUploadDBStatus { get; set; } = false;
 
         private ObservableCollection<ServerInfo> _ServerInfos;
         public ObservableCollection<ServerInfo> ServerInfos
@@ -557,6 +568,12 @@ namespace IctSKLEDDisplay
         public ObservableCollection<ScreenInfo> ScreenInfos
         {
             get { return (this._ScreenInfos) ?? (this._ScreenInfos = new ObservableCollection<ScreenInfo>()); }
+        }
+
+        private List<UploadStatusInfo> _UploadStatusInfos = null;
+        public List<UploadStatusInfo> UploadStatusInfos
+        {
+            get { return _UploadStatusInfos ?? (_UploadStatusInfos = new List<UploadStatusInfo>()); }
         }
 
         //private ObservableCollection<EventScreen> _EventScreenInfos;
@@ -609,11 +626,14 @@ namespace IctSKLEDDisplay
             LoadSystem();
             LoadScreen();
             LoadServer();
+            LoadOptionSystem();
         }
 
         public void LoadSystem()
         {
             SysInfo.Load();
+
+
         }
 
         public void LoadServer()
@@ -642,6 +662,65 @@ namespace IctSKLEDDisplay
             }
         }
 
+        public void LoadOptionSystem()
+        {
+            // DB 상태 업데이트 관련 정보
+            UseUploadDBStatus = bool.Parse(AppConfiguration.GetAppConfig("UseUploadDBStatus")) == null ? false : bool.Parse(AppConfiguration.GetAppConfig("UseUploadDBStatus"));
+            if (UseUploadDBStatus)
+            {
+                DBInfo.LoadDBInfo();
+                LoadUploadStatusInfo();
+                StartPingProc();
+            }
+        }
+
+        public void LoadUploadStatusInfo()
+        {
+            LogFile.WriteLog($"Load UploadStatusInfo Info ======> ");
+
+            String strQuery = $"SELECT * FROM tb_device_info WHERE device_ip = '{IctSkCommon.Utils.IctSkUtils.GetMyIP()}';";
+
+            String strCon = GlobalVariable.Instance().DBInfo.GetConnectString();
+
+            try
+            {
+                using (MySqlConnection conn = new MySqlConnection(strCon))
+                {
+                    conn.Open();
+
+                    if (conn.State == System.Data.ConnectionState.Open)
+                    {
+                        MySqlCommand cmd = new MySqlCommand(strQuery, conn);
+                        MySqlDataReader reader = cmd.ExecuteReader();
+
+                        while (reader.Read())
+                        {
+                            string siteID = reader["site_id"].ToString();
+                            string devId = reader["device_id"].ToString();
+
+                            UploadStatusInfo uinfo = new UploadStatusInfo();
+
+                            uinfo.SiteID = siteID;
+                            uinfo.DevID = devId;
+
+                            LogFile.WriteLog($"=> Site Name = {uinfo.SiteID}");
+
+                            UploadStatusInfos.Add(uinfo);
+                        }
+
+                        reader.Close();
+
+                        conn.Close();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogFile.WriteLog($"DB exception ==> {ex.Message}");
+                return;
+            }
+        }
+
         #endregion
 
         public GlobalVariable()
@@ -665,6 +744,8 @@ namespace IctSKLEDDisplay
             {
                 serverinfo.IsActivate = false;
             }
+
+            StopPingProc();
 
             Environment.Exit(0);
         }
@@ -712,6 +793,45 @@ namespace IctSKLEDDisplay
         }
 
 
+        #region [ Ping Thread ]
+
+        bool IsContinuePingProc = false;
+        public void StartPingProc()
+        {
+            IsContinuePingProc = true;
+            Task.Run(() => PingProc());
+        }
+
+        public void StopPingProc()
+        {
+            IsContinuePingProc = false;
+        }
+
+        public async Task PingProc()
+        {
+            while (IsContinuePingProc)
+            {
+                try
+                {
+                    foreach (UploadStatusInfo sinfo in UploadStatusInfos)
+                    {
+                        sinfo.UpdatePingStatus();
+
+                    }
+                }
+                catch (Exception ex)
+                {
+                    LogFile.WriteLog($"PingProc exception ==> {ex.Message}");
+                }
+                finally
+                {
+                    await Task.Delay(TimeSpan.FromMinutes(1));
+                }
+
+            }
+        }
+
+        #endregion
     }
 
 
